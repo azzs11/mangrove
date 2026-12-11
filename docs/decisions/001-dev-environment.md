@@ -1,6 +1,6 @@
 # 001: Development environment and keeping the host Mac clean
 
-Status: proposed
+Status: accepted (2026-12-11)
 Date: 2026-12-11
 
 The "architecture seam" record (how much runs in Python and how much in Polymake) moves to
@@ -58,7 +58,7 @@ Hardening, all in the compose or devcontainer config:
 - Runs as a non-root user, with `no-new-privileges` and all Linux capabilities dropped.
 - Only the repo folder is bind-mounted. No mount of the home directory, `~/.ssh`, `~/.aws` or the
   Docker socket. No `--privileged`.
-- Resource caps: 4 CPUs and 8 GB of RAM. Exact enumeration can blow up, and a cap stops a runaway
+- Resource caps: 4 CPUs and 6 GB of RAM (the Docker VM on this machine has about 7.7 GB). Exact enumeration can blow up, and a cap stops a runaway
   job from freezing the Mac.
 - The base image is pinned by digest, Python packages by `uv.lock`, and Julia packages by
   `juliapkg.json` with a committed Manifest inside the image build.
@@ -79,7 +79,7 @@ that service as a separate amd64 container under emulation. It is slower but sti
 - Plots are written to files in the repo (PNG, SVG, HTML from plotly) and viewed on the Mac.
   No GUI inside the container.
 - First image build takes a while because of the OSCAR and PyTorch downloads. Later builds are cached.
-- The 8 GB memory cap sets a hard ceiling on network size. That ceiling becomes a reported
+- The 6 GB memory cap sets a hard ceiling on network size. That ceiling becomes a reported
   tractability limit, which plan section 13 already treats as a finding.
 - New files once approved: `Dockerfile` (or `.devcontainer/`), `compose.yaml`, and a `Makefile` with
   `make shell`, `make test` and `make clean-env`.
