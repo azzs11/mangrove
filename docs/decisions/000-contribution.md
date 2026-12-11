@@ -1,13 +1,13 @@
 # 000: What Mangrove contributes
 
-Status: proposed (awaiting decision)
+Status: proposed
 Date: 2026-12-11
 
 ## Context
 
-The original plan said there is no usable software that takes a trained PyTorch ReLU network to its
-exact linear-region or tropical structure. A prior-art check on 2026-12-11 shows that claim no longer
-holds. Several exact tools exist, and the planned empirical study (region counts over training) has
+Mangrove started from the premise that no usable software takes a trained PyTorch ReLU network to
+its exact linear-region or tropical structure. A prior-art check on 2026-12-11 shows that premise no
+longer holds. Several exact tools exist, and the planned empirical study (region counts over training) has
 also been done several times.
 
 ### Exact tools that already exist
@@ -32,7 +32,7 @@ also been done several times.
 - Region counts and implicit bias: arXiv 2505.11370 (2025).
 - Theory of local complexity: arXiv 2412.18283.
 
-So plan option i ("how tropical complexity evolves over training") would repeat known work, and
+So the first study idea ("how tropical complexity evolves over training") would repeat known work, and
 "the first usable bridge" is not available as a claim.
 
 ### What is still open
@@ -62,7 +62,7 @@ empirically. This needs a full-text check before it goes into the README (see "O
 
 | # | Angle | One-line pitch |
 |---|---|---|
-| A | Original plan: a bridge tool plus a training-dynamics study | "PyTorch to exact tropical structure, then watch it during training" |
+| A | Original scope: a bridge tool plus a training-dynamics study | "PyTorch to exact tropical structure, then watch it during training" |
 | B | Estimator audit | "Use exact counts as ground truth to measure how wrong the approximate measures are, then re-test published claims at a scale where exact counting is possible" |
 | C | Definition sensitivity | "Compute every common definition on the same networks and show when conclusions flip" |
 | D | Cross-tool conformance suite | "Run every exact tool on the same seeded networks through one adapter interface, and report disagreements and their causes" |
@@ -113,8 +113,8 @@ conformance run on at least three tools, and one re-tested published claim.
 
 ## Consequences
 
-- Section 7 of the plan (the empirical question) is replaced by B, C and D. Option i survives as
-  the sweep that B and C run over.
+- The empirical question in [`plan.md`](../plan.md) is replaced by B, C and D. The original
+  training-time study survives as the sweep that B and C run over.
 - Scope grows mainly in adapters, since each external tool brings its own environment. This is a
   strong reason for the containerised setup in decision record 001.
 - Decision record 002 (scope) must choose the definitions, the bounded domain, and which estimators
