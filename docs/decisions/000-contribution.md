@@ -5,6 +5,9 @@ Date: 2026-12-11
 
 ## Context
 
+The evidence for this record, with citations and notes on how each source was read, is in
+[`docs/research/prior-art.md`](../research/prior-art.md).
+
 Mangrove started from the premise that no usable software takes a trained PyTorch ReLU network to
 its exact linear-region or tropical structure. A prior-art check on 2026-12-11 shows that premise no
 longer holds. Several exact tools exist, and the planned empirical study (region counts over training) has
@@ -16,7 +19,8 @@ also been done several times.
 |---|---|---|---|
 | TropicalNN.jl (Lezeau, Walker, Cao, Bhatia, Monod; arXiv 2405.20174) | ReLU MLP to tropical Puiseux rational map; exact linear-region count; monomial count; Hoffman constants | Julia, OSCAR | MIT, last push 2026-08 |
 | SplineCam (Humayun, Balestriero, Balakrishnan, Baraniuk; CVPR 2023, arXiv 2302.12828) | Exact region partition and decision boundary on 2D input slices | Python, PyTorch | MIT, last push 2025-02 |
-| AffineLens (Wei, Qi, Shen, Zhao, Murino, Beyan; arXiv 2605.06218) | Exact enumeration of affine regions, including conv, batch norm and residual layers | Python, layer-by-layer LP | Public repo, last push 2026-11 |
+| AffineLens (Qi, Wei et al.; arXiv 2605.06218, under review) | Enumeration of activation-pattern cells, including conv, batch norm and residual layers | Python, floating-point LP (SciPy) | No code link in the paper; repo yui-wy/AffineLens, last push 2026-11, licence unchecked |
+| Edge subdivision (Berzins, arXiv 2306.07212), parallel enumeration (Drammis et al., arXiv 2403.00860), Balestriero and LeCun (arXiv 2401.11188), Wang (IJCAI 2022), canonical polyhedral complex (Masden, arXiv 2207.07696) | Activation regions or the full polyhedral complex; Wang also merges into linear regions | Floating point; several assume generic weights | Research code; canonicalpoly is GPL-3.0 |
 | Joyce and Verschelde (arXiv 2509.15441) | Exact region boundaries for networks with skip connections | Research code | Last push 2024-12 |
 | parx | Activation patterns plus half-space representations | Python | MIT, last push 2026-10 |
 | SyReNN (Sotoudeh, Thakur) | Exact regions on 1D and 2D input domains | Python, C++ | MIT, last push 2023-03 |
@@ -55,8 +59,22 @@ So the first study idea ("how tropical complexity evolves over training") would 
    2D slice, whole space) and supported layers. Nobody has run them on the same networks and
    reported where and why they disagree.
 
-The search found no paper or repository that does gap 1 or gap 3, and none that does gap 2
-empirically. This needs a full-text check before it goes into the README (see "Open checks").
+Results of reading the sources more closely (see `docs/research/prior-art.md`):
+
+- Gap 1 holds. The grokking estimator was validated only by eye, on one MNIST MLP, against
+  SplineCam counts taken on 2D planes, while the estimator itself uses 25-dimensional
+  neighbourhoods. No error metric is reported. Patel and Montúfar's estimator is also compared
+  with exact regions by eye only. The nearest precedent, Balestriero and LeCun, measures how many
+  regions uniform sampling misses, but only on random single-layer networks.
+- Gap 2 holds, with one partial precedent. Wang (IJCAI 2022) reported activation-region and
+  linear-region counts side by side, but only on random networks. Stargalla et al. are theory only
+  and list trained networks as an open direction.
+- Gap 3 holds, and is wider than it first looked. Of the eleven exact tools and methods read, none
+  cross-checks its region counts against another tool. Every one either uses floating-point
+  arithmetic or assumes generic weights, so no fully exact-arithmetic reference exists. AffineLens's
+  own future work asks for "standardized metrics on a shared A0".
+- Several sources were only partly read. Their skimmed claims are marked in the survey and must be
+  rechecked before going public.
 
 ## Options
 
@@ -85,8 +103,10 @@ empirically. This needs a full-text check before it goes into the README (see "O
 Combine **B, C and D** into one contribution, with the tropical maths as the exact core. Working
 title: **Mangrove: exact ground truth for neural-network region complexity.**
 
-1. **Exact oracle (the core).** Python with exact rational arithmetic computes regions of a trained
-   ReLU network on a bounded input box, under several named definitions. The tropical layer
+1. **Exact oracle (the core).** Python computes regions of a trained ReLU network on a bounded
+   input box, under several named definitions (Stargalla et al.'s Defs. 1, 2, 4, 5 and 6, plus
+   bounds for Def. 3). Arithmetic is exact rational end to end, including the LP and polytope steps,
+   so this would be the only implementation in the table above with no floating-point step. The tropical layer
    (monomial count, Newton polytope, dual subdivision) is one definition family among them.
    This replaces "yet another exact tool" with "the reference the other tools are checked against".
 2. **Conformance (D).** One adapter interface, with adapters for TropicalNN.jl, SplineCam, AffineLens,
@@ -124,12 +144,12 @@ conformance run on at least three tools, and one re-tested published claim.
 
 ## Open checks (before any claim reaches the README)
 
-- Read in full: Stargalla et al. (2505.16716), AffineLens (2605.06218), Expressivity Saturation
-  (2606.21687), the TropicalNN.jl paper section 7 (limitations), and the grokking paper's estimator
-  validation. Confirm that none of them already does B, C or D. Everything above about those papers
-  comes from abstracts, search snippets and repository metadata, not full text.
+- Done on 2026-12-11: twelve sources read (two in full, the rest partly). None does B, C or D.
+  Details and reading coverage are in `docs/research/prior-art.md`.
+- Still to do: reread the skimmed sections marked (s) in the survey; read the SyReNN papers and parx.
 - Confirm the licences of every tool before writing adapters (seen so far: MIT for TropicalNN.jl,
-  SplineCam, parx and SyReNN; AffineLens not yet checked).
+  SplineCam, parx, SyReNN and the Joyce–Verschelde notebooks; GPL-3.0 for canonicalpoly, so call it as
+  a separate program and never vendor it; AffineLens not yet checked).
 - Recheck the project name. On PyPI, `mangrove` and `polytropos` are taken; `zonobound` and
   `mangrove-tropical` were free on 2026-12-11.
 
