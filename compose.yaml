@@ -22,9 +22,10 @@ services:
       - no-new-privileges:true
     # Exact enumeration can blow up combinatorially; the caps keep a runaway job from taking the
     # host down and define the tractability limit reported in the results.
-    cpus: 4
-    mem_limit: 6g
-    memswap_limit: 6g
+    # Overridable because CI runners are smaller than the development machine.
+    cpus: ${MANGROVE_CPUS:-4}
+    mem_limit: ${MANGROVE_MEMORY:-6g}
+    memswap_limit: ${MANGROVE_MEMORY:-6g}
     pids_limit: 512
     environment:
       # Caches go to the repo (gitignored) or tmpfs, never to the read-only image layers.

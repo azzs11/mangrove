@@ -18,6 +18,10 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      # Hosted runners have 2 CPUs and about 7 GB of memory.
+      MANGROVE_CPUS: "2"
+      MANGROVE_MEMORY: 5g
     steps:
       # Third-party actions are pinned to a commit, not a movable tag.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
