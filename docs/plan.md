@@ -48,12 +48,20 @@ Mangrove is an exact reference with four parts. The scope is set by decision rec
 
 ## 4. Scope
 
-In: fully connected ReLU MLPs; input dimension 2 to a small single-digit number; bounded input box;
-datasets make_moons and make_circles plus one small real tabular dataset (cited).
+Two regimes, both exact (decision record 003):
 
-Out: convolutional and attention models, maxout (unless time allows), large input dimension.
+- **Global:** every region of a network on a bounded box, input dimension 2 to 6. Used for
+  conformance and definition sensitivity.
+- **Local:** regions inside small P-dimensional neighbourhoods of data points in real
+  high-dimensional networks (full MNIST). Restricted to a P-dimensional affine subspace, a ReLU
+  network is again a ReLU network with P inputs, so exact local counts stay tractable at any input
+  dimension. Used for the estimator audit and the re-test, in the setting where the original
+  claims were made.
 
-Decision record 003 fixes the definitions, domain, estimators and the published claim to re-test.
+In: fully connected ReLU MLPs with any output width. Datasets: two moons, two circles, UCI
+Banknote authentication, MNIST (full and PCA-projected).
+
+Out for v1: convolutional and attention models, skip connections, leaky ReLU and maxout.
 
 ## 5. Architecture
 
@@ -67,10 +75,10 @@ Where the Python–Julia seam sits is decision record 002.
 | Phase | Goal | Done when |
 |---|---|---|
 | P0 | Setup and decisions | Container builds, CI green, records 000 to 003 decided |
-| P1 | PyTorch to exact representation | Weights rationalised; a one-hidden-layer network reproduces the known zonotope characterisation on hand-checked examples |
+| P1 | PyTorch to exact representation | Weights converted to exact rationals; exact restriction to P-dimensional subspaces; versioned exchange format; a one-hidden-layer network reproduces the known zonotope characterisation on hand-checked examples |
 | P2 | Exact oracle | Counts under each chosen definition match brute-force activation-pattern enumeration on tiny networks |
 | P3 | Conformance | At least three external tools run through adapters on a seeded network suite; disagreements classified |
-| P4 | Definition sensitivity and estimator audit | Sweep over width, depth and training time; estimator error curves; one published claim re-tested |
+| P4 | Definition sensitivity and estimator audit | Protocol committed before any run; sweep over width, depth and training time; estimator error curves; the local-complexity phase claim re-tested in its original MNIST setting |
 | P5 | Tropical objects and figures | Newton polytope, dual subdivision and 2D region and boundary plots for trained networks |
 | P6 | Package, document, release | Installable; every figure and number reproducible from a tagged commit; optional short paper (JOSS or arXiv) |
 
