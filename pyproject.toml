@@ -25,8 +25,13 @@ dev = [
     "pytest>=9.2",
     "ruff>=0.17",
 ]
+# Data and training for benchmarks and the study; the library itself does not need it.
+study = [
+    "scikit-learn>=1.8",
+]
 
 [tool.uv]
+default-groups = ["dev", "study"]
 # Everything runs in the Linux container (decision 001), so the lock only resolves Linux.
 environments = ["sys_platform == 'linux'"]
 
@@ -65,8 +70,8 @@ strict = true
 files = ["src", "tests", "scripts", "benchmarks"]
 
 [[tool.mypy.overrides]]
-# pycddlib ships no type information.
-module = ["cdd", "cdd.*", "flint", "flint.*"]
+# pycddlib, python-flint and scikit-learn ship no type information.
+module = ["cdd", "cdd.*", "flint", "flint.*", "sklearn", "sklearn.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
