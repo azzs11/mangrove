@@ -1,0 +1,93 @@
+# Documentation site (decision 007). Build with `make docs`; the output goes to site/.
+site_name: Mangrove
+site_description: Exact ground truth for the linear-region structure of ReLU networks.
+docs_dir: docs
+strict: true
+exclude_docs: |
+  README.md
+
+theme:
+  name: material
+  # The system sans, as decision 007 asks: no web fonts are fetched.
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - search.highlight
+
+extra_css:
+  - stylesheets/mangrove.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.arithmatex:
+      generic: true
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            show_source: false
+            show_root_heading: true
+            members_order: source
+            docstring_style: sphinx
+            show_signature_annotations: true
+            separate_signature: true
+
+nav:
+  - Home: index.md
+  - Plan: plan.md
+  - Concepts:
+      - Exact networks: concepts/exact-networks.md
+      - Regions: concepts/regions.md
+      - Phantom edges: concepts/phantom-edges.md
+      - Conformance: concepts/conformance.md
+  - Decisions:
+      - 000 Contribution: decisions/000-contribution.md
+      - 001 Development environment: decisions/001-dev-environment.md
+      - 002 Architecture seam: decisions/002-architecture-seam.md
+      - 003 Scope: decisions/003-scope.md
+      - 004 Exact representation: decisions/004-exact-representation.md
+      - 005 Region enumeration: decisions/005-region-enumeration.md
+      - 006 Conformance harness: decisions/006-conformance-harness.md
+      - 007 Visual design: decisions/007-visual-design.md
+  - Research:
+      - Prior art: research/prior-art.md
+  - API:
+      - Exact arithmetic and networks: api/exact.md
+      - Regions and polyhedra: api/regions.md
+      - Tropical form and exchange: api/tropical.md
+      - Conformance: api/conformance.md
+      - Figures: api/plot.md

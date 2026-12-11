@@ -31,9 +31,14 @@ dev = [
 study = [
     "scikit-learn>=1.8",
 ]
+# The documentation site (decision 007): mkdocs-material, API pages from the docstrings.
+docs = [
+    "mkdocs-material>=9.6",
+    "mkdocstrings[python]>=0.30",
+]
 
 [tool.uv]
-default-groups = ["dev", "study"]
+default-groups = ["dev", "study", "docs"]
 # Everything runs in the Linux container (decision 001), so the lock only resolves Linux.
 environments = ["sys_platform == 'linux'"]
 
