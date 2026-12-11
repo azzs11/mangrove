@@ -123,7 +123,8 @@ anything is claimed publicly, the parts marked (s) must be reread closely.
 
 Practical notes for adapters: canonicalpoly is GPL-3.0, so it can only be called as a separate
 program, never vendored into Mangrove's own code. SyReNN needs Bazel and Python 3.7, so it is the
-first adapter to drop if it will not build.
+first adapter to drop if it will not build. Berzins's code (relu_edge_subdivision) has no licence, so it cannot be used
+unless the author adds one. AffineLens's code (`torchays`) and parx are MIT.
 
 ## Coverage
 
