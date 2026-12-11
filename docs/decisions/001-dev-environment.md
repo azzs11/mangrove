@@ -1,9 +1,9 @@
 # 001: Development environment and keeping the host Mac clean
 
-Status: proposed (awaiting decision)
+Status: proposed
 Date: 2026-12-11
 
-The plan's "architecture seam" record (how much runs in Python and how much in Polymake) moves to
+The "architecture seam" record (how much runs in Python and how much in Polymake) moves to
 002, because it depends on this record and on 000.
 
 ## Context
@@ -15,7 +15,7 @@ The plan's "architecture seam" record (how much runs in Python and how much in P
   is likely to fail or to need workarounds.
 - Prebuilt Polymake binaries (polymake_jll, built for OSCAR) exist for aarch64 macOS and for
   aarch64 and x86_64 Linux.
-- Requirement from the user: protect the Mac. That means no system-wide installs that are hard to
+- Requirement: keep the host machine clean. That means no system-wide installs that are hard to
   undo, no third-party code running with broad access to home-directory files, and nothing that
   could break the OS toolchain.
 - Decision 000 (if accepted) adds several external tools (TropicalNN.jl/OSCAR, SplineCam, AffineLens,
@@ -75,7 +75,7 @@ that service as a separate amd64 container under emulation. It is slower but sti
 ## Consequences
 
 - The Python to Julia seam (decision 002) can use juliacall inside one container, because Python
-  and Julia share the same Linux userland. The macOS arm64 Polymake.jl risk from the plan goes away.
+  and Julia share the same Linux userland. The macOS arm64 Polymake.jl risk goes away.
 - Plots are written to files in the repo (PNG, SVG, HTML from plotly) and viewed on the Mac.
   No GUI inside the container.
 - First image build takes a while because of the OSCAR and PyTorch downloads. Later builds are cached.
