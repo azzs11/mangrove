@@ -165,7 +165,7 @@ def canonicalpoly_result(net: ExactMLP, drop: int = 0, flip: bool = False) -> di
     if flip:
         verts[0]["signs"] = [-s for s in exact[0].signs]
     run = {
-        "mode": "float64",
+        "mode": "float32",
         "status": "ok",
         "count": len(verts),
         "vertices": verts,

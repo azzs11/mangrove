@@ -11,11 +11,16 @@ USER root
 RUN mkdir /opt/canonicalpoly \
     && tar -xzf /opt/canonicalpoly.tar.gz -C /opt/canonicalpoly --strip-components=1 \
     && rm /opt/canonicalpoly.tar.gz && chmod -R a+rX /opt/canonicalpoly
+# VARIANT=fixed applies fixes.py (two bugs found by the harness); the default runs it as published.
+ARG VARIANT=published
+COPY fixes.py /opt/adapter/fixes.py
+RUN if [ "$VARIANT" = fixed ]; then /opt/conda/bin/python /opt/adapter/fixes.py /opt/canonicalpoly/polyhedra/cx.py; fi
 COPY run.py /opt/adapter/run.py
 USER $MAMBA_USER
 
 ENV PYTHONPATH=/opt/canonicalpoly \
     MPLCONFIGDIR=/tmp/matplotlib \
     MPLBACKEND=Agg \
-    CANONICALPOLY_REVISION=4127d6e0a203092fd47f6056c87d904816f1175a
+    CANONICALPOLY_REVISION=4127d6e0a203092fd47f6056c87d904816f1175a \
+    CANONICALPOLY_VARIANT=$VARIANT
 ENTRYPOINT ["/usr/local/bin/_entrypoint.sh", "python", "/opt/adapter/run.py"]

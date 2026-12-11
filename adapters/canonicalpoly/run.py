@@ -2,7 +2,7 @@
 """Run canonicalpoly on every conformance case that asks for it (decision 006).
 
 Input:  /suite/<case>/{case.json, network.json}
-Output: /out/<case>/canonicalpoly.json
+Output: /out/<case>/canonicalpoly.json, or canonicalpoly-fixed.json for the fixed variant
 
 canonicalpoly computes the vertices of the canonical polyhedral complex of a ReLU network on R^n,
 with each vertex's sign sequence over all neurons, the output neuron included (its zero set is
@@ -29,6 +29,9 @@ from typing import Any
 import torch
 
 TIME_LIMIT = float(os.environ.get("CASE_TIME_LIMIT", "600"))
+FIXED = os.environ.get("CANONICALPOLY_VARIANT", "published") == "fixed"
+MODE = "float32-fixed" if FIXED else "float32"
+RESULT = "canonicalpoly-fixed.json" if FIXED else "canonicalpoly.json"
 
 
 def parse_q(s: str) -> Fraction:
@@ -141,10 +144,10 @@ def main() -> int:
             "torch": torch.__version__,
             "case": case_dir.name,
             "time_limit_seconds": TIME_LIMIT,
-            "runs": [{"mode": "float64", **run}],
+            "runs": [{"mode": MODE, **run}],
         }
         (Path("/out") / case_dir.name).mkdir(parents=True, exist_ok=True)
-        (Path("/out") / case_dir.name / "canonicalpoly.json").write_text(json.dumps(out, indent=1))
+        (Path("/out") / case_dir.name / RESULT).write_text(json.dumps(out, indent=1))
         print(case_dir.name, run.get("count", run["status"]), flush=True)
     return 0
 

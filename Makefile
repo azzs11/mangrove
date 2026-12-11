@@ -18,7 +18,7 @@ TOOL_SANDBOX := --network none --read-only --tmpfs /tmp:exec --cap-drop ALL \
 	--cpus $(TOOL_CPUS) --memory $(TOOL_MEMORY) --memory-swap $(TOOL_MEMORY)
 COMMIT := $(shell git rev-parse HEAD 2>/dev/null)$(shell git diff --quiet 2>/dev/null || echo -dirty)
 
-.PHONY: help build lock shell test lint format typecheck check schema bench bench-regions suite suite-exists conform-tropicalnn conform-splinecam conform-report conform-canonicalpoly lock-tropicalnn lock-splinecam lock-canonicalpoly clean-env
+.PHONY: help build lock shell test lint format typecheck check schema bench bench-regions suite suite-exists conform-tropicalnn conform-splinecam conform-report conform-canonicalpoly conform-canonicalpoly-fixed lock-tropicalnn lock-splinecam lock-canonicalpoly clean-env
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -94,6 +94,13 @@ conform-canonicalpoly: suite-exists  ## Run canonicalpoly (GPL-3.0, separate pro
 	docker run --rm $(TOOL_SANDBOX) -e CASE_TIME_LIMIT=$(CASE_TIME_LIMIT) \
 		-v "$(CURDIR)/$(CONF_DIR)/suite":/suite:ro -v "$(CURDIR)/$(CONF_DIR)/out":/out \
 		mangrove-canonicalpoly:dev
+
+conform-canonicalpoly-fixed: suite-exists  ## Run canonicalpoly with the two fixes in adapters/canonicalpoly/fixes.py
+	docker build --build-arg VARIANT=fixed -t mangrove-canonicalpoly-fixed:dev adapters/canonicalpoly
+	mkdir -p "$(CONF_DIR)/out"
+	docker run --rm $(TOOL_SANDBOX) -e CASE_TIME_LIMIT=$(CASE_TIME_LIMIT) \
+		-v "$(CURDIR)/$(CONF_DIR)/suite":/suite:ro -v "$(CURDIR)/$(CONF_DIR)/out":/out \
+		mangrove-canonicalpoly-fixed:dev
 
 lock-canonicalpoly:  ## Re-resolve the canonicalpoly adapter's explicit conda lock (needs network)
 	docker run --rm --cap-drop ALL --security-opt no-new-privileges:true \

@@ -26,16 +26,20 @@ from mangrove.plot.conformance import OUTCOMES, conformance_chart
 from mangrove.plot.palette import DARK, LIGHT
 
 ROOT = Path(__file__).resolve().parents[1]
+# (tool, result file stem, modes in that file). A variant run on no case at all is left out of
+# the report; one run on some cases counts a missing result as a failure.
+RESULTS = (
+    ("tropicalnn", "tropicalnn", ("oscar", "highs")),
+    ("splinecam", "splinecam", ("float64",)),
+    ("canonicalpoly", "canonicalpoly", ("float32",)),
+    ("canonicalpoly", "canonicalpoly-fixed", ("float32-fixed",)),
+)
 LABELS = {
     ("tropicalnn", "oscar"): "TropicalNN.jl, exact",
     ("tropicalnn", "highs"): "TropicalNN.jl, HiGHS",
     ("splinecam", "float64"): "SplineCam",
-    ("canonicalpoly", "float64"): "canonicalpoly",
-}
-MODES = {
-    "tropicalnn": ("oscar", "highs"),
-    "splinecam": ("float64",),
-    "canonicalpoly": ("float64",),
+    ("canonicalpoly", "float32"): "canonicalpoly",
+    ("canonicalpoly", "float32-fixed"): "canonicalpoly, fixed",
 }
 COMPARE = {
     "tropicalnn": compare_tropicalnn,
@@ -51,12 +55,14 @@ def main() -> int:
     if not suite.is_dir():
         print(f"no suite at {suite.relative_to(ROOT)}", file=sys.stderr)
         return 1
+    cases = list(iter_suite(suite))
+    results = [r for r in RESULTS if any((out / c.name / f"{r[1]}.json").is_file() for c in cases)]
     findings: list[Finding] = []
-    for case in iter_suite(suite):
-        for tool, modes in MODES.items():
+    for case in cases:
+        for tool, stem, modes in results:
             if tool not in case.tools:
                 continue
-            path = out / case.name / f"{tool}.json"
+            path = out / case.name / f"{stem}.json"
             if not path.is_file():
                 findings += [
                     Finding(case.name, case.kind, tool, m, "F", None, None, "no result")
@@ -83,7 +89,7 @@ def main() -> int:
     groups: Counter[tuple[str, ...]] = Counter(
         (f.tool, f.mode, f.kind, f.outcome) for f in findings
     )
-    for tool, modes in MODES.items():
+    for tool, _, modes in results:
         for mode in modes:
             for kind in ("hand", "random", "trained"):
                 row = [str(groups[(tool, mode, kind, o)]) for o in OUTCOMES]
@@ -103,7 +109,7 @@ def main() -> int:
             LABELS[(tool, mode)],
             Counter[str](f.outcome for f in findings if (f.tool, f.mode) == (tool, mode)),
         )
-        for tool, modes in MODES.items()
+        for tool, _, modes in results
         for mode in modes
     ]
     caption = f"{len({f.case for f in findings})} cases; suite and oracle at {commit[:12]}"
