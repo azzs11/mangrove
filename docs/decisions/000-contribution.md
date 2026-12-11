@@ -1,6 +1,6 @@
 # 000: What Mangrove contributes
 
-Status: proposed
+Status: accepted (2026-12-11)
 Date: 2026-12-11
 
 ## Context
@@ -149,7 +149,8 @@ conformance run on at least three tools, and one re-tested published claim.
 - Still to do: reread the skimmed sections marked (s) in the survey; read the SyReNN papers and parx.
 - Confirm the licences of every tool before writing adapters (seen so far: MIT for TropicalNN.jl,
   SplineCam, parx, SyReNN and the Joyce–Verschelde notebooks; GPL-3.0 for canonicalpoly, so call it as
-  a separate program and never vendor it; AffineLens not yet checked).
+  a separate program and never vendor it; MIT for AffineLens; no licence for Berzins's code, so it is
+  excluded unless that changes).
 - Recheck the project name. On PyPI, `mangrove` and `polytropos` are taken; `zonobound` and
   `mangrove-tropical` were free on 2026-12-11.
 
