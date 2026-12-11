@@ -9,8 +9,8 @@ checked against each other, and influential results that rest on approximate cou
 computes the regions of a trained network in exact rational arithmetic, under each definition, and
 uses that as a reference to check the existing tools and approximate measures.
 
-Status: phase P1 done (exact representation); P2 (exact region counts) in progress. See [`docs/plan.md`](docs/plan.md) for the
-roadmap and [`docs/decisions/`](docs/decisions/) for the design decisions.
+Status: phase P2 done (exact region counts). See [`docs/plan.md`](docs/plan.md) for the roadmap
+and [`docs/decisions/`](docs/decisions/) for the design decisions.
 
 ## What works so far
 
