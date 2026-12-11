@@ -1,0 +1,33 @@
+# Hardened development container (decision record 001).
+# Only the repository is mounted. No home directory, SSH keys, cloud credentials or Docker socket.
+
+services:
+  dev:
+    build:
+      context: .
+      target: core
+    image: mangrove-core:dev
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    # Runs need no network: anything they would download must already be in the image.
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /home/dev
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Exact enumeration can blow up combinatorially; the caps keep a runaway job from taking the
+    # host down and define the tractability limit reported in the results.
+    cpus: 4
+    mem_limit: 6g
+    memswap_limit: 6g
+    pids_limit: 512
+    environment:
+      # Caches go to the repo (gitignored) or tmpfs, never to the read-only image layers.
+      MYPY_CACHE_DIR: /workspace/.mypy_cache
+      RUFF_CACHE_DIR: /workspace/.ruff_cache
+      HYPOTHESIS_STORAGE_DIRECTORY: /workspace/.hypothesis
