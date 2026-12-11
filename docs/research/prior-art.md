@@ -59,15 +59,17 @@ features), which is when the generic argument of Hanin and Rolnick may stop appl
 | AffineLens, Wei, Qi et al. (arXiv 2605.06218 v3, May 2026, under review) | Activation-pattern cells (Eq. 15/16), although the text describes "maximal connected" regions; may also split on output sign | Not stated; NumPy/SciPy LP, floating point implied | Up to about 2.1 million regions (5D, width 64); CIFAR/MNIST only as 2D projections | **No.** Future work asks for "standardized metrics on a shared A0" |
 | Berzins, edge subdivision (arXiv 2306.07212) | Activation-region polyhedral complex | Floating point, GPU; **assumes generic networks** | Millions of cells in seconds; impractical for D > 8 | Runtime only versus SplineCam (on average 20 times faster); no count check |
 | Drammis et al., parallel enumeration (arXiv 2403.00860, MIT) | Activation regions | Gurobi LP (s), floating point | Claims over 10^8 cells (s) | No |
-| Balestriero and LeCun (arXiv 2401.11188) | Activation regions (arrangement-based) | Not checked | Cost linear in input dimension and number of regions | Not checked |
+| Balestriero and LeCun (arXiv 2401.11188) | Activation regions (recursive arrangement enumeration) | Not stated; LP feasibility checks; degenerate weights excluded | Input dimension 2, 4, 8; up to about 3.9·10^5 regions for one random layer | Only against sampling (see section 3); no code link in the paper |
 | Wang (IJCAI 2022) | Activation regions and Def. 4 | Not stated | Fewer than 20 neurons is "barely" feasible | No |
 | Serra, Tjandraatmadja, Ramalingam (ICML 2018) | Activation regions, by MILP | MILP solver | 22 hidden neurons on MNIST: about 10^7 regions, tens of hours | It is the baseline others cite |
-| Joyce and Verschelde (arXiv 2509.15441) | All regions, skip connections | Not checked | Not checked | Not checked |
-| SyReNN (Sotoudeh, Thakur), parx | Regions on 1D/2D domains; activation patterns with half-space forms | Floating point (not verified) | Small | Not found |
+| Joyce and Verschelde (arXiv 2509.15441; notebooks, MIT) | One region per sign vector (activation-region style), found by a tree search built on Zhang–Naitzat–Lim tropical recurrences; supports skip connections | Not stated; worked example in exact fractions | Up to 6 hidden layers of 5 or 6 neurons; 2D input for figures | **No.** Calls itself "the first experiment that captures all distinct linear regions"; validation is the training loss only |
+| Masden, canonical polyhedral complex (arXiv 2207.07696; canonicalpoly, **GPL-3.0**) | Full face poset of the canonical polyhedral complex, not only top cells | PyTorch floating point, but signs derived combinatorially for stability; assumes generic ("supertransversal") weights | Input dimension 2 to 4, widths up to about 15 | No |
+| SyReNN (Sotoudeh, Thakur; MIT) | Linear partition of 1D segments and 2D polygons | Floating point; the README warns of small vertex errors and that results are not reproducible across machines | 1D and 2D restrictions only | No; build needs Bazel 4 and Python 3.7, run as a C++ gRPC server |
+| parx | Activation patterns with half-space forms | Not checked | Not checked | Not checked |
 
-**Gap.** Seven of these tools have been read closely. None of the seven cross-checks its counts
-against an independent tool. All of them use floating-point LP or assume genericity. Not one runs a
-fully exact-arithmetic pipeline. So there is no shared reference, and no evidence either way on
+**Gap.** Eleven of these tools or methods have been read. None cross-checks its region counts
+against an independent tool. Every one either uses floating-point arithmetic or assumes generic
+weights, and several do both. Not one runs a fully exact-arithmetic pipeline. So there is no shared reference, and no evidence either way on
 whether the tools agree on trained networks, where near-degenerate configurations are plausible.
 
 ## 3. Approximate measures and how they were validated
@@ -75,10 +77,14 @@ whether the tools agree on trained networks, where near-degenerate configuration
 | Measure | Used by | Validation against exact counts |
 |---|---|---|
 | Local complexity by hyperplane cuts on a 25-dimensional cross-polytope around each sample | Humayun, Balestriero, Baraniuk: "Training Dynamics of Deep Network Linear Regions" (arXiv 2310.12977) and "Deep Networks Always Grok" (ICML 2024, arXiv 2402.15555) | **Qualitative only.** One MNIST MLP (depth 3, width 200), 500 samples. SplineCam counts on 2D planes against the estimator on 25-dimensional neighbourhoods; outcome reported as "a similar trend with a clear double descent". No error metric. The authors name neighbourhood deformation through layers as a limitation. CNN, ResNet and transformer results have no exact check |
-| Local complexity as expected density over the data distribution | Patel and Montúfar (ICML 2025, arXiv 2412.18283) | Numerical estimate (Appendix B.1). No accuracy analysis found (abstract and snippets only) |
 | Probabilistic or bound-based count estimate | Serra and Ramalingam (arXiv 1810.03370) | Compared with exact MILP counts on small networks (abstract only) |
 | Exact counts along 1D line probes, averaged over random probes | Qi, Wei, Yu, Lecha, "Expressivity Saturation" (arXiv 2606.21687, Jun 2026) | Probes are exact, but whether a probe average tracks full-dimensional counts is not tested. The authors say the 1D results "do not directly imply the higher-dimensional empirical observations" |
+| Uniform sampling of activation patterns | Common baseline | Balestriero and LeCun (Table 1, one random layer, fixed time budget): sampling found 94 to 100% of regions at input dimension 2, 73 to 94% at 4, and 34 to 75% at 8. Random weights only, not trained networks; one row of the extracted table looks non-monotone and needs checking against the PDF |
+| Local complexity, bias-perturbation estimator | Patel and Montúfar (ICML 2025) | Visual comparison with SplineCam only (their Fig. 1). Number of perturbation samples not stated. They note the link to total variation "seems to break down at lower initialization scales" |
 | Monomial count of a tropical expression | Lezeau et al. | Equals region count only for non-redundant signomials. For rational maps it is an upper bound (s) |
+
+**Partial precedent.** Balestriero and LeCun quantify how many regions uniform sampling misses,
+but only for random single-layer networks.
 
 **Gap.** The best-known dynamic claim in this area is that regions "migrate" away from data before
 grokking, in three phases. It rests on an estimator validated only by eye, on one network, by
@@ -113,9 +119,11 @@ built on approximate measures. What it does not have:
    with an exact re-test of one claim (the three-phase local-complexity curve) at small scale.
 
 Each of these is supported by a cited gap above and depends on a trustworthy exact core. Before
-anything is claimed publicly, the papers marked (s) must be reread in full, together with the
-Joyce and Verschelde, Balestriero and LeCun, SyReNN and Masden (arXiv 2207.07696) papers, which
-were not read.
+anything is claimed publicly, the parts marked (s) must be reread closely.
+
+Practical notes for adapters: canonicalpoly is GPL-3.0, so it can only be called as a separate
+program, never vendored into Mangrove's own code. SyReNN needs Bazel and Python 3.7, so it is the
+first adapter to drop if it will not build.
 
 ## Coverage
 
@@ -130,8 +138,13 @@ were not read.
 | Qi et al. 2606.21687 | Partial: start and end directly; middle skimmed |
 | Drammis et al. 2403.00860 | Partial: first 40% directly |
 | Berzins 2306.07212 | Partial: first 60% directly |
-| Hanin and Rolnick 2019; Patel and Montúfar 2412.18283; Balestriero and LeCun 2401.11188; Serra and Ramalingam 1810.03370 | Abstracts and search snippets only |
-| Joyce and Verschelde 2509.15441; Masden 2207.07696; SyReNN; parx | Not read |
+| Balestriero and LeCun 2401.11188 | Full text |
+| Patel and Montúfar 2412.18283 v3 | Partial: Sec. 1 to 7 and Appendices B and C closely; Appendix A.1 to A.8 not read |
+| Joyce and Verschelde 2509.15441 | Partial: most closely; end of Sec. 6.2 to Sec. 7.1 skimmed |
+| Masden 2207.07696 | Partial: body closely; Appendices A (end) and B skimmed |
+| SyReNN | README in full; papers not read |
+| Hanin and Rolnick 2019; Serra and Ramalingam 1810.03370 | Abstracts and search snippets only |
+| parx | Not read |
 
 ## Sources
 
@@ -150,5 +163,7 @@ were not read.
 - https://arxiv.org/abs/2412.18283
 - https://arxiv.org/abs/2606.21687
 - https://arxiv.org/abs/2509.15441
-- https://arxiv.org/abs/2207.07696
+- https://arxiv.org/abs/2207.07696 and https://github.com/mmasden/canonicalpoly
+- https://github.com/johnnyvjoyce/tropical-geometry-linear-regions
+- https://github.com/95616ARG/SyReNN
 - https://openreview.net/pdf?id=H1lyEVHeLB (Hanin and Rolnick 2019)
