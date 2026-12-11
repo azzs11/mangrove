@@ -10,6 +10,8 @@ dependencies = [
     # compatible with 2.x, so the major version is capped.
     "pycddlib>=3.0.2,<4",
     "numpy>=2.0",
+    # Static figures (decision 007).
+    "matplotlib>=3.10",
     "pydantic>=2.14",
     # Exact rational matrices in C (decision 004, A).
     "python-flint>=0.9,<0.10",

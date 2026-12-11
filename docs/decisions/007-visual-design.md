@@ -73,7 +73,7 @@ band, chroma, contrast), in both modes.
 | Slope magnitude | one-hue blue ramp, steps 100 to 700 | the same ramp | Lightness monotone |
 | Layers 1, 2, 3 (all pairs) | `#257de0` `#f47230` `#00b894` | `#338ced` `#e76624` `#00a888` | All checks pass. Worst all-pairs CVD ΔE 12.6 light, 12.8 dark (target ≥ 8). Light-mode contrast is below 3:1 for two slots, so layer names are labelled directly |
 | Conformance classes D, G, N, F, U, oracle-limit (stacked, adjacent pairs) | `#257de0` `#f47230` `#00b894` `#f2a600` `#ee7fac` `#6a4ce2` | `#338ced` `#e76624` `#00a888` `#d28e05` `#e24d8b` `#9887ef` | All checks pass. Worst adjacent CVD ΔE 11.8 light, 11.1 dark. Light contrast is below 3:1 for four slots, so every segment carries a direct label and the report keeps its table |
-| "agree" | grey (secondary ink) | grey | Emphasis: agreement is context; the disagreement classes carry the colour |
+| "agree" | baseline grey `#c2c2c2` | `#474747` | Emphasis: agreement is context; the disagreement classes carry the colour |
 | Surfaces and inks | surface `#ffffff`, ink `#191919`, secondary `#666666`, hairline `#e7e7e7` | `#191919`, `#efefef`, `#9c9c9c`, `#303030` | |
 
 Green is left out of the class palette on purpose, so that no class reads as "good". Status

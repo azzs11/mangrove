@@ -13,6 +13,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import matplotlib.pyplot as plt
+
 from mangrove.conformance.compare import (
     Finding,
     compare_canonicalpoly,
@@ -20,9 +22,16 @@ from mangrove.conformance.compare import (
     compare_tropicalnn,
 )
 from mangrove.conformance.suite import iter_suite
+from mangrove.plot.conformance import OUTCOMES, conformance_chart
+from mangrove.plot.palette import DARK, LIGHT
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTCOMES = ("agree", "D", "G", "N", "F", "U", "oracle-limit")
+LABELS = {
+    ("tropicalnn", "oscar"): "TropicalNN.jl, exact",
+    ("tropicalnn", "highs"): "TropicalNN.jl, HiGHS",
+    ("splinecam", "float64"): "SplineCam",
+    ("canonicalpoly", "float64"): "canonicalpoly",
+}
 MODES = {
     "tropicalnn": ("oscar", "highs"),
     "splinecam": ("float64",),
@@ -86,7 +95,24 @@ def main() -> int:
         for f in findings
         if f.outcome != "agree"
     ] or ["None."]
+    lines[5:5] = ["![Outcome per case](report-light.svg)", ""]
     (base / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    rows = [
+        (
+            LABELS[(tool, mode)],
+            Counter[str](f.outcome for f in findings if (f.tool, f.mode) == (tool, mode)),
+        )
+        for tool, modes in MODES.items()
+        for mode in modes
+    ]
+    caption = f"{len({f.case for f in findings})} cases; suite and oracle at {commit[:12]}"
+    # A fixed hash salt and no date keep each SVG byte-identical between runs of the same data.
+    plt.rcParams["svg.hashsalt"] = "mangrove"
+    for name, palette in (("light", LIGHT), ("dark", DARK)):
+        fig = conformance_chart(rows, palette, caption=caption)
+        fig.savefig(base / f"report-{name}.svg", metadata={"Date": None})
+        plt.close(fig)
     print((base / "report.md").relative_to(ROOT))
     return 0
 

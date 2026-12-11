@@ -34,3 +34,5 @@ services:
       RUFF_CACHE_DIR: /tmp/ruff_cache
       HYPOTHESIS_STORAGE_DIRECTORY: /tmp/hypothesis
       PYTEST_ADDOPTS: -p no:cacheprovider
+      MPLCONFIGDIR: /tmp/matplotlib
+      MPLBACKEND: Agg
