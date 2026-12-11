@@ -31,6 +31,7 @@ from mangrove.polyhedra import (
     closure,
     is_nonempty,
     margin,
+    rank,
     vertices,
 )
 
@@ -47,6 +48,8 @@ __all__ = [
     "count_regions",
     "enumerate_regions",
     "function_pieces",
+    "realise_sign_sequence",
+    "zero_set_rank",
 ]
 
 _ZERO = Fraction(0)
@@ -499,3 +502,65 @@ def complex_vertices(net: ExactMLP, *, time_limit: float | None = None) -> tuple
         output = [_sign(v) for v in net(p)]
         result.append(Vertex(p, (*hidden, *output)))
     return tuple(result)
+
+
+def _signed_preactivations(
+    net: ExactMLP, signs: Sequence[int]
+) -> list[tuple[tuple[Fraction, ...], Fraction]]:
+    """Every neuron's pre-activation ``a·x + c`` on the closure of the sign region of ``signs``.
+
+    Fixing the signs fixes the activation pattern (positive means active). A neuron with sign 0
+    outputs 0 on its own hyperplane from either side, so the maps are well defined there too.
+    """
+    n = net.input_dim
+    widths = [*net.hidden_widths, net.output_dim]
+    if len(signs) != sum(widths):
+        raise ValueError(f"expected {sum(widths)} signs, got {len(signs)}")
+    maps: list[tuple[tuple[Fraction, ...], Fraction]] = []
+    lin = QMatrix([[_ONE if i == j else _ZERO for j in range(n)] for i in range(n)])
+    off = QMatrix.zeros(n, 1)
+    k = 0
+    for layer in net.layers:
+        z_lin = layer.weight @ lin
+        z_off = layer.weight @ off + layer.bias
+        layer_signs = signs[k : k + layer.out_dim]
+        k += layer.out_dim
+        maps += zip(z_lin.rows(), z_off.column_values(), strict=True)
+        keep = [_ONE if s > 0 else _ZERO for s in layer_signs]
+        mask = QMatrix(
+            [[keep[i] if i == j else _ZERO for j in range(len(keep))] for i in range(len(keep))]
+        )
+        lin, off = mask @ z_lin, mask @ z_off
+    return maps
+
+
+def realise_sign_sequence(net: ExactMLP, signs: Sequence[int]) -> tuple[Fraction, ...] | None:
+    """A point where every neuron's pre-activation has the given sign, or ``None`` if none exists.
+
+    ``signs`` lists +1, 0 or -1 for every hidden neuron, layer by layer, then for every output, as
+    in :class:`Vertex`. On the sign region each pre-activation is affine, so the sequence is a
+    system of strict inequalities (±1) and equations (0), decided by one exact LP. ``None`` is a
+    certificate that no point of ``R^n`` carries the sequence.
+    """
+    cons: list[Constraint] = []
+    for (a, c), s in zip(_signed_preactivations(net, signs), signs, strict=True):
+        minus = tuple(-v for v in a)
+        if s > 0:
+            cons.append(Constraint(a, c, strict=True))
+        elif s < 0:
+            cons.append(Constraint(minus, -c, strict=True))
+        else:  # z = 0 as z ≥ 0 and -z ≥ 0
+            cons += [Constraint(a, c, strict=False), Constraint(minus, -c, strict=False)]
+    ok, witness = is_nonempty(cons, net.input_dim)
+    return witness if ok else None
+
+
+def zero_set_rank(net: ExactMLP, signs: Sequence[int]) -> int:
+    """Rank of the equations ``z_i = 0`` for the neurons with sign 0, on their sign region.
+
+    A vertex of the canonical complex solves n of these equations, so it needs rank n. Fewer
+    means the system is singular: the zero sets are parallel there (or coincide), and a solver
+    that does not test the rank returns a point that is not a vertex at all.
+    """
+    maps = _signed_preactivations(net, signs)
+    return rank([maps[i][0] for i, s in enumerate(signs) if s == 0], net.input_dim)

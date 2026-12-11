@@ -34,6 +34,7 @@ __all__ = [
     "is_nonempty",
     "linf_inradius",
     "margin",
+    "rank",
     "vertices",
 ]
 
@@ -131,7 +132,8 @@ def closure(constraints: Sequence[Constraint]) -> tuple[Constraint, ...]:
     return tuple(Constraint(c.a, c.c, strict=False) for c in constraints)
 
 
-def _rank(rows: Sequence[Sequence[Fraction]], n_cols: int) -> int:
+def rank(rows: Sequence[Sequence[Fraction]], n_cols: int) -> int:
+    """Exact rank of a rational matrix given by rows (FLINT fraction-free elimination)."""
     if not rows or n_cols == 0:
         return 0
     flat = [flint.fmpq(Fraction(v).numerator, Fraction(v).denominator) for r in rows for v in r]
@@ -169,7 +171,7 @@ def affine_dimension(
     rows = mat.array
     equalities = [rows[i][1:] for i in sorted(mat.lin_set)]
     dropped = [r[keep:] for r in equalities]
-    return keep - _rank(equalities, n_vars) + _rank(dropped, n_vars - keep)
+    return keep - rank(equalities, n_vars) + rank(dropped, n_vars - keep)
 
 
 def linf_inradius(

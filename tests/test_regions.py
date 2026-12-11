@@ -26,6 +26,8 @@ from mangrove.regions import (
     complex_vertices,
     count_regions,
     enumerate_regions,
+    realise_sign_sequence,
+    zero_set_rank,
 )
 from mangrove.subspace import Neighbourhood, random_directions
 
@@ -309,3 +311,45 @@ def test_complex_vertices_of_two_cones() -> None:
     # Every bent hyperplane and the zero set of f pass through the origin, the only vertex.
     (v,) = complex_vertices(two_cones())
     assert v.point == (F(0), F(0))
+
+
+@pytest.mark.parametrize("widths", [(2, 4, 3, 1), (3, 4, 3, 1)])
+@pytest.mark.parametrize("seed", range(3))
+def test_every_complex_vertex_realises_its_sign_sequence(
+    widths: tuple[int, ...], seed: int
+) -> None:
+    net = ExactMLP.from_torch(seeded_torch_mlp(widths, seed))
+    for v in complex_vertices(net):
+        x = realise_sign_sequence(net, v.signs)
+        assert x is not None
+        # A vertex is the only point with its sign sequence: n independent equations pin it.
+        assert x == v.point
+
+
+def test_impossible_sign_sequence_is_certified() -> None:
+    # relu(x) + relu(-x): both first-layer neurons can never be positive together.
+    net = mlp([[[1, 0], [-1, 0]], [[1, 1]]], [[0, 0], [0]])
+    assert realise_sign_sequence(net, (1, 1, 1)) is None
+    assert realise_sign_sequence(net, (1, -1, 1)) is not None
+    zero = realise_sign_sequence(net, (0, 0, 0))  # the line x = 0
+    assert zero is not None
+    assert zero[0] == 0
+    assert realise_sign_sequence(net, (1, -1, 0)) is None  # x > 0 forces output |x| > 0
+
+
+def test_zero_set_rank_detects_parallel_zero_sets() -> None:
+    # Layer 1: z0 = x0, z1 = x1. Layer 2: y0 = z0 + 1, y1 = 2 z0 - 1, both functions of z0 only
+    # when neuron 1 is off. Zero sets of y0 and y1 are then parallel planes: rank 1, no vertex.
+    net = mlp([[[1, 0], [0, 1]], [[1, 0], [2, 0]], [[1, 1]]], [[0, 0], [1, -1], [0]])
+    assert zero_set_rank(net, (1, -1, 0, 0, 1)) == 1
+    assert realise_sign_sequence(net, (1, -1, 0, 0, 1)) is None
+    # With neuron 0 on, x1 = 0 and y0 = x0 + 1 = 0 are independent. With it off, y0 is the
+    # constant 1 and drops out of the rank.
+    assert zero_set_rank(net, (1, 0, 0, -1, 1)) == 2
+    assert zero_set_rank(net, (-1, 0, 0, -1, 1)) == 1
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_complex_vertices_have_full_rank(seed: int) -> None:
+    net = ExactMLP.from_torch(seeded_torch_mlp((3, 4, 4, 1), seed))
+    assert all(zero_set_rank(net, v.signs) == net.input_dim for v in complex_vertices(net))

@@ -54,25 +54,40 @@ const WORKER_CODE = quote
     nothing  # evaluated on the worker; nothing to send back
 end
 
+const OS_PIDS = Dict{Int, Int}()
+
 function start_worker()
     pid = only(addprocs(1; exeflags = "--project=$(Base.active_project())"))
     Distributed.remotecall_eval(Main, pid, WORKER_CODE)
+    OS_PIDS[pid] = remotecall_fetch(getpid, pid)
     return pid
+end
+
+# A worker busy computing does not read messages, so neither `isready` on its future nor
+# `rmprocs` returns until it finishes. The wait runs on a local task instead, and a worker past
+# its time limit is killed through the operating system.
+function kill_worker(pid)
+    ccall(:kill, Cint, (Cint, Cint), OS_PIDS[pid], 9)  # SIGKILL via libc; no kill binary
+    rmprocs(pid; waitfor = 0)
+    delete!(OS_PIDS, pid)
 end
 
 function run_mode(pid, doc, mode_name)
     t0 = time()
     # The closure resolves `regions_of` on the worker, where WORKER_CODE defined it.
     future = remotecall((d, m) -> Main.regions_of(d, m), pid, doc, mode_name)
-    if timedwait(() -> isready(future), TIME_LIMIT; pollint = 0.5) === :timed_out
-        rmprocs(pid; waitfor = 0)
+    waiter = @async fetch(future)
+    if timedwait(() -> istaskdone(waiter), TIME_LIMIT; pollint = 0.5) === :timed_out
+        kill_worker(pid)
         return Dict("mode" => mode_name, "status" => "timeout",
                    "seconds" => time() - t0), start_worker()
     end
     try
-        return fetch(future), pid
+        return fetch(waiter), pid
     catch err
-        message = sprint(showerror, err isa RemoteException ? err.captured.ex : err)
+        inner = err isa TaskFailedException ? err.task.exception : err
+        inner = inner isa RemoteException ? inner.captured.ex : inner
+        message = sprint(showerror, inner)
         return Dict("mode" => mode_name, "status" => "error", "error" => message,
                    "seconds" => time() - t0), pid
     end
@@ -86,6 +101,8 @@ function main()
         isfile(joinpath(dir, "case.json")) || continue
         spec = JSON.parsefile(joinpath(dir, "case.json"))
         "tropicalnn" in spec["tools"] || continue
+        # Resume: a case already written by an earlier run of the same suite is kept.
+        isfile(joinpath("/out", case, "tropicalnn.json")) && continue
         doc = JSON.parsefile(joinpath(dir, "network.json"))
         runs = Any[]
         for mode_name in ("oscar", "highs")

@@ -29,6 +29,8 @@ from mangrove.regions import (
     count_regions,
     enumerate_regions,
     function_pieces,
+    realise_sign_sequence,
+    zero_set_rank,
 )
 
 __all__ = ["Finding", "compare_canonicalpoly", "compare_splinecam", "compare_tropicalnn"]
@@ -260,6 +262,21 @@ def compare_canonicalpoly(
         return [Finding(*common, "agree", count, len(exact), "", run["seconds"])]
 
     detail = f"missing {len(missing)}, extra {len(extra)}, wrong signs {wrong_signs}"
+    # An extra vertex whose sign sequence no point of R^n carries is certified spurious by an
+    # exact LP, as opposed to a real vertex found at a slightly wrong position.
+    spurious = [
+        i for i in unmatched_tool if realise_sign_sequence(case.network, tool[i][1]) is None
+    ]
+    # A spurious vertex whose zero-set equations have rank below n came from a singular system
+    # solved without a rank test: the zero sets are parallel there and never meet.
+    singular = sum(
+        zero_set_rank(case.network, tool[i][1]) < case.network.input_dim for i in spurious
+    )
+    if extra:
+        detail += (
+            f"; {len(spurious)} of the extra vertices certified spurious, {singular} of them"
+            " from an exactly singular system"
+        )
     outcome: Outcome = "U"
     if case.kind == "hand":
         outcome = "G"

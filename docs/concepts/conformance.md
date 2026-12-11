@@ -34,7 +34,22 @@ A difference is classified by a check whenever one exists:
 - **F, failure:** a crash or timeout on a generic case.
 - **U, unexplained:** none of the above. Each one is investigated by hand.
 
-## Pitfalls found while building the adapters
+## Certificates for a vertex that should not exist
+
+A vertex reported by a tool but absent from the oracle could be a numerical near-miss or not a
+vertex at all. Two exact checks tell these apart without trusting either side's floats:
+
+- **Realisability.** A sign sequence fixes the activation pattern, so every pre-activation is
+  affine on the sign region and the sequence is a system of strict inequalities and equations.
+  One exact LP either returns a point carrying the sequence or certifies that no point of
+  `R^n` does (`mangrove.regions.realise_sign_sequence`).
+- **Rank.** A vertex solves `n` of the equations `z_i = 0`, which needs rank `n` on its sign
+  region. If only one first-layer neuron is active there, every second-layer neuron is a
+  multiple of one linear function, their zero sets are parallel, and the system is singular.
+  A solver without a rank test still returns a point, far away (`zero_set_rank`).
+
+Both are exact, so a vertex flagged by them is wrong whatever floating-point type produced it.
+
 
 Three apparent disagreements were adapter bugs, not tool bugs, which is why each adapter is
 first run on cases with known answers:
