@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
 
+from _reference import seeded_torch_mlp
+from mangrove.network import ExactMLP
 from mangrove.plot.conformance import conformance_chart
 from mangrove.plot.palette import DARK, LIGHT, Mode, oklab_lightness
+from mangrove.plot.regions import phantom_audit, region_figure, region_geometry
 
 RECORD = Path(__file__).resolve().parents[1] / "docs" / "decisions" / "007-visual-design.md"
 
@@ -57,3 +61,81 @@ def test_conformance_chart_labels_every_wide_segment(mode: Mode) -> None:
     # 1 of 66 is under 4% of the axis, so it is left to the legend and the table.
     assert labels == sorted(["60", "5", "50", "16"])
     assert len(ax.patches) == 5  # one bar per non-empty segment
+
+
+# A network whose second hidden neuron feeds nothing: f(x) = relu(x1) - 1/2. Its activation
+# boundary x2 = 0 changes the pattern but not the function, so it must be drawn as a phantom.
+def _phantom_net() -> ExactMLP:
+    return ExactMLP.from_float_parameters([[[1, 0], [0, 1]], [[1, 0]]], [[0, 0], [-0.5]])
+
+
+def _area(polygon: tuple[tuple[Fraction, Fraction], ...]) -> Fraction:
+    # Shoelace formula, exact; positive for counter-clockwise order.
+    pairs = zip(polygon, polygon[1:] + polygon[:1], strict=True)
+    return sum((p[0] * q[1] - q[0] * p[1] for p, q in pairs), Fraction(0)) / 2
+
+
+def test_phantom_edges_are_activation_changes_that_keep_the_map() -> None:
+    g = region_geometry(_phantom_net())
+    assert (g.activation_regions, g.pieces) == (4, 2)
+    kinds = sorted((e.kind, tuple(sorted((float(e.p[0]), float(e.q[0]))))) for e in g.edges)
+    # x1 = 0 (two segments) is a crease; x2 = 0 (two segments) is a phantom.
+    assert kinds == [
+        ("crease", (0.0, 0.0)),
+        ("crease", (0.0, 0.0)),
+        ("phantom", (-1.0, 0.0)),
+        ("phantom", (0.0, 1.0)),
+    ]
+    # f = 0 on x1 = 1/2, crossing the two regions with x1 > 0.
+    ends = sorted(sorted(seg) for seg in g.boundary)
+    half = Fraction(1, 2)
+    assert ends == [
+        [(half, Fraction(-1)), (half, Fraction(0))],
+        [(half, Fraction(0)), (half, Fraction(1))],
+    ]
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_region_polygons_tile_the_square(seed: int) -> None:
+    net = ExactMLP.from_torch(seeded_torch_mlp((2, 6, 5, 1), seed))
+    g = region_geometry(net, Fraction(2))
+    assert all(len(p) >= 3 for p in g.polygons)
+    assert all(_area(p) > 0 for p in g.polygons)  # counter-clockwise and non-degenerate
+    assert sum(_area(p) for p in g.polygons) == Fraction(4) ** 2
+    # Definition 4 merges neighbours with one map, which is exactly what a phantom edge joins.
+    has_phantom = any(e.kind == "phantom" for e in g.edges)
+    assert has_phantom == (g.pieces < g.activation_regions)
+
+
+@pytest.mark.parametrize("mode", [LIGHT, DARK])
+def test_region_figure_states_both_counts(mode: Mode) -> None:
+    net = _phantom_net()
+    fig = region_figure(net, region_geometry(net), mode, caption="test", pixels=32)
+    text = " ".join(t.get_text() for t in fig.texts)
+    assert "4 activation regions (Def. 2), 2 pieces (Def. 4)" in text
+    box = fig.axes[0].get_legend()
+    assert box is not None
+    legend = [t.get_text() for t in box.get_texts()]
+    assert legend[1].endswith("(2)")
+    assert legend[2].endswith("(2)")
+
+
+# Seeds whose network has phantom edges on [-3, 3]^2 (seeds 0, 1 and 4 have none).
+@pytest.mark.parametrize("seed", [2, 3, 5])
+def test_phantoms_of_dense_generic_networks_lie_in_dead_plateaus(seed: int) -> None:
+    # Narrow layers make a fully inactive layer, and so phantom edges, likely; the audit must
+    # then find the output flat and a later layer dead on both sides of every one.
+    net = ExactMLP.from_torch(seeded_torch_mlp((2, 3, 3, 3, 1), seed))
+    audit = phantom_audit(region_geometry(net, Fraction(3)))
+    assert audit.sides > 0
+    assert audit.flat == audit.sides
+    assert audit.dead_layer == audit.sides
+
+
+def test_phantom_from_a_zero_weight_is_not_a_dead_layer() -> None:
+    # The phantom net mutes neuron 2 with a zero output weight: exact cancellation, no dead
+    # layer, and f is not flat on the side where x1 > 0.
+    audit = phantom_audit(region_geometry(_phantom_net()))
+    assert audit.sides == 4
+    assert audit.dead_layer == 0
+    assert audit.flat == 2

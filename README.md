@@ -28,6 +28,7 @@ and [`docs/decisions/`](docs/decisions/) for the design decisions.
 [`docs/concepts/exact-networks.md`](docs/concepts/exact-networks.md) explains why each step is exact.
 [`docs/concepts/regions.md`](docs/concepts/regions.md) explains how regions are enumerated and counted.
 [`docs/concepts/conformance.md`](docs/concepts/conformance.md) explains how other tools are checked against them.
+[`docs/concepts/phantom-edges.md`](docs/concepts/phantom-edges.md) explains the region figure, and where activation regions and linear regions part.
 
 ## Development
 
