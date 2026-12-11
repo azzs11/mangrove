@@ -1,6 +1,6 @@
 # 002: Where exact computation runs: Python, Julia, or both
 
-Status: proposed
+Status: accepted (2026-12-11)
 Date: 2026-12-11
 Depends on: 000 (contribution), 001 (container)
 
@@ -104,7 +104,7 @@ TropicalNN.jl, one of the tools it is meant to check.
   (small networks) and hand-worked examples. Property tests with Hypothesis check invariants such
   as: counts do not change under neuron permutation or positive rescaling, and the definitions
   always satisfy R6 ≤ R5 ≤ R4 ≤ R3 ≤ R2 ≤ R1 (Stargalla et al., Thm 3.6).
-- Exact arithmetic is slow. Network sizes are chosen so that P2 runs finish on the 8 GB container
+- Exact arithmetic is slow. Network sizes are chosen so that P2 runs finish on the 6 GB container
   cap, and any floating-point fast path is labelled as non-reference.
 
 ## Sources
