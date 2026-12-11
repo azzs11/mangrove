@@ -1,0 +1,114 @@
+{
+  "$defs": {
+    "LayerDocument": {
+      "additionalProperties": false,
+      "properties": {
+        "bias": {
+          "description": "Length out",
+          "items": {
+            "pattern": "^-?[0-9]+/[1-9][0-9]*$",
+            "type": "string"
+          },
+          "title": "Bias",
+          "type": "array"
+        },
+        "weight": {
+          "description": "Row-major (out, in) matrix",
+          "items": {
+            "items": {
+              "pattern": "^-?[0-9]+/[1-9][0-9]*$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Weight",
+          "type": "array"
+        }
+      },
+      "required": [
+        "weight",
+        "bias"
+      ],
+      "title": "LayerDocument",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "checkpoint_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Checkpoint Sha256"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "source": {
+          "description": "How the network was obtained, e.g. 'torch' or 'restriction'",
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "activation": {
+      "const": "relu",
+      "default": "relu",
+      "title": "Activation",
+      "type": "string"
+    },
+    "format": {
+      "const": "mangrove.network",
+      "default": "mangrove.network",
+      "title": "Format",
+      "type": "string"
+    },
+    "layers": {
+      "items": {
+        "$ref": "#/$defs/LayerDocument"
+      },
+      "minItems": 1,
+      "title": "Layers",
+      "type": "array"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "version": {
+      "const": 1,
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "layers",
+    "provenance"
+  ],
+  "title": "NetworkDocument",
+  "type": "object"
+}

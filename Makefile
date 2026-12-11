@@ -3,7 +3,10 @@
 COMPOSE := docker compose
 RUN     := $(COMPOSE) run --rm dev
 
-.PHONY: help build lock shell test lint format typecheck check clean-env
+# Commit of the working tree, marked dirty when there are uncommitted changes; recorded with results.
+COMMIT := $(shell git rev-parse HEAD 2>/dev/null)$(shell git diff --quiet 2>/dev/null || echo -dirty)
+
+.PHONY: help build lock shell test lint format typecheck check schema bench clean-env
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -34,6 +37,12 @@ typecheck:  ## Strict type check
 	$(RUN) mypy
 
 check: lint typecheck test  ## Everything CI runs
+
+schema:  ## Regenerate the JSON Schema files from the pydantic models
+	$(RUN) python scripts/write_schemas.py
+
+bench:  ## Run benchmarks; results go to runs/benchmarks/ tagged with the current commit
+	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python benchmarks/bench_restriction.py
 
 clean-env:  ## Remove the containers and images this project created
 	$(COMPOSE) down --rmi local --volumes --remove-orphans
