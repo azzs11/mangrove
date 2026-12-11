@@ -11,9 +11,22 @@ import pytest
 
 from _reference import brute_force_patterns, regions_1d, seeded_torch_mlp
 from mangrove.exact import QMatrix
+from mangrove.examples import (
+    concurrent_lines,
+    dead_neurons,
+    duplicated_neurons,
+    stargalla_figure_1,
+    two_cones,
+)
 from mangrove.network import ExactMLP, Layer
 from mangrove.polyhedra import Constraint
-from mangrove.regions import Domain, TractabilityLimit, count_regions, enumerate_regions
+from mangrove.regions import (
+    Domain,
+    TractabilityLimit,
+    complex_vertices,
+    count_regions,
+    enumerate_regions,
+)
 from mangrove.subspace import Neighbourhood, random_directions
 
 F = Fraction
@@ -31,52 +44,14 @@ def assert_chain(c: object) -> None:
 # -- hand-worked networks ------------------------------------------------------------------------
 
 
-def _stargalla() -> ExactMLP:
-    """f(x, y) = max(-y, min(0, -x)) = -relu(x) + relu(relu(x) - relu(y) + relu(-y)).
-
-    Worked by hand: activation regions are the four open quadrants (the first split by y = x),
-    giving 5 full-dimensional regions, plus the rays {x > 0, y = 0} and {x ≤ 0, y = 0}, which
-    carry patterns of their own: R1 = 7, R2 = 5. The function has three affine pieces -y, 0, -x,
-    each connected: R4 = R5 = R6 = 3. These are the values in Stargalla et al.'s Figure 1.
-    """
-    # Layer 1: h = (relu(x), relu(y), relu(-y)).
-    # Layer 2: k = relu(h1 - h2 + h3) and the pass-through
-    # relu(h1) = h1. Output: -h1 + k.
-    return mlp(
-        [[[1, 0], [0, 1], [0, -1]], [[1, -1, 1], [1, 0, 0]], [[1, -1]]],
-        [[0, 0, 0], [0, 0], [0]],
-    )
-
-
 @pytest.mark.parametrize("domain", [Domain.whole_space(2), Domain.box(2)])
 def test_stargalla_figure_1_counts(domain: Domain) -> None:
-    net = _stargalla()
+    net = stargalla_figure_1()
     for x in product([F(-2), F(-1, 3), F(0), F(1, 2), F(3)], repeat=2):
         assert net(list(x))[0] == max(-x[1], min(F(0), -x[0]))
     c = count_regions(net, domain)
     assert (c.r1, c.r2, c.r4, c.r5, c.r6) == (7, 5, 3, 3, 3)
     assert c.r3_bounds == (3, 5)
-
-
-def two_cones() -> ExactMLP:
-    """f = min(relu(x), relu(-y)) + min(relu(-x), relu(y)), with min(a, b) = a - relu(a - b).
-
-    f = 0 exactly on the closed quadrants {x, y ≥ 0} and {x, y ≤ 0}, which touch only at the
-    origin. The other pieces are x, -y (fourth quadrant) and -x, y (second quadrant). So R6 = 5
-    (one zero piece), R5 = 5 (the two zero cones form one closed connected set), and R4 = 6 (as open
-    sets they are disconnected). This is the example Lezeau et al. use (their Fig. 2).
-    """
-    # Layer 1: a = relu(x), b = relu(-y), c = relu(-x), d = relu(y).
-    # Layer 2: relu(a - b), relu(c - d), relu(a) = a, relu(c) = c.
-    # Output: a - relu(a - b) + c - relu(c - d).
-    return mlp(
-        [
-            [[1, 0], [0, -1], [-1, 0], [0, 1]],
-            [[1, -1, 0, 0], [0, 0, 1, -1], [1, 0, 0, 0], [0, 0, 1, 0]],
-            [[-1, -1, 1, 1]],
-        ],
-        [[0, 0, 0, 0], [0, 0, 0, 0], [0]],
-    )
 
 
 def test_two_cones_separate_definitions_4_and_5() -> None:
@@ -151,7 +126,7 @@ def test_one_hidden_layer_matches_zaslavsky(n: int, width: int, seed: int) -> No
 
 def test_three_concurrent_lines() -> None:
     # x = 0, y = 0, x = y all pass through the origin: 6 sectors instead of the generic 7.
-    net = mlp([[[1, 0], [0, 1], [1, -1]], [[1, 1, 1]]], [[0, 0, 0], [0]])
+    net = concurrent_lines()
     c = count_regions(net, Domain.whole_space(2))
     assert c.r2 == 6
     assert_chain(c)
@@ -159,14 +134,14 @@ def test_three_concurrent_lines() -> None:
 
 def test_duplicated_and_scaled_neurons_change_nothing() -> None:
     base = mlp([[[1, 2], [-1, 1]], [[1, -1]]], [[0.5, 0], [0]])
-    dup = mlp([[[1, 2], [-1, 1], [1, 2], [2, 4]], [[1, -1, 0, 0]]], [[0.5, 0, 0.5, 1], [0]])
+    dup = duplicated_neurons()
     for d in (Domain.whole_space(2), Domain.box(2)):
         cb, cd = count_regions(base, d), count_regions(dup, d)
         assert (cb.r2, cb.r4, cb.r5, cb.r6) == (cd.r2, cd.r4, cd.r5, cd.r6)
 
 
 def test_dead_and_always_active_neurons() -> None:
-    net = mlp([[[0, 0], [0, 0], [1, 0]], [[1, 1, 1]]], [[0, 1, 0], [0]])
+    net = dead_neurons()
     c = count_regions(net, Domain.box(2))
     assert (c.r1, c.r2) == (2, 2)  # only x = 0 splits the box
 
@@ -295,3 +270,42 @@ def test_limits_raise() -> None:
     net = ExactMLP.from_torch(seeded_torch_mlp((2, 8, 8, 1), 0))
     with pytest.raises(TractabilityLimit):
         enumerate_regions(net, Domain.box(2), max_regions=3)
+
+
+# -- vertices of the canonical polyhedral complex --------------------------------------------------
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_complex_vertices_of_one_layer_are_pairwise_line_intersections(seed: int) -> None:
+    # Zero outgoing weights and a positive output bias: no decision boundary, so the vertices
+    # are exactly the C(N, 2) intersections of the N lines, each solved here by Cramer's rule.
+    first = ExactMLP.from_torch(seeded_torch_mlp((2, 5, 1), seed)).layers[0]
+    out = Layer(QMatrix.zeros(1, 5), QMatrix.column([F(1)]))
+    net = ExactMLP((first, out))
+    w, b = first.weight.rows(), first.bias.column_values()
+    expected = set()
+    for i, j in combinations(range(5), 2):
+        det = w[i][0] * w[j][1] - w[i][1] * w[j][0]
+        x = (-b[i] * w[j][1] + b[j] * w[i][1]) / det
+        y = (-w[i][0] * b[j] + w[j][0] * b[i]) / det
+        expected.add((x, y))
+    verts = complex_vertices(net)
+    assert {v.point for v in verts} == expected
+    assert all(v.signs.count(0) == 2 for v in verts)
+
+
+@pytest.mark.parametrize("widths", [(2, 4, 3, 1), (2, 5, 1), (3, 4, 3, 1)])
+@pytest.mark.parametrize("seed", range(3))
+def test_complex_vertices_lie_on_at_least_n_bent_hyperplanes(
+    widths: tuple[int, ...], seed: int
+) -> None:
+    net = ExactMLP.from_torch(seeded_torch_mlp(widths, seed))
+    verts = complex_vertices(net)
+    assert verts
+    assert all(v.signs.count(0) >= widths[0] for v in verts)
+
+
+def test_complex_vertices_of_two_cones() -> None:
+    # Every bent hyperplane and the zero set of f pass through the origin, the only vertex.
+    (v,) = complex_vertices(two_cones())
+    assert v.point == (F(0), F(0))

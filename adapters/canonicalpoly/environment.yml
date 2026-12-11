@@ -1,0 +1,9 @@
+# Resolved once into explicit-linux-aarch64.txt by `make lock-canonicalpoly`; the image installs that.
+name: canonicalpoly
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pytorch=2.*=cpu*
+  - numpy
+  - matplotlib-base

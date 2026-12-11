@@ -4,9 +4,21 @@ COMPOSE := docker compose
 RUN     := $(COMPOSE) run --rm dev
 
 # Commit of the working tree, marked dirty when there are uncommitted changes; recorded with results.
+# External tools for conformance (decision 006), pinned by digest and commit.
+JULIA_IMAGE := julia:1.12-bookworm@sha256:709daad7eccdb0363b080df203601988cff8c6a9581162668b76804cca407888
+TROPICALNN_REV := 784f19944beb90df4f85384e7ccfdb688200251e
+MICROMAMBA_IMAGE := mambaorg/micromamba:2.4-debian13-slim@sha256:10bd2dd2e7bfae77e529c76a71f4126c222d74e99b908abc6e210da9eda0f6af
+CONF_DIR = runs/conformance/$(COMMIT)
+CASE_TIME_LIMIT ?= 600
+# Same hardening as the core container (decision 001): no network, read-only root, no capabilities.
+TOOL_CPUS ?= 4
+TOOL_MEMORY ?= 6g
+TOOL_SANDBOX := --network none --read-only --tmpfs /tmp:exec --cap-drop ALL \
+	--security-opt no-new-privileges:true --pids-limit 512 \
+	--cpus $(TOOL_CPUS) --memory $(TOOL_MEMORY) --memory-swap $(TOOL_MEMORY)
 COMMIT := $(shell git rev-parse HEAD 2>/dev/null)$(shell git diff --quiet 2>/dev/null || echo -dirty)
 
-.PHONY: help build lock shell test lint format typecheck check schema bench bench-regions clean-env
+.PHONY: help build lock shell test lint format typecheck check schema bench bench-regions suite suite-exists conform-tropicalnn conform-splinecam conform-report conform-canonicalpoly lock-tropicalnn lock-splinecam lock-canonicalpoly clean-env
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -46,6 +58,56 @@ bench:  ## Run benchmarks; results go to runs/benchmarks/ tagged with the curren
 
 bench-regions:  ## Train small networks and time exact region counts (long; see benchmarks/README.md)
 	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python benchmarks/bench_regions.py
+
+suite:  ## Write the conformance suite to runs/conformance/<commit>/suite (decision 006)
+	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python scripts/make_suite.py
+
+suite-exists:
+	@test -f "$(CONF_DIR)/suite/suite.json" || { echo "no suite for $(COMMIT); run make suite"; exit 1; }
+
+conform-tropicalnn: suite-exists  ## Run TropicalNN.jl on the suite, sandboxed like the core container
+	docker build -t mangrove-tropicalnn:dev adapters/tropicalnn
+	mkdir -p "$(CONF_DIR)/out"
+	docker run --rm $(TOOL_SANDBOX) -e CASE_TIME_LIMIT=$(CASE_TIME_LIMIT) \
+		-v "$(CURDIR)/$(CONF_DIR)/suite":/suite:ro -v "$(CURDIR)/$(CONF_DIR)/out":/out \
+		mangrove-tropicalnn:dev
+
+conform-report: suite-exists  ## Compare tool results with the oracle; writes report.json and report.md
+	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python scripts/conformance_report.py
+
+conform-splinecam: suite-exists  ## Run SplineCam on the suite, sandboxed like the core container
+	docker build -t mangrove-splinecam:dev adapters/splinecam
+	mkdir -p "$(CONF_DIR)/out"
+	docker run --rm $(TOOL_SANDBOX) -e CASE_TIME_LIMIT=$(CASE_TIME_LIMIT) \
+		-v "$(CURDIR)/$(CONF_DIR)/suite":/suite:ro -v "$(CURDIR)/$(CONF_DIR)/out":/out \
+		mangrove-splinecam:dev
+
+lock-splinecam:  ## Re-resolve the SplineCam adapter's explicit conda lock (needs network)
+	docker run --rm --cap-drop ALL --security-opt no-new-privileges:true \
+		-v "$(CURDIR)/adapters/splinecam":/adapter $(MICROMAMBA_IMAGE) \
+		bash -c 'micromamba create -y -q -n lock -f /adapter/environment.yml \
+			&& micromamba env export -n lock --explicit --md5 > /adapter/explicit-linux-aarch64.txt'
+
+conform-canonicalpoly: suite-exists  ## Run canonicalpoly (GPL-3.0, separate program) on the suite
+	docker build -t mangrove-canonicalpoly:dev adapters/canonicalpoly
+	mkdir -p "$(CONF_DIR)/out"
+	docker run --rm $(TOOL_SANDBOX) -e CASE_TIME_LIMIT=$(CASE_TIME_LIMIT) \
+		-v "$(CURDIR)/$(CONF_DIR)/suite":/suite:ro -v "$(CURDIR)/$(CONF_DIR)/out":/out \
+		mangrove-canonicalpoly:dev
+
+lock-canonicalpoly:  ## Re-resolve the canonicalpoly adapter's explicit conda lock (needs network)
+	docker run --rm --cap-drop ALL --security-opt no-new-privileges:true \
+		-v "$(CURDIR)/adapters/canonicalpoly":/adapter $(MICROMAMBA_IMAGE) \
+		bash -c 'micromamba create -y -q -n lock -f /adapter/environment.yml \
+			&& micromamba env export -n lock --explicit --md5 > /adapter/explicit-linux-aarch64.txt'
+
+lock-tropicalnn:  ## Re-resolve the TropicalNN.jl adapter's Manifest.toml (needs network)
+	docker run --rm --cap-drop ALL --security-opt no-new-privileges:true \
+		-e JULIA_DEPOT_PATH=/tmp/depot -e JULIA_PKG_PRECOMPILE_AUTO=0 \
+		-v "$(CURDIR)/adapters/tropicalnn":/adapter -w /adapter $(JULIA_IMAGE) \
+		julia --project=/adapter -e 'using Pkg; \
+			Pkg.add(url="https://github.com/Paul-Lez/TropicalNN.jl", rev="$(TROPICALNN_REV)"); \
+			Pkg.add("JSON")'
 
 clean-env:  ## Remove the containers and images this project created
 	$(COMPOSE) down --rmi local --volumes --remove-orphans

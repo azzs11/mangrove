@@ -48,6 +48,8 @@ htmlcov/
 .CondaPkg/
 **/Manifest.toml
 !juliapkg.json
+# Adapter environments are pinned by their manifest (decision 006), so it is tracked.
+!adapters/*/Manifest.toml
 
 # Polymake per-user state and caches
 .polymake/

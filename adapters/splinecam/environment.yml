@@ -1,0 +1,15 @@
+# Resolved once into explicit-linux-aarch64.txt by `make lock-splinecam`; the image installs that.
+name: splinecam
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - graph-tool=2.98
+  - pytorch=2.*=cpu*
+  - torchvision  # imported by splinecam/__init__.py via models.py
+  - numpy
+  - networkx
+  - python-igraph
+  - tqdm
+  - matplotlib-base
+  - pycairo

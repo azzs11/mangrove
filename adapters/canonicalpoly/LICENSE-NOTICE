@@ -1,0 +1,6 @@
+The files in this folder are licensed under the GNU General Public License, version 3 or (at your
+option) any later version, because run.py imports canonicalpoly (Marissa Masden, GPL-3.0,
+https://github.com/mmasden/canonicalpoly). canonicalpoly itself is not included here: the image
+downloads it at a fixed commit. This adapter exchanges data with Mangrove only through files;
+no other part of Mangrove imports it or links to it. The full licence text is at
+https://www.gnu.org/licenses/gpl-3.0.txt.

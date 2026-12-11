@@ -1,0 +1,6 @@
+[deps]
+JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+TropicalNN = "45302f6a-f5d4-4eaf-9bda-c9ca7b62f2bc"
+
+[compat]
+julia = "1.12"

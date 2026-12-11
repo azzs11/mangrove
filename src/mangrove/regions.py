@@ -23,7 +23,7 @@ from fractions import Fraction
 from itertools import combinations
 
 from mangrove.exact import QMatrix
-from mangrove.network import ExactMLP
+from mangrove.network import ExactMLP, Layer
 from mangrove.polyhedra import (
     Constraint,
     LPCounter,
@@ -31,16 +31,22 @@ from mangrove.polyhedra import (
     closure,
     is_nonempty,
     margin,
+    vertices,
 )
 
 __all__ = [
     "Domain",
     "Enumeration",
+    "Piece",
+    "Pieces",
     "Region",
     "RegionCounts",
     "TractabilityLimit",
+    "Vertex",
+    "complex_vertices",
     "count_regions",
     "enumerate_regions",
+    "function_pieces",
 ]
 
 _ZERO = Fraction(0)
@@ -356,8 +362,68 @@ class _UnionFind:
     def union(self, i: int, j: int) -> None:
         self.parent[self.find(i)] = self.find(j)
 
-    def components(self) -> int:
-        return len({self.find(i) for i in range(len(self.parent))})
+    def groups(self) -> list[tuple[int, ...]]:
+        out: dict[int, list[int]] = defaultdict(list)
+        for i in range(len(self.parent)):
+            out[self.find(i)].append(i)
+        return [tuple(g) for g in out.values()]
+
+
+@dataclass(frozen=True, slots=True)
+class Piece:
+    """A maximal connected set on which the network is one affine map.
+
+    ``regions`` index into :attr:`Enumeration.full_dimensional`; the piece is the union of those
+    regions' closures, intersected with the domain.
+    """
+
+    affine_map: AffineMap
+    regions: tuple[int, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Pieces:
+    """Pieces under Definition 4 (open connected) and Definition 5 (closed connected)."""
+
+    open_connected: tuple[Piece, ...]
+    closed_connected: tuple[Piece, ...]
+    lp_count: int
+
+
+def function_pieces(enum: Enumeration) -> Pieces:
+    """Group full-dimensional regions with equal affine maps into connected pieces.
+
+    Two such regions belong to one open connected piece (Definition 4) when their closures meet
+    in dimension n - 1, since the union of two open regions with the same map that share a facet
+    is connected through the relative interior of that facet. For closed connected pieces
+    (Definition 5), touching anywhere is enough. Both relations are closed under transitivity by
+    union-find. Dimensions are exact (``affine_dimension``).
+    """
+    domain = enum.domain
+    full = enum.full_dimensional
+    counter = LPCounter()
+    by_map: dict[AffineMap, list[int]] = defaultdict(list)
+    for i, r in enumerate(full):
+        by_map[r.affine_map].append(i)
+    uf4 = _UnionFind(len(full))
+    uf5 = _UnionFind(len(full))
+    for members in by_map.values():
+        for i, j in combinations(members, 2):
+            meet = (
+                *domain.constraints,
+                *closure(full[i].constraints),
+                *closure(full[j].constraints),
+            )
+            dim = affine_dimension(meet, domain.n_vars, keep=domain.dim, counter=counter)
+            if dim >= 0:
+                uf5.union(i, j)
+            if dim == domain.dim - 1:
+                uf4.union(i, j)
+
+    def pieces(uf: _UnionFind) -> tuple[Piece, ...]:
+        return tuple(Piece(full[g[0]].affine_map, g) for g in uf.groups())
+
+    return Pieces(pieces(uf4), pieces(uf5), counter.count)
 
 
 def count_regions(
@@ -376,28 +442,10 @@ def count_regions(
         max_regions=max_regions,
         time_limit=time_limit,
     )
+    pieces = function_pieces(enum)
+    r4, r5 = len(pieces.open_connected), len(pieces.closed_connected)
+    r6 = len({p.affine_map for p in pieces.open_connected})
     full = enum.full_dimensional
-    counter = LPCounter()
-    by_map: dict[AffineMap, list[int]] = defaultdict(list)
-    for i, r in enumerate(full):
-        by_map[r.affine_map].append(i)
-    r6 = len(by_map)
-
-    uf4 = _UnionFind(len(full))
-    uf5 = _UnionFind(len(full))
-    for members in by_map.values():
-        for i, j in combinations(members, 2):
-            meet = (
-                *domain.constraints,
-                *closure(full[i].constraints),
-                *closure(full[j].constraints),
-            )
-            dim = affine_dimension(meet, domain.n_vars, keep=domain.dim, counter=counter)
-            if dim >= 0:
-                uf5.union(i, j)
-            if dim == domain.dim - 1:
-                uf4.union(i, j)
-    r4, r5 = uf4.components(), uf5.components()
 
     r2 = len(full)
     return RegionCounts(
@@ -407,6 +455,47 @@ def count_regions(
         r5=r5,
         r6=r6,
         r3_bounds=(r4, r2),
-        lp_count=enum.lp_count + counter.count,
+        lp_count=enum.lp_count + pieces.lp_count,
         seconds=enum.seconds,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class Vertex:
+    """A vertex of the canonical polyhedral complex, with the sign (+1, 0, -1) of every neuron's
+    pre-activation there, hidden layers first and the output neurons last."""
+
+    point: tuple[Fraction, ...]
+    signs: tuple[int, ...]
+
+
+def _sign(v: Fraction) -> int:
+    return (v > 0) - (v < 0)
+
+
+def complex_vertices(net: ExactMLP, *, time_limit: float | None = None) -> tuple[Vertex, ...]:
+    """Vertices of the canonical polyhedral complex of ``net`` on ``R^n``, exactly.
+
+    The complex is cut by every hidden neuron's bent hyperplane and by the zero set of every
+    output (the decision boundary), as in Grigsby and Lindsey (arXiv 2008.09052) and Masden
+    (arXiv 2207.07696). Appending an identity layer turns the outputs into hidden neurons, so
+    the ordinary enumeration splits by their signs too. The 0-cells of a polyhedral complex are
+    the vertices of its maximal cells, so the union of the region closures' vertices is the
+    vertex set.
+    """
+    k = net.output_dim
+    identity = QMatrix([[_ONE if i == j else _ZERO for j in range(k)] for i in range(k)])
+    extended = ExactMLP((*net.layers, Layer(identity, QMatrix.zeros(k, 1))))
+    n = net.input_dim
+    enum = enumerate_regions(
+        extended, Domain.whole_space(n), lower_dimensional=False, time_limit=time_limit
+    )
+    points: set[tuple[Fraction, ...]] = set()
+    for region in enum.full_dimensional:
+        points.update(vertices(region.constraints, n))
+    result = []
+    for p in sorted(points):
+        hidden = [_sign(v) for layer in net.preactivations(p) for v in layer]
+        output = [_sign(v) for v in net(p)]
+        result.append(Vertex(p, (*hidden, *output)))
+    return tuple(result)

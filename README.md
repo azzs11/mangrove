@@ -9,7 +9,7 @@ checked against each other, and influential results that rest on approximate cou
 computes the regions of a trained network in exact rational arithmetic, under each definition, and
 uses that as a reference to check the existing tools and approximate measures.
 
-Status: phase P2 done (exact region counts). See [`docs/plan.md`](docs/plan.md) for the roadmap
+Status: phase P2 done (exact region counts); P3 (conformance with external tools) in progress. See [`docs/plan.md`](docs/plan.md) for the roadmap
 and [`docs/decisions/`](docs/decisions/) for the design decisions.
 
 ## What works so far
@@ -27,6 +27,7 @@ and [`docs/decisions/`](docs/decisions/) for the design decisions.
 
 [`docs/concepts/exact-networks.md`](docs/concepts/exact-networks.md) explains why each step is exact.
 [`docs/concepts/regions.md`](docs/concepts/regions.md) explains how regions are enumerated and counted.
+[`docs/concepts/conformance.md`](docs/concepts/conformance.md) explains how other tools are checked against them.
 
 ## Development
 
@@ -52,3 +53,4 @@ The container mounts only this repository, runs without network access, as a non
 | `schemas/` | JSON Schema of the exchange format (generated) |
 | `benchmarks/` | Timing scripts; results go to `runs/` with the commit that produced them |
 | `scripts/` | Maintenance scripts run through `make` |
+| `adapters/` | One container per external tool for the conformance harness |

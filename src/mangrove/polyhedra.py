@@ -32,7 +32,9 @@ __all__ = [
     "affine_dimension",
     "closure",
     "is_nonempty",
+    "linf_inradius",
     "margin",
+    "vertices",
 ]
 
 _ZERO = Fraction(0)
@@ -168,3 +170,49 @@ def affine_dimension(
     equalities = [rows[i][1:] for i in sorted(mat.lin_set)]
     dropped = [r[keep:] for r in equalities]
     return keep - _rank(equalities, n_vars) + _rank(dropped, n_vars - keep)
+
+
+def linf_inradius(
+    constraints: Sequence[Constraint],
+    n_vars: int,
+    *,
+    counter: LPCounter | None = None,
+) -> Fraction | None:
+    """Radius of the largest ℓ∞ ball inside the closed polyhedron, capped at 1.
+
+    The cube ``x + [-ρ, ρ]^n`` satisfies ``⟨a, ·⟩ + c ≥ 0`` exactly when ``⟨a, x⟩ + c ≥ ρ ‖a‖₁``
+    (the minimum of ``⟨a, ·⟩`` over the cube is attained at a vertex). So dividing each row by
+    ``‖a‖₁`` turns the margin LP into the inradius LP, and the answer stays rational. The Euclidean
+    inradius ``r`` used by floating-point tools then satisfies ``ρ ≤ r ≤ √n ρ``, since the cube
+    of half-width ρ contains the ball of radius ρ and the ball of radius r contains the cube of
+    half-width ``r / √n``. Returns ``None`` if the polyhedron is empty.
+    """
+    scaled = []
+    for con in constraints:
+        norm = sum(abs(v) for v in con.a)
+        if norm == 0:
+            if con.c < 0:
+                return None
+            continue
+        scaled.append(Constraint(tuple(v / norm for v in con.a), con.c / norm, strict=False))
+    res = margin(scaled, n_vars, all_strict=True, counter=counter)
+    if res.margin is None or res.margin < 0:
+        return None
+    return res.margin  # the margin LP's own cap s ≤ 1 bounds it
+
+
+def vertices(constraints: Sequence[Constraint], n_vars: int) -> list[tuple[Fraction, ...]]:
+    """Vertices of the closed polyhedron, exactly; empty if it has none or is empty.
+
+    A polyhedron containing a line has no vertices, and cdd then reports only a base point,
+    so such output is discarded. cdd treats a fully homogeneous system as a cone and omits
+    its apex; the always-true row ``1 ≥ 0`` makes the system inhomogeneous without changing the
+    set, so the apex is reported.
+    """
+    rows = [[c.c, *c.a] for c in closure(constraints)]
+    rows.append([_ONE, *([_ZERO] * n_vars)])
+    mat = cdd.gmp.matrix_from_array(rows, rep_type=cdd.RepType.INEQUALITY)
+    gen = cdd.gmp.copy_generators(cdd.gmp.polyhedron_from_matrix(mat))
+    if gen.lin_set:
+        return []
+    return [tuple(Fraction(v) for v in row[1:]) for row in gen.array if row[0] == 1]

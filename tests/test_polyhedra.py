@@ -1,6 +1,6 @@
 from fractions import Fraction
 
-from mangrove.polyhedra import Constraint, affine_dimension, is_nonempty, margin
+from mangrove.polyhedra import Constraint, affine_dimension, is_nonempty, linf_inradius, margin
 
 F = Fraction
 
@@ -72,3 +72,14 @@ def test_projected_dimension_of_a_lifted_set() -> None:
     ]
     assert affine_dimension(point, 3) == 1
     assert affine_dimension(point, 3, keep=2) == 0
+
+
+def test_linf_inradius() -> None:
+    # The triangle x ≥ 0, y ≥ 0, x + y ≤ 1: the largest cube has half-width 1/4, centred (1/4, 1/4).
+    tri = [c((1, 0), 0, False), c((0, 1), 0, False), c((-1, -1), 1, False)]
+    assert linf_inradius(tri, 2) == F(1, 4)
+    # A thin strip 0 ≤ y ≤ 10^-9 has inradius 5·10^-10, exactly.
+    strip = [c((0, 1), 0, False), c((0, -1), F(1, 10**9), False)]
+    assert linf_inradius(strip, 2) == F(1, 2 * 10**9)
+    assert linf_inradius([c((0, 1), 0, False)], 2) == 1  # unbounded: capped
+    assert linf_inradius([c((1, 0), -1, False), c((-1, 0), 0, False)], 2) is None  # empty

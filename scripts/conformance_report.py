@@ -1,0 +1,95 @@
+"""Compare every tool result in runs/conformance/<commit>/out with the oracle (decision 006).
+
+Writes report.json (one finding per case, tool and mode) and report.md (summary and every
+disagreement) next to the suite. A case a tool should have run but has no result for is a
+failure (F), so a crashed or stopped run is never silently dropped.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from collections import Counter
+from pathlib import Path
+
+from mangrove.conformance.compare import (
+    Finding,
+    compare_canonicalpoly,
+    compare_splinecam,
+    compare_tropicalnn,
+)
+from mangrove.conformance.suite import iter_suite
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTCOMES = ("agree", "D", "G", "N", "F", "U", "oracle-limit")
+MODES = {
+    "tropicalnn": ("oscar", "highs"),
+    "splinecam": ("float64",),
+    "canonicalpoly": ("float64",),
+}
+COMPARE = {
+    "tropicalnn": compare_tropicalnn,
+    "splinecam": compare_splinecam,
+    "canonicalpoly": compare_canonicalpoly,
+}
+
+
+def main() -> int:
+    commit = os.environ.get("MANGROVE_COMMIT", "unknown")
+    base = ROOT / "runs" / "conformance" / commit
+    suite, out = base / "suite", base / "out"
+    if not suite.is_dir():
+        print(f"no suite at {suite.relative_to(ROOT)}", file=sys.stderr)
+        return 1
+    findings: list[Finding] = []
+    for case in iter_suite(suite):
+        for tool, modes in MODES.items():
+            if tool not in case.tools:
+                continue
+            path = out / case.name / f"{tool}.json"
+            if not path.is_file():
+                findings += [
+                    Finding(case.name, case.kind, tool, m, "F", None, None, "no result")
+                    for m in modes
+                ]
+                continue
+            findings += COMPARE[tool](case, path)
+            print(case.name, [f.outcome for f in findings[-len(modes) :]], flush=True)
+
+    (base / "report.json").write_text(
+        json.dumps({"commit": commit, "findings": [f.to_json() for f in findings]}, indent=1)
+        + "\n",
+        encoding="utf-8",
+    )
+    lines = [
+        "# Conformance report",
+        "",
+        f"Suite and oracle at commit `{commit}`. Classes: agree; D definition; G genericity;",
+        "N numerical; F failure; U unexplained; oracle-limit (the oracle hit its time limit).",
+        "",
+        "| Tool | Mode | Kind | " + " | ".join(OUTCOMES) + " |",
+        "|---|---|---|" + "---|" * len(OUTCOMES),
+    ]
+    groups: Counter[tuple[str, ...]] = Counter(
+        (f.tool, f.mode, f.kind, f.outcome) for f in findings
+    )
+    for tool, modes in MODES.items():
+        for mode in modes:
+            for kind in ("hand", "random", "trained"):
+                row = [str(groups[(tool, mode, kind, o)]) for o in OUTCOMES]
+                lines.append(f"| {tool} | {mode} | {kind} | " + " | ".join(row) + " |")
+    lines += ["", "## Disagreements", ""]
+    lines += [
+        f"- `{f.case}` {f.tool}/{f.mode}: **{f.outcome}**, tool {f.tool_count}, "
+        f"oracle {f.oracle_count}. {f.detail}"
+        for f in findings
+        if f.outcome != "agree"
+    ] or ["None."]
+    (base / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print((base / "report.md").relative_to(ROOT))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
