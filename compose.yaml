@@ -28,7 +28,9 @@ services:
     memswap_limit: ${MANGROVE_MEMORY:-6g}
     pids_limit: 512
     environment:
-      # Caches go to the repo (gitignored) or tmpfs, never to the read-only image layers.
-      MYPY_CACHE_DIR: /workspace/.mypy_cache
-      RUFF_CACHE_DIR: /workspace/.ruff_cache
-      HYPOTHESIS_STORAGE_DIRECTORY: /workspace/.hypothesis
+      # Tool caches live on tmpfs: the image is read-only, and the bind-mounted checkout need not
+      # be writable by uid 1000 (on CI runners it belongs to another uid).
+      MYPY_CACHE_DIR: /tmp/mypy_cache
+      RUFF_CACHE_DIR: /tmp/ruff_cache
+      HYPOTHESIS_STORAGE_DIRECTORY: /tmp/hypothesis
+      PYTEST_ADDOPTS: -p no:cacheprovider
