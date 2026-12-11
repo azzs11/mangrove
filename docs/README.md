@@ -3,6 +3,7 @@
 | Path | Contents |
 |---|---|
 | [`plan.md`](plan.md) | Project roadmap: problem, contribution, phases, risks |
+| [`concepts/`](concepts/) | Plain-language explanations of the mathematics behind each component |
 | [`decisions/`](decisions/) | Decision records, one per design choice, numbered in order |
 | [`research/prior-art.md`](research/prior-art.md) | Survey of exact tools, definitions and approximate measures |
 

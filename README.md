@@ -9,8 +9,20 @@ checked against each other, and influential results that rest on approximate cou
 computes the regions of a trained network in exact rational arithmetic, under each definition, and
 uses that as a reference to check the existing tools and approximate measures.
 
-Status: early development (phase P0). See [`docs/plan.md`](docs/plan.md) for the roadmap and
-[`docs/decisions/`](docs/decisions/) for the design decisions.
+Status: phase P1 done (exact representation). See [`docs/plan.md`](docs/plan.md) for the
+roadmap and [`docs/decisions/`](docs/decisions/) for the design decisions.
+
+## What works so far
+
+- **Exact networks** (`mangrove.network`): read a trained PyTorch MLP; every parameter becomes the
+  exact rational it already is; exact evaluation and activation patterns.
+- **Subspace restriction** (`mangrove.subspace`): the network on a P-dimensional affine slice,
+  exactly, which keeps local region counts tractable for high-dimensional inputs.
+- **Tropical form** (`mangrove.tropical`): the network as a difference of two tropical
+  polynomials, and their Newton polytopes.
+- **Exchange format** (`mangrove.io`): JSON with `"p/q"` rationals and a generated JSON Schema.
+
+[`docs/concepts/exact-networks.md`](docs/concepts/exact-networks.md) explains why each step is exact.
 
 ## Development
 
@@ -32,4 +44,7 @@ The container mounts only this repository, runs without network access, as a non
 |---|---|
 | `src/mangrove/` | The library |
 | `tests/` | Test suite |
-| `docs/` | Plan, decision records and literature survey |
+| `docs/` | Plan, concepts, decision records and literature survey |
+| `schemas/` | JSON Schema of the exchange format (generated) |
+| `benchmarks/` | Timing scripts; results go to `runs/` with the commit that produced them |
+| `scripts/` | Maintenance scripts run through `make` |
