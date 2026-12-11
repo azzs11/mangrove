@@ -45,3 +45,30 @@ def test_affine_dimension() -> None:
     assert affine_dimension([*square, c((-1, -1), 0, False)], 2) == 0  # the corner (0, 0)
     assert affine_dimension([*square, c((-1, 0), -2, False)], 2) == -1  # empty
     assert affine_dimension([], 3) == 3
+
+
+def test_projected_dimension_of_a_lifted_set() -> None:
+    # z = (x, y, u) with u = x + y: a 2D set in R^3 whose projection onto (x, y) is the square.
+    square = [
+        c((1, 0, 0), 0, False),
+        c((-1, 0, 0), 1, False),
+        c((0, 1, 0), 0, False),
+        c((0, -1, 0), 1, False),
+    ]
+    lifted = [*square, c((1, 1, -1), 0, False), c((-1, -1, 1), 0, False)]
+    assert affine_dimension(lifted, 3) == 2
+    assert affine_dimension(lifted, 3, keep=2) == 2
+    # Add x = y: the projection is the diagonal segment, dimension 1.
+    diag = [*lifted, c((1, -1, 0), 0, False), c((-1, 1, 0), 0, False)]
+    assert affine_dimension(diag, 3, keep=2) == 1
+    # u free in [0, 1] over a point (0, 0): the lifted set is 1D, its projection a point.
+    point = [
+        c((1, 0, 0), 0, False),
+        c((-1, 0, 0), 0, False),
+        c((0, 1, 0), 0, False),
+        c((0, -1, 0), 0, False),
+        c((0, 0, 1), 0, False),
+        c((0, 0, -1), 1, False),
+    ]
+    assert affine_dimension(point, 3) == 1
+    assert affine_dimension(point, 3, keep=2) == 0

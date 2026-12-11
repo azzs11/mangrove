@@ -129,30 +129,42 @@ def closure(constraints: Sequence[Constraint]) -> tuple[Constraint, ...]:
     return tuple(Constraint(c.a, c.c, strict=False) for c in constraints)
 
 
-def affine_dimension(
-    constraints: Sequence[Constraint], n_vars: int, *, counter: LPCounter | None = None
-) -> int:
-    """Dimension of the polyhedron ``{x : ⟨a, x⟩ + c ≥ 0}``, or -1 if it is empty.
+def _rank(rows: Sequence[Sequence[Fraction]], n_cols: int) -> int:
+    if not rows or n_cols == 0:
+        return 0
+    flat = [flint.fmpq(Fraction(v).numerator, Fraction(v).denominator) for r in rows for v in r]
+    return int(flint.fmpq_mat(len(rows), n_cols, flat).rank())
 
-    Strictness is ignored, so this is the dimension of the closed polyhedron. ``cdd.gmp`` finds the
-    implicit equalities (rows that hold with equality on the whole set). The dimension is ``n``
-    minus the rank of their normals, computed exactly with FLINT.
+
+def affine_dimension(
+    constraints: Sequence[Constraint],
+    n_vars: int,
+    *,
+    keep: int | None = None,
+    counter: LPCounter | None = None,
+) -> int:
+    """Dimension of the closed polyhedron ``{z : ⟨a, z⟩ + c ≥ 0}``, or of its projection onto the
+    first ``keep`` coordinates; -1 if it is empty.
+
+    Strictness is ignored. ``cdd.gmp`` finds the implicit equalities ``E z = e``, the rows that hold
+    with equality on the whole set, so its affine hull is ``{z : E z = e}`` and its dimension is
+    ``n_vars - rank E``. Projection commutes with taking affine hulls, so the projection onto
+    ``x = z[:keep]`` has dimension ``dim ker E - dim (ker E ∩ {x = 0})``, that is
+    ``keep - rank E + rank E_u``, with ``E_u`` the columns of ``E`` for the dropped coordinates.
+    This lets lifted domains (the ℓ1 ball) be used without listing their facets.
     """
+    keep = n_vars if keep is None else keep
+    if not 0 <= keep <= n_vars:
+        raise ValueError(f"keep must lie in [0, {n_vars}]")
     closed = closure(constraints)
     nonempty, _ = is_nonempty(closed, n_vars, counter=counter)
     if not nonempty:
         return -1
     if not closed:
-        return n_vars
+        return keep
     mat = cdd.gmp.matrix_from_array([[c.c, *c.a] for c in closed], rep_type=cdd.RepType.INEQUALITY)
     cdd.gmp.matrix_canonicalize(mat)
     rows = mat.array
     equalities = [rows[i][1:] for i in sorted(mat.lin_set)]
-    if not equalities:
-        return n_vars
-    m = flint.fmpq_mat(
-        len(equalities),
-        n_vars,
-        [flint.fmpq(Fraction(v).numerator, Fraction(v).denominator) for r in equalities for v in r],
-    )
-    return n_vars - int(m.rank())
+    dropped = [r[keep:] for r in equalities]
+    return keep - _rank(equalities, n_vars) + _rank(dropped, n_vars - keep)

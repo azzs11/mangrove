@@ -329,17 +329,16 @@ def enumerate_regions(
 class RegionCounts:
     """Counts under Stargalla, Hertrich and Reichman's definitions (decision 003, section 3.4).
 
-    ``r3_bounds`` is the interval known to contain R3 (convex regions), ``(r4, r2)``. Fields are
-    ``None`` when not computed: R1 needs lower-dimensional regions, R4 and R5 need a domain
-    without auxiliary variables.
+    ``r3_bounds`` is the interval known to contain R3 (convex regions), ``(r4, r2)``. ``r1`` is
+    ``None`` when lower-dimensional regions were not enumerated.
     """
 
     r1: int | None
     r2: int
-    r4: int | None
-    r5: int | None
+    r4: int
+    r5: int
     r6: int
-    r3_bounds: tuple[int, int] | None
+    r3_bounds: tuple[int, int]
     lp_count: int
     seconds: float
 
@@ -384,25 +383,21 @@ def count_regions(
         by_map[r.affine_map].append(i)
     r6 = len(by_map)
 
-    r4: int | None = None
-    r5: int | None = None
-    if domain.extra == 0:
-        uf4 = _UnionFind(len(full))
-        uf5 = _UnionFind(len(full))
-        n = domain.dim
-        for members in by_map.values():
-            for i, j in combinations(members, 2):
-                meet = (
-                    *domain.constraints,
-                    *closure(full[i].constraints),
-                    *closure(full[j].constraints),
-                )
-                dim = affine_dimension(meet, domain.n_vars, counter=counter)
-                if dim >= 0:
-                    uf5.union(i, j)
-                if dim == n - 1:
-                    uf4.union(i, j)
-        r4, r5 = uf4.components(), uf5.components()
+    uf4 = _UnionFind(len(full))
+    uf5 = _UnionFind(len(full))
+    for members in by_map.values():
+        for i, j in combinations(members, 2):
+            meet = (
+                *domain.constraints,
+                *closure(full[i].constraints),
+                *closure(full[j].constraints),
+            )
+            dim = affine_dimension(meet, domain.n_vars, keep=domain.dim, counter=counter)
+            if dim >= 0:
+                uf5.union(i, j)
+            if dim == domain.dim - 1:
+                uf4.union(i, j)
+    r4, r5 = uf4.components(), uf5.components()
 
     r2 = len(full)
     return RegionCounts(
@@ -411,7 +406,7 @@ def count_regions(
         r4=r4,
         r5=r5,
         r6=r6,
-        r3_bounds=None if r4 is None else (r4, r2),
+        r3_bounds=(r4, r2),
         lp_count=enum.lp_count + counter.count,
         seconds=enum.seconds,
     )

@@ -233,6 +233,23 @@ def test_lifted_l1_ball_equals_explicit_facets(p: int, seed: int) -> None:
     assert {x.pattern for x in lifted.full_dimensional} == {
         x.pattern for x in explicit.full_dimensional
     }
+    a = count_regions(net, Domain.l1_ball(p, r))
+    b = count_regions(net, _explicit_l1_ball(p, r))
+    assert (a.r1, a.r2, a.r4, a.r5, a.r6) == (b.r1, b.r2, b.r4, b.r5, b.r6)
+
+
+def test_two_cones_inside_a_lifted_ball() -> None:
+    # The cones meet at the origin, the centre of the ball, so the counts match R^2.
+    c = count_regions(two_cones(), Domain.l1_ball(2, F(1)))
+    assert (c.r4, c.r5, c.r6) == (6, 5, 5)
+
+
+def test_two_cones_in_a_ball_that_misses_the_apex() -> None:
+    # Restricting to a ball around (1/2, 1/2) of radius 1/4 leaves only the first quadrant: f = 0
+    # on one region. Checked through the local network, i.e. f(x0 + t).
+    hood = Neighbourhood((F(1, 2), F(1, 2)), QMatrix([[F(1), F(0)], [F(0), F(1)]]), F(1, 4))
+    c = count_regions(hood.local_network(two_cones()), Domain.l1_ball(2, hood.radius))
+    assert (c.r4, c.r5, c.r6) == (c.r2, c.r2, 1)
 
 
 @pytest.mark.parametrize("seed", range(4))

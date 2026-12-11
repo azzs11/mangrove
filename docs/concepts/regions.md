@@ -50,7 +50,12 @@ opposite quadrants that meet only at the origin) separates R4 = 6 from R5 = 5.
 The ℓ1 ball `Σ|t_i| ≤ r` has 2^P facets, which is too many to list for P = 25. With auxiliary
 variables `u_i ≥ ±t_i` and `Σ u_i ≤ r`, it needs only 2P + 1 inequalities. The ball is the
 projection of the lifted set, and a point with strict slack projects to one, so every emptiness
-and interior question gets the same answer. R4 and R5 are not yet computed on lifted domains.
+and interior question gets the same answer.
+
+R4 and R5 need the dimension of the projected set, where two closures meet inside the ball.
+Projection commutes with taking affine hulls. If the lifted set's implicit equalities are
+`E z = e`, the projection onto the first k coordinates has dimension `k − rank E + rank E_u`,
+where `E_u` holds the columns of the auxiliary variables.
 
 ## How it is checked
 
