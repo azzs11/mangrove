@@ -32,34 +32,47 @@ class Mode:
     # Ink for labels drawn inside a fill: white, except on yellow.
     on_fill: str
     on_yellow: str
+    # Page chrome (007, "Look and feel"): never used for data.
+    accent: str
+    accent_text: str
+    tint: str
+    card: str
 
 
 LIGHT = Mode(
-    surface="#ffffff",
+    surface="#fffdf8",
     ink="#191919",
-    ink_secondary="#666666",
-    hairline="#e7e7e7",
-    baseline="#c2c2c2",
+    ink_secondary="#6e6e6e",
+    hairline="#e8e6e2",
+    baseline="#d2d0cc",
     layers=("#257de0", "#f47230", "#00b894"),
     classes=("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#6a4ce2"),
-    agree="#c2c2c2",
+    agree="#bbb9b6",
     diverging=("#257de0", "#efefef", "#ec4647"),
     on_fill="#ffffff",
     on_yellow="#0b0b0b",
+    accent="#ab9ff2",
+    accent_text="#5b4bc4",
+    tint="#e2dffe",
+    card="#f6f3ee",
 )
 
 DARK = Mode(
-    surface="#191919",
-    ink="#efefef",
-    ink_secondary="#9c9c9c",
-    hairline="#303030",
-    baseline="#474747",
+    surface="#0d0621",
+    ink="#f4f2fb",
+    ink_secondary="#a39fb8",
+    hairline="#241a3d",
+    baseline="#3c315b",
     layers=("#338ced", "#e76624", "#00a888"),
     classes=("#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#9887ef"),
-    agree="#474747",
+    agree="#3c315b",
     diverging=("#338ced", "#383838", "#eb6263"),
     on_fill="#ffffff",
     on_yellow="#0b0b0b",
+    accent="#ab9ff2",
+    accent_text="#ab9ff2",
+    tint="#2a2148",
+    card="#1a1230",
 )
 
 

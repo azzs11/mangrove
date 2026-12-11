@@ -2,8 +2,8 @@
 
 Trains each network exactly as ``scripts/make_suite.py`` does (same data, seed, optimiser and
 steps), computes its exact region geometry on [-1, 1]^2, the data's domain, and writes
-``runs/figures/<commit>/<name>-{light,dark}.svg`` with ``<name>.json`` beside them: the counts,
-every polygon and every classified edge as exact "p/q" strings.
+``runs/figures/<commit>/<name>-{light,dark}.svg``, the explorer ``<name>.html``, and ``<name>.json``
+with the counts, every polygon and every classified edge as exact "p/q" strings.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ import matplotlib.pyplot as plt
 import torch
 
 from mangrove.network import ExactMLP
+from mangrove.plot.explorer import explorer_html
 from mangrove.plot.palette import DARK, LIGHT
 from mangrove.plot.regions import phantom_audit, region_figure, region_geometry
 from mangrove.training import build_mlp, toy_dataset, train
@@ -59,6 +60,12 @@ def main() -> int:
             )
             plt.close(fig)
         audit = phantom_audit(geometry)
+        page = explorer_html(
+            geometry,
+            title=f"{dataset.capitalize()}, depth {depth}, width {width}",
+            caption=caption,
+        )
+        (out / f"{name}.html").write_text(page, encoding="utf-8")
         data = {
             "network": name,
             "commit": commit,

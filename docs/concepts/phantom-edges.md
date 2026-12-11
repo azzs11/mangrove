@@ -61,7 +61,10 @@ of four neurons can switch off entirely, and a layer of sixteen almost never doe
 circles networks the plateau is the inside of the inner ring. The network is certain there, its
 output is flat, and Definition 2 still counts several regions.
 
-`make figures` draws these networks and writes, next to each figure, the exact polygons, edges
+`make figures` draws these networks. It writes an explorer page beside each figure: hovering a
+region highlights its whole Definition 4 piece, and the tooltip gives the region's activation
+pattern and output map, so a plateau shows up as one piece made of several regions, with a
+layer reading `0000`. It also writes the exact polygons, edges
 and audit counts (`runs/figures/<commit>/`). The audit counts for the trained networks will be
 quoted here from a run at a tagged commit.
 

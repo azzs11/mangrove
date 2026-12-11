@@ -73,8 +73,8 @@ band, chroma, contrast), in both modes.
 | Slope magnitude | one-hue blue ramp, steps 100 to 700 | the same ramp | Lightness monotone |
 | Layers 1, 2, 3 (all pairs) | `#257de0` `#f47230` `#00b894` | `#338ced` `#e76624` `#00a888` | All checks pass. Worst all-pairs CVD ΔE 12.6 light, 12.8 dark (target ≥ 8). Light-mode contrast is below 3:1 for two slots, so layer names are labelled directly |
 | Conformance classes D, G, N, F, U, oracle-limit (stacked, adjacent pairs) | `#257de0` `#f47230` `#00b894` `#f2a600` `#ee7fac` `#6a4ce2` | `#338ced` `#e76624` `#00a888` `#d28e05` `#e24d8b` `#9887ef` | All checks pass. Worst adjacent CVD ΔE 11.8 light, 11.1 dark. Light contrast is below 3:1 for four slots, so every segment carries a direct label and the report keeps its table |
-| "agree" | baseline grey `#c2c2c2` | `#474747` | Emphasis: agreement is context; the disagreement classes carry the colour |
-| Surfaces and inks | surface `#ffffff`, ink `#191919`, secondary `#666666`, hairline `#e7e7e7` | `#191919`, `#efefef`, `#9c9c9c`, `#303030` | |
+| "agree" | warm grey `#bbb9b6` | `#3c315b` | Emphasis: agreement is context; the disagreement classes carry the colour |
+| Surfaces and inks | surface `#fffdf8`, ink `#191919`, secondary `#6e6e6e`, hairline `#e8e6e2`, baseline `#d2d0cc` | `#0d0621`, `#f4f2fb`, `#a39fb8`, `#241a3d`, `#3c315b` | Text contrast: ink 17.3 and 17.8, secondary 5.0 and 7.7 (WCAG AA is 4.5). Every data palette above re-validated on these surfaces: all checks pass |
 
 Green is left out of the class palette on purpose, so that no class reads as "good". Status
 colours are not used for classes either.
@@ -95,6 +95,29 @@ colours are not used for classes either.
   is used only for mathematics.
 - Static figures come from one matplotlib style file, `mangrove.mplstyle`, and are written as
   SVG (docs) and PDF (paper) from the same script.
+
+## Look and feel (amended 2026-12-11)
+
+The pages take their feel from phantom.com's site, read from its stylesheets: a lavender accent,
+warm off-white surfaces with warm greys, a deep purple-black for dark mode, large rounded cards,
+pill-shaped buttons and tight headlines. The feel is adapted, not the brand: no logo, name or
+typeface is used.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| Accent | `#ab9ff2` | `#ab9ff2` | Fills only in light mode (2.3:1 on the surface), always with ink text on top (8.4:1): buttons, the selected piece's badge, focus rings. Readable as text in dark mode (8.4:1) |
+| Accent text | `#5b4bc4` | `#ab9ff2` | Links and emphasis (6.4:1 light) |
+| Tint | `#e2dffe` | `#2a2148` | Callout cards |
+| Card | `#f6f3ee` | `#1a1230` | Panels that hold a figure or table |
+
+- The accent never marks data. It sits next to the oracle-limit class colour, so it stays in
+  the page chrome.
+- Shape: cards with a 24 px radius, tooltips with 16 px, pill buttons. Shadows are soft
+  (`0 4px 16px` at low opacity) and used only for floating elements.
+- Type: the system sans. Headlines are set at weight 600 with letter-spacing −0.02em and
+  line-height 1.2; body text at 16 px and line-height 1.45, with tabular figures.
+- The diverging midpoints stay neutral grey (`#efefef`, `#383838`). A purple-tinted midpoint
+  would put a hue where the scale means "zero".
 
 ## Consequences
 

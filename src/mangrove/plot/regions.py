@@ -63,12 +63,17 @@ class RegionGeometry:
     """Exact geometry of a two-input network's regions on the square ``[-h, h]^2``.
 
     ``polygons`` lists each full-dimensional activation region's vertices in counter-clockwise
-    order. ``edges`` holds every edge between two regions once. ``boundary`` holds the decision
-    boundary ``f = 0`` as one segment per region it crosses (single-output networks only).
+    order, with its activation pattern, its exact output map and the index of the Definition 4
+    piece it belongs to, all in the same order. ``edges`` holds every edge between two regions
+    once. ``boundary`` holds the decision boundary ``f = 0`` as one segment per region it crosses
+    (single-output networks only).
     """
 
     half_width: Fraction
     polygons: tuple[tuple[Point, ...], ...]
+    patterns: tuple[Pattern, ...]
+    maps: tuple[AffineMap, ...]
+    piece_of: tuple[int, ...]
     edges: tuple[Edge, ...]
     boundary: tuple[tuple[Point, Point], ...]
     activation_regions: int
@@ -157,13 +162,22 @@ def region_geometry(
             if segment is not None:
                 boundary.append(segment)
 
+    piece_of = [0] * len(full)
+    pieces = function_pieces(enum).open_connected
+    for k, piece in enumerate(pieces):
+        for i in piece.regions:
+            piece_of[i] = k
+
     return RegionGeometry(
         half_width=h,
         polygons=tuple(polygons),
+        patterns=tuple(r.pattern for r in full),
+        maps=tuple(r.affine_map for r in full),
+        piece_of=tuple(piece_of),
         edges=tuple(edges.values()),
         boundary=tuple(boundary),
         activation_regions=len(full),
-        pieces=len(function_pieces(enum).open_connected),
+        pieces=len(pieces),
     )
 
 

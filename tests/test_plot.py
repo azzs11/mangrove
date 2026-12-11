@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from collections import Counter
 from fractions import Fraction
@@ -12,6 +13,7 @@ import pytest
 from _reference import seeded_torch_mlp
 from mangrove.network import ExactMLP
 from mangrove.plot.conformance import conformance_chart
+from mangrove.plot.explorer import colour_stops, explorer_html
 from mangrove.plot.palette import DARK, LIGHT, Mode, oklab_lightness
 from mangrove.plot.regions import phantom_audit, region_figure, region_geometry
 
@@ -30,6 +32,15 @@ def test_palette_matches_decision_record() -> None:
     assert tuple(classes) == (*LIGHT.classes, *DARK.classes)
     diverging = re.findall(r"#[0-9a-f]{6}", _row("Diverging output fill"))
     assert tuple(diverging) == (*LIGHT.diverging, *DARK.diverging)
+    surfaces = re.findall(r"#[0-9a-f]{6}", _row("Surfaces and inks"))
+    light = (LIGHT.surface, LIGHT.ink, LIGHT.ink_secondary, LIGHT.hairline, LIGHT.baseline)
+    dark = (DARK.surface, DARK.ink, DARK.ink_secondary, DARK.hairline, DARK.baseline)
+    assert tuple(surfaces) == (*light, *dark)
+    assert re.findall(r"#[0-9a-f]{6}", _row('"agree"')) == [LIGHT.agree, DARK.agree]
+    for token in ("Accent |", "Accent text", "Tint", "Card"):
+        values = re.findall(r"#[0-9a-f]{6}", _row(token))
+        name = token.rstrip(" |").lower().replace(" ", "_")
+        assert values == [getattr(LIGHT, name), getattr(DARK, name)]
 
 
 @pytest.mark.parametrize("mode", [LIGHT, DARK])
@@ -139,3 +150,30 @@ def test_phantom_from_a_zero_weight_is_not_a_dead_layer() -> None:
     assert audit.sides == 4
     assert audit.dead_layer == 0
     assert audit.flat == 2
+
+
+def test_gradient_stops_reproduce_the_diverging_scale() -> None:
+    bound = Fraction(4)
+    # Crossing zero: a middle stop at f = 0, a quarter of the way from -1 to 3.
+    stops = colour_stops(Fraction(-1), Fraction(3), bound, LIGHT)
+    assert [o for o, _ in stops] == [Fraction(0), Fraction(1, 4), Fraction(1)]
+    assert stops[1][1] == LIGHT.diverging[1]
+    # The extremes of the scale are the palette's poles.
+    assert colour_stops(-bound, bound, bound, LIGHT)[0][1] == LIGHT.diverging[0]
+    assert colour_stops(-bound, bound, bound, LIGHT)[-1][1] == LIGHT.diverging[2]
+    # One sign: no middle stop.
+    assert len(colour_stops(Fraction(1), Fraction(2), bound, DARK)) == 2
+
+
+def test_explorer_is_self_contained_and_lists_every_region() -> None:
+    net = ExactMLP.from_torch(seeded_torch_mlp((2, 3, 3, 3, 1), 3))
+    g = region_geometry(net, Fraction(3))
+    page = explorer_html(g, title="t", caption="c")
+    # One path per region in each of the light and dark plots, and no external resource.
+    assert page.count('class="region"') == 2 * g.activation_regions
+    assert "src=" not in page
+    assert "href=" not in page
+    assert re.findall(r"https?://", page) == []
+    data = json.loads(re.search(r'id="data">(.*?)</script>', page, re.S).group(1))  # type: ignore[union-attr]
+    assert len(data["regions"]) == g.activation_regions
+    assert len({r["piece"] for r in data["regions"]}) == g.pieces
