@@ -1,6 +1,6 @@
 # 004: Exact network representation, subspace restriction and exchange format (P1)
 
-Status: proposed
+Status: accepted (2026-12-11)
 Date: 2026-12-11
 Depends on: 002, 003
 
@@ -44,20 +44,21 @@ which the test suite runs as a reference on small cases.
 
 ## B. Neighbourhood directions
 
-The estimator (E1) uses P orthonormal random directions. Exactly orthonormal directions with
-irrational entries cannot be represented in rationals, but exactly orthogonal rational matrices
-exist: the Cayley transform `Q = (I − S)(I + S)^{-1}` of a skew-symmetric rational `S` is
-orthogonal and rational.
+The estimator (E1) uses P random orthonormal directions. What matters for the audit is that the
+estimator and the oracle look at **the same** neighbourhood. That neighbourhood is fully defined
+by its vertices `x0 ± r·v_p`, so exact orthogonality of the `v_p` is not needed.
 
-| Option | Directions |
-|---|---|
-| a. Float orthonormal directions, rationalised after the fact | Only approximately orthogonal; the estimator and the oracle would see slightly different neighbourhoods unless both use the rationalised version |
-| b. Cayley transform of a seeded rational skew-symmetric matrix, first P columns | Exactly orthonormal, exactly rational |
-| c. Signed coordinate directions | Exact but not random; biased towards axes |
+| Option | Directions | Cost |
+|---|---|---|
+| a. Seeded Gaussian matrix, float64 QR, first P columns, converted exactly to rationals | Orthonormal to float precision; exactly dyadic | Denominators are powers of two bounded by the float64 format; cheap |
+| b. Cayley transform `(I − S)(I + S)^{-1}` of a seeded rational skew-symmetric `S` | Exactly orthonormal and rational | Needs an exact inverse of an n×n matrix (n = 784 for MNIST). Exact dense inverses have huge numerators and denominators, which then enter every product and LP |
+| c. Signed coordinate directions | Exact, but axis-aligned rather than random | Cheap |
+| d. Householder reflection columns | Exactly orthonormal and rational | Cheap, but in high dimension the columns stay close to the coordinate axes, so they are not random in the sense the estimator assumes |
 
-**Choice: b.** The float estimator is given the float values of the same rational vertices, so
-both measure the same neighbourhood up to the estimator's own float evaluation. This is the
-apples-to-apples comparison that the original check lacked.
+**Choice: a.** Both the oracle and the float estimator use the exact rational vertices, the
+estimator through their float64 values, which are the same numbers. The original check of the
+estimator compared different neighbourhoods; this one compares identical ones. Option b was
+rejected because of its arithmetic cost, d because its directions are not random.
 
 ## C. Exchange format
 
@@ -87,14 +88,14 @@ the same build.
 
 - New dependencies: `python-flint`, `torch` (CPU index), `safetensors`, `pydantic`.
 - Modules for P1: `mangrove.exact` (rational matrices), `mangrove.network` (exact MLP, loading
-  from PyTorch, evaluation), `mangrove.subspace` (restriction and Cayley directions),
+  from PyTorch, evaluation), `mangrove.subspace` (restriction and neighbourhood directions),
   `mangrove.tropical` (tropical Puiseux representation, small networks), `mangrove.io` (JSON
   exchange and schema).
 - Tests:
   - Exact evaluation equals a float forward pass within float error, and equals the `Fraction`
     reference implementation exactly.
   - Restriction commutes with evaluation: `N(x0 + A·t) = N_A(t)` exactly, for random `t`.
-  - Cayley matrices satisfy `QᵀQ = I` exactly.
+  - Direction columns are exact dyadic rationals and orthonormal to float precision.
   - JSON round trips are exact.
   - The tropical form satisfies `N = F ⊘ G`, checked pointwise in exact arithmetic.
   - For one hidden layer, the Newton polytopes of F and G are the zonotopes predicted by Zhang,
