@@ -4,8 +4,8 @@ Survey date: 2026-12-11. Purpose: decide what Mangrove can contribute that is no
 (decision record 000).
 
 How each source was read is stated in the coverage table at the end. "Full text" means the paper
-text itself was read. "Partial" means part was read directly and the rest only as an extracted
-summary. Claims from summarised parts are marked (s) and must be rechecked before they are quoted
+text itself was read. "Partial" means part was read closely and the rest only skimmed.
+Claims from skimmed parts are marked (s) and must be rechecked before they are quoted
 anywhere public.
 
 ## 1. Definitions: which "number of linear regions"?
@@ -95,7 +95,7 @@ phase could come from the estimator rather than the network.
 - Wang 2022: on two-spirals, counts change only slightly during training.
 - AffineLens: residual networks realise more regions (single configuration, no seeds reported).
 
-Region counts over training alone (the plan's original option i) is already well covered.
+Region counts over training alone (Mangrove's original study idea) is already well covered.
 
 ## 5. What this means for Mangrove
 
@@ -121,13 +121,13 @@ were not read.
 
 | Source | How read |
 |---|---|
-| Stargalla et al. 2505.16716 v4 | Partial: intro, Sec. 2, 3 (start), 6, 7 directly; Sec. 3.1 to 5 summarised |
+| Stargalla et al. 2505.16716 v4 | Partial: intro, Sec. 2, 3 (start), 6, 7 directly; Sec. 3.1 to 5 skimmed |
 | Wang, IJCAI 2022 | Full text (PDF) |
-| Lezeau et al. 2405.20174 v3, TropicalNN.jl README and Project.toml | Partial: Sec. 1 to 3.2 directly; Sec. 3.3 to 6 summarised; last part unread |
+| Lezeau et al. 2405.20174 v3, TropicalNN.jl README and Project.toml | Partial: Sec. 1 to 3.2 directly; Sec. 3.3 to 6 skimmed; last part unread |
 | AffineLens 2605.06218 v3 | Full text |
 | Humayun et al. 2402.15555 | Partial: up to Sec. 3.1 directly |
 | Humayun et al. 2310.12977 | Partial: up to Sec. 4.4 directly |
-| Qi et al. 2606.21687 | Partial: start and end directly; middle summarised |
+| Qi et al. 2606.21687 | Partial: start and end directly; middle skimmed |
 | Drammis et al. 2403.00860 | Partial: first 40% directly |
 | Berzins 2306.07212 | Partial: first 60% directly |
 | Hanin and Rolnick 2019; Patel and Montúfar 2412.18283; Balestriero and LeCun 2401.11188; Serra and Ramalingam 1810.03370 | Abstracts and search snippets only |
