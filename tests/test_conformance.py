@@ -118,7 +118,7 @@ def splinecam_result(case: Case, drop: int = 0, duplicate: bool = False) -> dict
         ]
         regions.append({"mean": [float(v) for v in x], "area": 0.1, "vertices": 4})
     if duplicate:
-        regions.append(regions[0])
+        regions.append(dict(regions[0]))
     run = {
         "mode": "float64",
         "status": "ok",
@@ -144,6 +144,17 @@ def test_splinecam_missed_and_split_regions(tmp_path: Path) -> None:
     (split,) = compare_splinecam(case, write(tmp_path, splinecam_result(case, duplicate=True)))
     assert split.outcome == "U"
     assert "split 1" in split.detail
+
+
+def test_splinecam_empty_regions_and_coverage_are_reported(tmp_path: Path) -> None:
+    case = make_case(ExactMLP.from_torch(seeded_torch_mlp((2, 6, 4, 1), 0)))
+    result = splinecam_result(case, duplicate=True)
+    regions = result["runs"][0]["regions"]
+    regions[-1]["area"] = 0.0  # the duplicate becomes an empty sliver
+    (finding,) = compare_splinecam(case, write(tmp_path, result))
+    slice_area = float(2 * case.slice.half_width) ** 2
+    covered = 0.1 * (len(regions) - 1) / slice_area
+    assert f"1 regions of zero area, areas cover {covered:.3f} of the slice" in finding.detail
 
 
 def test_failures_are_recorded(tmp_path: Path) -> None:

@@ -50,6 +50,12 @@ vertex at all. Two exact checks tell these apart without trusting either side's 
 
 Both are exact, so a vertex flagged by them is wrong whatever floating-point type produced it.
 
+For a partition of a slice there is a simpler invariant: the regions tile it, so their areas sum
+to the slice's area and none is empty. The SplineCam comparison reports the empty regions and
+the fraction of the slice covered whenever either is off. On the hand-built two-cones network,
+where several lines meet at the origin, SplineCam returns 16 regions. 12 of them have zero area,
+and together they cover half the slice.
+
 
 Three apparent disagreements were adapter bugs, not tool bugs, which is why each adapter is
 first run on cases with known answers:

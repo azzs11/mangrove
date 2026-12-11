@@ -150,6 +150,10 @@ def _other_counts(case: Case) -> set[int]:
 DEFAULT_TOLERANCE = Fraction(1, 10**6)
 
 
+# Relative area below which a reported region is empty, and the tolerance on total coverage.
+AREA_TOLERANCE = 1e-6
+
+
 def compare_splinecam(
     case: Case, result_path: Path, *, oracle_time_limit: float = 300.0
 ) -> list[Finding]:
@@ -192,6 +196,15 @@ def compare_splinecam(
         return [Finding(*common, "agree", count, len(full), "", run["seconds"])]
 
     detail = f"missed {len(missing)}, split {split}, unmatched {len(extra_areas)}"
+    # The regions of a partition tile the slice, so their areas must sum to its area, and none
+    # may be empty. SplineCam reports areas in the slice's own coordinates; the directions are
+    # orthonormal up to float rounding, so the slice has area (2h)^2 there.
+    slice_area = float(2 * case.slice.half_width) ** 2
+    areas = [float(r["area"]) for r in run["regions"]]
+    empty = sum(a <= AREA_TOLERANCE * slice_area for a in areas)
+    covered = sum(areas) / slice_area
+    if empty or abs(covered - 1) > AREA_TOLERANCE:
+        detail += f"; {empty} regions of zero area, areas cover {covered:.3f} of the slice"
     outcome: Outcome = "U"
     counts = count_regions(local, case.slice.domain())
     if count != len(full) and count in {counts.r1 or -1, counts.r4, counts.r5, counts.r6}:
