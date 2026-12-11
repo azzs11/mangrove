@@ -9,7 +9,7 @@ checked against each other, and influential results that rest on approximate cou
 computes the regions of a trained network in exact rational arithmetic, under each definition, and
 uses that as a reference to check the existing tools and approximate measures.
 
-Status: phase P1 done (exact representation). See [`docs/plan.md`](docs/plan.md) for the
+Status: phase P1 done (exact representation); P2 (exact region counts) in progress. See [`docs/plan.md`](docs/plan.md) for the
 roadmap and [`docs/decisions/`](docs/decisions/) for the design decisions.
 
 ## What works so far
@@ -21,8 +21,12 @@ roadmap and [`docs/decisions/`](docs/decisions/) for the design decisions.
 - **Tropical form** (`mangrove.tropical`): the network as a difference of two tropical
   polynomials, and their Newton polytopes.
 - **Exchange format** (`mangrove.io`): JSON with `"p/q"` rationals and a generated JSON Schema.
+- **Exact region counts** (`mangrove.regions`): every activation region on a box, on all of
+  `R^n`, or on a local ℓ1 ball, and counts under five of the six linear-region definitions of
+  Stargalla, Hertrich and Reichman (2025), with bounds for the sixth.
 
 [`docs/concepts/exact-networks.md`](docs/concepts/exact-networks.md) explains why each step is exact.
+[`docs/concepts/regions.md`](docs/concepts/regions.md) explains how regions are enumerated and counted.
 
 ## Development
 

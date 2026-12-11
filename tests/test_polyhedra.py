@@ -1,0 +1,47 @@
+from fractions import Fraction
+
+from mangrove.polyhedra import Constraint, affine_dimension, is_nonempty, margin
+
+F = Fraction
+
+
+def c(a: tuple[int, ...], b: int | Fraction, strict: bool) -> Constraint:
+    return Constraint(tuple(F(v) for v in a), F(b), strict)
+
+
+def test_vacuous_zero_rows_do_not_empty_a_set() -> None:
+    # 0·x + 0 ≥ 0 holds everywhere (a dead neuron's inactive side).
+    res = margin([c((0, 0), 0, False), c((1, 0), 1, False)], 2, all_strict=True)
+    assert res.margin is not None
+    assert res.margin > 0
+
+
+def test_impossible_zero_rows_empty_a_set() -> None:
+    assert is_nonempty([c((0, 0), 0, True)], 2) == (False, None)  # 0 > 0
+    assert is_nonempty([c((0, 0), -1, False)], 2) == (False, None)  # -1 ≥ 0
+
+
+def test_strictness_matters_for_emptiness() -> None:
+    # x ≥ 0 and -x ≥ 0 is the line x = 0 (non-empty, lower-dimensional); x > 0 and -x ≥ 0 is empty.
+    assert is_nonempty([c((1, 0), 0, False), c((-1, 0), 0, False)], 2)[0]
+    assert not is_nonempty([c((1, 0), 0, True), c((-1, 0), 0, False)], 2)[0]
+    res = margin([c((1, 0), 0, False), c((-1, 0), 0, False)], 2, all_strict=True)
+    assert res.margin is not None
+    assert res.margin <= 0
+
+
+def test_witness_satisfies_constraints() -> None:
+    cons = [c((1, 1), -1, True), c((-1, 0), 2, False), c((0, -1), 2, False)]
+    ok, w = is_nonempty(cons, 2)
+    assert ok
+    assert w is not None
+    assert all(k.holds(w) for k in cons)
+
+
+def test_affine_dimension() -> None:
+    square = [c((1, 0), 0, False), c((-1, 0), 1, False), c((0, 1), 0, False), c((0, -1), 1, False)]
+    assert affine_dimension(square, 2) == 2
+    assert affine_dimension([*square, c((0, -1), 0, False)], 2) == 1  # y = 0 edge
+    assert affine_dimension([*square, c((-1, -1), 0, False)], 2) == 0  # the corner (0, 0)
+    assert affine_dimension([*square, c((-1, 0), -2, False)], 2) == -1  # empty
+    assert affine_dimension([], 3) == 3
