@@ -1,0 +1,12 @@
+# Installed with --no-deps. polypart 0.2.0 also declares ipykernel, matplotlib, psutil, tqdm and
+# "resource" (a PyPI package sharing a standard-library module's name); none of its modules
+# imports them, so they are left out.
+polypart==0.2.0 --hash=sha256:2f6bb3bcddd5d17521fa6943a003dff8dc1236a1979d5e1b30a9f6bbab191a3b
+gmpy2==2.2.2a1 \
+    --hash=sha256:54cdde7a974e8a53c667a8736b7a27ea8b72f62f86f79b8f5e2dd12b8230a1a6 \
+    --hash=sha256:9ba0e57045658872cac9c92dad654a0df8927c1e409cfa50b6e2ad85cc87a21f
+numpy==2.5.5 \
+    --hash=sha256:a0750f2156d53446caca85663d0b65d67214e1664b9050454a731ea1418d176a \
+    --hash=sha256:704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507
+# Source only on Linux; compiled against the system cddlib and GMP.
+pycddlib==3.0.2 --hash=sha256:50f43f039818ab97c8cb44345eed9a365dae66789ce11cc8c95a74134a8907a7

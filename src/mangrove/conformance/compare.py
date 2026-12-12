@@ -33,7 +33,13 @@ from mangrove.regions import (
     zero_set_rank,
 )
 
-__all__ = ["Finding", "compare_canonicalpoly", "compare_splinecam", "compare_tropicalnn"]
+__all__ = [
+    "Finding",
+    "compare_canonicalpoly",
+    "compare_polypart",
+    "compare_splinecam",
+    "compare_tropicalnn",
+]
 
 type Outcome = Literal["agree", "D", "G", "N", "F", "U", "oracle-limit"]
 
@@ -302,6 +308,48 @@ def compare_canonicalpoly(
             outcome = "N"
             detail += "; every unmatched vertex is within 1e-3 of a vertex of the other set"
     return [Finding(*common, outcome, count, len(exact), detail, run["seconds"])]
+
+
+def compare_polypart(
+    case: Case, result_path: Path, *, oracle_time_limit: float = 300.0
+) -> list[Finding]:
+    """polypart's cells on the box ``[-h, h]^n`` against the oracle's activation regions there.
+
+    This checks the oracle as much as the tool: both are exact and neither assumes general
+    position, so no difference can be excused as numerical or degenerate. Each cell is named by
+    the exact activation pattern at its vertex mean. Agreement means that cells and regions
+    correspond one to one, not only that their numbers match.
+    """
+    result = json.loads(result_path.read_text(encoding="utf-8"))
+    run = result["runs"][0]
+    common = (case.name, case.kind, "polypart", run["mode"])
+    h = parse_fraction(run["box_half_width"])
+    domain = Domain.box(case.network.input_dim, -h, h)
+    try:
+        enum = enumerate_regions(
+            case.network, domain, lower_dimensional=False, time_limit=oracle_time_limit
+        )
+    except TractabilityLimit as exc:
+        return [
+            Finding(*common, "oracle-limit", run.get("count"), None, str(exc), run.get("seconds"))
+        ]
+    expected = {r.pattern for r in enum.full_dimensional}
+    if run["status"] != "ok":
+        message = run.get("error", run["status"])[:300]
+        detail = f"{run['status']}: {message}"
+        return [Finding(*common, "F", None, len(expected), detail, run.get("seconds"))]
+
+    hits = Counter(
+        case.network.activation_pattern([parse_fraction(v) for v in x]) for x in run["centroids"]
+    )
+    missed = len(expected - hits.keys())
+    unmatched = sum(c for p, c in hits.items() if p not in expected)
+    split = sum(c - 1 for p, c in hits.items() if p in expected)
+    count = run["count"]
+    agree = not (missed or unmatched or split) and count == len(expected)
+    detail = "" if agree else f"missed {missed}, split {split}, unmatched {unmatched}"
+    outcome: Outcome = "agree" if agree else "U"
+    return [Finding(*common, outcome, count, len(expected), detail, run["seconds"])]
 
 
 def _failure(

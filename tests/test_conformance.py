@@ -17,6 +17,7 @@ from _reference import seeded_torch_mlp
 from mangrove import examples, io
 from mangrove.conformance.compare import (
     compare_canonicalpoly,
+    compare_polypart,
     compare_splinecam,
     compare_tropicalnn,
 )
@@ -197,3 +198,47 @@ def test_canonicalpoly_agreement_and_differences(tmp_path: Path, seed: int) -> N
     (signs,) = compare_canonicalpoly(case, write(tmp_path, canonicalpoly_result(net, flip=True)))
     assert signs.outcome == "U"
     assert "wrong signs 1" in signs.detail
+
+
+def polypart_result(net: ExactMLP, h: Fraction) -> dict[str, Any]:
+    box = Domain.box(net.input_dim, -h, h)
+    full = enumerate_regions(net, box, lower_dimensional=False).full_dimensional
+    points = [[fraction_to_string(v) for v in r.witness[: net.input_dim]] for r in full]
+    run = {
+        "mode": "exact",
+        "status": "ok",
+        "box_half_width": fraction_to_string(h),
+        "count": len(points),
+        "centroids": points,
+        "seconds": 0.0,
+    }
+    return {"runs": [run]}
+
+
+@pytest.mark.parametrize("n", [2, 3])
+def test_polypart_agreement(tmp_path: Path, n: int) -> None:
+    net = ExactMLP.from_torch(seeded_torch_mlp((n, 5, 1), 0))
+    result = polypart_result(net, F(2))
+    (finding,) = compare_polypart(make_case(net), write(tmp_path, result))
+    assert finding.outcome == "agree"
+
+
+def test_polypart_equal_counts_do_not_hide_a_missed_region(tmp_path: Path) -> None:
+    net = ExactMLP.from_torch(seeded_torch_mlp((2, 5, 1), 0))
+    result = polypart_result(net, F(2))
+    centroids = result["runs"][0]["centroids"]
+    centroids[0] = centroids[1]
+    (finding,) = compare_polypart(make_case(net), write(tmp_path, result))
+    assert finding.outcome == "U"
+    assert finding.tool_count == finding.oracle_count
+    assert finding.detail == "missed 1, split 1, unmatched 0"
+
+
+def test_polypart_difference_on_a_degenerate_case_is_not_excused(tmp_path: Path) -> None:
+    net = examples.concurrent_lines()
+    result = polypart_result(net, F(2))
+    run = result["runs"][0]
+    run["centroids"].pop()
+    run["count"] -= 1
+    (finding,) = compare_polypart(make_case(net, "hand"), write(tmp_path, result))
+    assert finding.outcome == "U"

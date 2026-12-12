@@ -10,6 +10,7 @@ a read-only root, no capabilities and the same CPU and memory caps as the core c
 | `tropicalnn/` | TropicalNN.jl `784f199` (MIT), exact and floating-point modes | Definition 4 pieces on `R^n`, with their affine maps |
 | `splinecam/` | SplineCam `8b1bea1` (MIT) | Activation regions (Definition 2) on the case's 2D slice |
 | `canonicalpoly/` | canonicalpoly `4127d6e` (GPL-3.0; this folder is GPL-3.0-or-later, see its notice) | Vertices of the canonical polyhedral complex and their sign sequences; also run with two fixes (`make conform-canonicalpoly-fixed`) |
+| `polypart/` | polypart 0.2.0 (MIT), exact | Activation regions of the one-hidden-layer cases on the box `[-h, h]^n`; a second exact counter for the oracle rather than a tool under test |
 
 Run `make suite`, then `make conform-<tool>` for each tool, then `make conform-report`. Each
 adapter folder's README records how the tool is called and every shim applied to it.

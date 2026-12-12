@@ -56,6 +56,16 @@ the fraction of the slice covered whenever either is off. On the hand-built two-
 where several lines meet at the origin, SplineCam returns 16 regions. 12 of them have zero area,
 and together they cover half the slice.
 
+## Checking the oracle itself
+
+A disagreement says something about a tool only if the oracle is right. Brute-force enumeration
+covers tiny networks. For every one-hidden-layer network in the suite there is a second check: its
+regions on a box are the cells of one hyperplane arrangement.
+[polypart](https://pypi.org/project/polypart/) enumerates those in exact arithmetic by a different
+algorithm, working from vertices instead of LPs. Cells and regions must correspond one to one, and
+no difference is excused as numerical or degenerate.
+
+## Adapter bugs
 
 Three apparent disagreements were adapter bugs, not tool bugs, which is why each adapter is
 first run on cases with known answers:

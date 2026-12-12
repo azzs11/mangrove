@@ -18,10 +18,11 @@ import matplotlib.pyplot as plt
 from mangrove.conformance.compare import (
     Finding,
     compare_canonicalpoly,
+    compare_polypart,
     compare_splinecam,
     compare_tropicalnn,
 )
-from mangrove.conformance.suite import iter_suite
+from mangrove.conformance.suite import Case, iter_suite
 from mangrove.plot.conformance import OUTCOMES, conformance_chart
 from mangrove.plot.palette import DARK, LIGHT
 
@@ -33,6 +34,7 @@ RESULTS = (
     ("splinecam", "splinecam", ("float64",)),
     ("canonicalpoly", "canonicalpoly", ("float32",)),
     ("canonicalpoly", "canonicalpoly-fixed", ("float32-fixed",)),
+    ("polypart", "polypart", ("exact",)),
 )
 LABELS = {
     ("tropicalnn", "oscar"): "TropicalNN.jl, exact",
@@ -40,12 +42,21 @@ LABELS = {
     ("splinecam", "float64"): "SplineCam",
     ("canonicalpoly", "float32"): "canonicalpoly",
     ("canonicalpoly", "float32-fixed"): "canonicalpoly, fixed",
+    ("polypart", "exact"): "polypart, one layer",
 }
 COMPARE = {
     "tropicalnn": compare_tropicalnn,
     "splinecam": compare_splinecam,
     "canonicalpoly": compare_canonicalpoly,
+    "polypart": compare_polypart,
 }
+
+
+def applies(tool: str, case: Case) -> bool:
+    """polypart partitions by one hyperplane arrangement, so it covers one hidden layer only."""
+    if tool == "polypart":
+        return len(case.network.hidden_widths) == 1
+    return tool in case.tools
 
 
 def main() -> int:
@@ -60,7 +71,7 @@ def main() -> int:
     findings: list[Finding] = []
     for case in cases:
         for tool, stem, modes in results:
-            if tool not in case.tools:
+            if not applies(tool, case):
                 continue
             path = out / case.name / f"{stem}.json"
             if not path.is_file():
