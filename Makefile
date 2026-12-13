@@ -18,7 +18,7 @@ TOOL_SANDBOX := --network none --read-only --tmpfs /tmp:exec --cap-drop ALL \
 	--cpus $(TOOL_CPUS) --memory $(TOOL_MEMORY) --memory-swap $(TOOL_MEMORY)
 COMMIT := $(shell git rev-parse HEAD 2>/dev/null)$(shell git diff --quiet 2>/dev/null || echo -dirty)
 
-.PHONY: study study-smoke study-report help build lock shell data test lint format typecheck check schema bench bench-regions suite suite-exists conform-tropicalnn conform-splinecam conform-polypart conform-report docs figures tropical check-polymake conform-canonicalpoly conform-canonicalpoly-fixed lock-tropicalnn lock-splinecam lock-canonicalpoly clean-env
+.PHONY: recording study study-smoke study-report help build lock shell data test lint format typecheck check schema bench bench-regions suite suite-exists conform-tropicalnn conform-splinecam conform-polypart conform-report docs figures tropical check-polymake conform-canonicalpoly conform-canonicalpoly-fixed lock-tropicalnn lock-splinecam lock-canonicalpoly clean-env
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -95,6 +95,9 @@ conform-tropicalnn: suite-exists  ## Run TropicalNN.jl on the suite, sandboxed l
 
 docs:  ## Build the documentation site into site/ (strict: broken links fail)
 	$(COMPOSE) run --rm dev mkdocs build --strict --site-dir site
+
+recording:  ## README images from the pictures of scripts/record_site.mjs (needs Chrome on the host)
+	$(COMPOSE) run --rm dev python scripts/recording.py
 
 figures:  ## Region figures of the trained two-input networks; writes runs/figures/<commit>
 	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python scripts/region_figures.py
