@@ -80,7 +80,8 @@ Everything runs in a hardened Linux container (decision record 001).
 | P3 | Conformance | At least three external tools run through adapters on a seeded network suite; disagreements classified |
 | P4 | Definition sensitivity and estimator audit | Protocol committed before any run; sweep over width, depth and training time; estimator error curves; the local-complexity phase claim re-tested in its original MNIST setting |
 | P5 | Tropical objects and figures | Newton polytope, dual subdivision and 2D region and boundary plots for trained networks |
-| P6 | Package, document, release | Installable; every figure and number reproducible from a tagged commit; optional short paper (JOSS or arXiv) |
+| P6 | Package, document, release | An interactive site a newcomer can follow (decision 010); installable; every figure and number reproducible from a tagged commit; optional short paper (JOSS or arXiv) |
+| P7 | Extensions | Section 11, one at a time, each with its own survey, record and check |
 
 ## 7. Success criteria
 
@@ -119,3 +120,18 @@ and one re-tested published claim.
 - Stargalla, Hertrich, Reichman, The Computational Complexity of Counting Linear Regions in ReLU
   Neural Networks.
 - Further sources: [`research/prior-art.md`](research/prior-art.md).
+
+## 11. Extensions
+
+After the release, in this order. [Decision 010](decisions/010-interactive-site-and-extensions.md) gives the closest
+work found and the ideas that were dropped.
+
+1. **Certified counts.** Write a region count together with a certificate: every region's pattern, an interior
+   point, and proof that the regions cover the domain. Done when a checker of about a hundred lines, sharing no code with
+   Mangrove, accepts correct files and rejects tampered ones.
+2. **Geometry of quantisation.** Measure exactly how regions, phantom edges and the decision boundary change as
+   weights go from float32 to a few bits. Done when a protocol fixed in advance has been run on the study's
+   networks, including the exact area where the two networks disagree in two dimensions.
+3. **Topology of the boundary.** Count components and holes of the decision boundary exactly over training, and
+   compare them with those of the data. Done when the counts match hand-worked cases and the study's two-input
+   networks have been measured.

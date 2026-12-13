@@ -49,6 +49,8 @@ markdown_extensions:
       generic: true
 
 extra_javascript:
+  - path: javascripts/lab.mjs
+    type: module
   - javascripts/mathjax.js
   - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js
 
@@ -68,6 +70,10 @@ plugins:
 
 nav:
   - Home: index.md
+  - Lab: lab/index.md
+  - Guide:
+      - Use it on your network: guide/start.md
+      - Improve it: guide/contribute.md
   - Plan: plan.md
   - Concepts:
       - Exact networks: concepts/exact-networks.md
@@ -89,6 +95,7 @@ nav:
       - 007 Visual design: decisions/007-visual-design.md
       - 008 Tropical objects: decisions/008-tropical-objects.md
       - 009 Licence and name: decisions/009-licence-and-name.md
+      - 010 Interactive site and extensions: decisions/010-interactive-site-and-extensions.md
   - Research:
       - Prior art: research/prior-art.md
   - API:

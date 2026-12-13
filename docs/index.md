@@ -1,51 +1,60 @@
-# Mangrove
+---
+hide:
+  - navigation
+  - toc
+---
 
-<p class="eyebrow">Exact geometry of ReLU networks</p>
+<div class="hero" markdown>
 
-A ReLU network splits its input space into pieces on which it is affine. Those pieces are how
-the field measures expressivity and describes training. There are at least six non-equivalent
-definitions of a "linear region", several exact tools that have never been checked against each
-other, and influential results that rest on approximate counts.
+# See exactly what a neural network does
 
-Mangrove computes the regions of a trained network in exact rational arithmetic, under each
-definition, and uses that as a reference for the existing tools and approximate measures.
-
-[Read the plan](plan.md){ .md-button .md-button--primary } [Browse the API](api/exact.md){ .md-button }
-
-<div class="grid cards" markdown>
-
--   **Exact oracle**
-
-    Every weight becomes the rational it already is. Regions are enumerated layer by layer with
-    exact linear programs and counted under five of the six definitions, with bounds for the
-    sixth.
-
-    [Regions](concepts/regions.md)
-
--   **Phantom edges**
-
-    Where the activation pattern changes but the function does not. They separate regions that
-    one definition counts apart and another counts as one, and they lie in dead plateaus.
-
-    [Phantom edges](concepts/phantom-edges.md)
-
--   **Conformance**
-
-    Three existing tools run on one seeded suite, each compared with the exact quantity it
-    computes. Every disagreement is classified, with exact certificates where possible.
-
-    [Conformance](concepts/conformance.md)
-
--   **Decisions**
-
-    Each design choice is recorded with the options, what comparable work used, and why one
-    was chosen.
-
-    [Decision records](decisions/000-contribution.md)
+A ReLU network cuts its input into flat pieces and computes a simple formula on each one. Mangrove finds
+every piece of a trained network, in exact arithmetic.
 
 </div>
 
-## Status
+<div class="mg-lab"></div>
 
-Exact region counts are done (phase P2). Conformance with external tools (P3) is in progress.
-The [plan](plan.md) lists the phases and what "done" means for each.
+This network is training in your browser. Colour is its output, the thick line is where its decision
+flips, and each cell is a region with a formula of its own.
+[What am I looking at?](lab/index.md){ .md-button .md-button--primary } [Use it on your network](guide/start.md){ .md-button }
+
+## Why count exactly
+
+Region counts are used to say how expressive a network is and how it changes while it learns. Papers use at
+least six different definitions, the tools that count had not been checked against each other, and some
+well-known results rest on estimates. Mangrove is the reference to check them against.
+
+<div class="grid cards" markdown>
+
+-   **Regions that are not there**
+
+    Across a phantom edge the neurons change and the function does not. One definition counts two
+    regions, another counts one.
+
+    [Phantom edges](concepts/phantom-edges.md)
+
+-   **Other tools, checked**
+
+    Existing tools run on one set of networks. Every disagreement is classified, with an exact
+    certificate where possible.
+
+    [Conformance](concepts/conformance.md)
+
+-   **The tropical side**
+
+    A ReLU network is a difference of two tropical polynomials. Their Newton polygons are a dual
+    picture of the same regions.
+
+    [Tropical objects](concepts/tropical-objects.md)
+
+-   **A study fixed in advance**
+
+    Does a published claim about training survive exact counting? The questions and the decision rules
+    were committed before any run.
+
+    [Protocol](study/protocol.md)
+
+</div>
+
+[Read the plan](plan.md) · [Contribute](guide/contribute.md) · [API](api/exact.md)

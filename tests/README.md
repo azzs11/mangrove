@@ -11,5 +11,6 @@ Run with `make test` (inside the container).
 | `test_subspace.py` | Restriction commutes with evaluation and activation patterns exactly; directions are reproducible, dyadic and orthonormal to float precision; neighbourhood vertices map to `±r e_p` |
 | `test_tropical.py` | `N = F − G` exactly at random points for several architectures; a hand-worked example; one-hidden-layer Newton polytopes equal independently built zonotopes; term budget |
 | `test_io.py` | JSON round trips are exact (including non-dyadic rationals); rationals are never JSON numbers; malformed documents are rejected; the committed schema is current |
+| `test_lab.py`, `lab.test.mjs` | The browser lab's region counts equal the exact oracle's on the networks of `fixtures/lab.json` (`node tests/lab.test.mjs` for the JavaScript side) |
 
 Property-based tests use Hypothesis; its example database lives in `.hypothesis/` (gitignored).
