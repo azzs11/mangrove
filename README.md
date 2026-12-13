@@ -57,6 +57,12 @@ counts = count_regions(net, Domain.box(2))
 print(counts.r2, "activation regions,", counts.r4, "pieces of the function")
 ```
 
+Or save a network from the lab page and skip the Python:
+
+```sh
+python -m mangrove count network.json
+```
+
 It is happiest with two to four inputs and layers up to 16 wide. For more inputs, count in a small neighbourhood of a point.
 The [guide](docs/guide/start.md) has the details.
 
