@@ -1,17 +1,13 @@
 // The lab: trains a network in the page and draws its exact regions (decision 010).
-// Geometry comes from lab-core.mjs; floats are used only for training and for drawing.
-import { Trainer, TooManyRegions, dataset, pieces, regions, snap, toDocument, toPoint } from "./lab-core.mjs";
+// Geometry comes from lab-core.mjs and drawing from view.mjs.
+import { Trainer, TooManyRegions, dataset, toDocument } from "./lab-core.mjs";
+import { calm, draggable, draw, onTheme, scene } from "./view.mjs";
 
-const COLOURS = { // decision 007: diverging output fill
-  default: { neg: [37, 125, 224], mid: [239, 239, 239], pos: [236, 70, 71], ink: "#191919", ink2: "#6e6e6e", paper: "#fffdf8" },
-  slate: { neg: [51, 140, 237], mid: [56, 56, 56], pos: [235, 98, 99], ink: "#f4f2fb", ink2: "#a39fb8", paper: "#0d0621" },
-};
 const DATA = { moons: "Moons", circles: "Circles", spirals: "Spirals", xor: "XOR" };
 const DEFAULTS = { data: "circles", depth: 2, width: 4, bits: 20, seed: 28 };
 const LIMITS = { depth: [1, 3], width: [2, 8], bits: [0, 20], seed: [0, 9999] };
 const STOP = 3000;
 const PER_FRAME = 6; // slow enough to watch: about eight seconds in all
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function fromHash() {
   const given = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
@@ -35,7 +31,7 @@ function template(s) {
     <p class="lab-key"><span class="k-boundary">decision boundary</span><span class="k-crease">crease</span><span class="k-phantom">phantom edge</span></p>
   </div>
   <div class="lab-side">
-    <div class="lab-buttons"><button class="md-button md-button--primary" data-do="play">Train</button><button class="md-button" data-do="reset">New network</button></div>
+    <div class="lab-buttons"><button class="md-button md-button--primary" data-do="play">Train</button><button class="md-button" data-do="reset">New network</button><button class="md-button" data-do="tilt">3D view</button></div>
     <dl class="lab-counts" aria-live="off">
       <div><dt>Activation regions</dt><dd data-out="r2">0</dd></div>
       <div><dt>Pieces of the function</dt><dd data-out="r4">0</dd></div>
@@ -60,6 +56,8 @@ class Lab {
   constructor(root) {
     this.root = root;
     this.state = fromHash();
+    this.view = { yaw: 0, pitch: 0 };
+    this.hit = () => -1;
     root.innerHTML = template(this.state);
     this.canvas = root.querySelector("canvas");
     this.ctx = this.canvas.getContext("2d");
@@ -72,8 +70,7 @@ class Lab {
     root.querySelector(".lab-controls").addEventListener("input", (e) => this.change(e.target));
     this.canvas.addEventListener("pointermove", (e) => {
       const box = this.canvas.getBoundingClientRect();
-      const p = [(2 * (e.clientX - box.left)) / box.width - 1, 1 - (2 * (e.clientY - box.top)) / box.height];
-      this.select(this.shapes.findIndex((s) => inside(s.points, p)));
+      if (!this.view.held) this.select(this.hit([e.clientX - box.left, e.clientY - box.top]));
     });
     this.canvas.addEventListener("pointerleave", () => this.select(-1));
     this.canvas.addEventListener("keydown", (e) => {
@@ -84,7 +81,8 @@ class Lab {
       this.select(this.selected < 0 ? 0 : (this.selected + move + n) % n);
     });
     new ResizeObserver(() => this.draw()).observe(this.canvas);
-    new MutationObserver(() => this.draw()).observe(document.body, { attributeFilter: ["data-md-color-scheme"] });
+    onTheme(() => this.draw());
+    draggable(this.canvas, this.view, () => this.draw());
     this.restart();
     // Start from something worth looking at; the first steps are then watched, not waited for.
     this.trainer.train(calm ? 600 : 60);
@@ -145,22 +143,14 @@ class Lab {
 
   analyse() {
     const start = performance.now();
-    this.net = snap(this.trainer.layers, this.state.bits);
     try {
-      const cells = regions(this.net);
-      this.counts = pieces(cells);
-      const unit = 2 ** (this.state.bits * this.net.layers.length);
-      this.shapes = cells.map((c, i) => {
-        const points = c.verts.map(toPoint);
-        const map = c.map.map((v) => Number(v) / unit);
-        return { points, map, pattern: c.pattern, piece: this.counts.pieceOf[i], values: points.map(([x, y]) => map[0] * x + map[1] * y + map[2]) };
-      });
-      this.lines = this.counts.phantoms.map((s) => s.map(toPoint));
+      this.scene = scene(this.trainer.layers, this.state.bits, this.trainer.data);
+      ({ net: this.net, shapes: this.shapes, counts: this.counts } = this.scene);
     } catch (error) {
       if (!(error instanceof TooManyRegions)) throw error;
       this.counts = null;
       this.shapes = [];
-      this.lines = [];
+      this.scene = { shapes: [], bound: 1 };
     }
     this.last = performance.now();
     this.cost = this.last - start;
@@ -198,101 +188,14 @@ class Lab {
   }
 
   draw() {
-    const side = this.canvas.clientWidth;
-    if (!side || !this.shapes) return;
-    const dpr = devicePixelRatio || 1;
-    this.canvas.width = this.canvas.height = Math.round(side * dpr);
-    const { ctx } = this;
-    const c = COLOURS[document.body.dataset.mdColorScheme] ?? COLOURS.default;
-    const X = ([x, y]) => [((x + 1) * side) / 2, ((1 - y) * side) / 2];
-    ctx.scale(dpr, dpr);
-    ctx.fillStyle = c.paper;
-    ctx.fillRect(0, 0, side, side);
-    const bound = Math.max(1e-12, ...this.shapes.flatMap((s) => s.values.map(Math.abs)));
-    const colour = (v) => {
-      const t = Math.min(1, Math.abs(v) / bound);
-      const end = v < 0 ? c.neg : c.pos;
-      return `rgb(${c.mid.map((m, i) => Math.round(m + (end[i] - m) * t)).join()})`;
-    };
-    const path = (points) => {
-      ctx.beginPath();
-      points.map(X).forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p)));
-      ctx.closePath();
-    };
-    const stroke = (p, q) => {
-      ctx.beginPath();
-      ctx.moveTo(...X(p));
-      ctx.lineTo(...X(q));
-      ctx.stroke();
-    };
-    const chosen = this.shapes[this.selected];
-    for (const s of this.shapes) {
-      // f is affine here, so a linear gradient between its extremes is the exact colour scale.
-      const lo = Math.min(...s.values);
-      const hi = Math.max(...s.values);
-      const g2 = s.map[0] ** 2 + s.map[1] ** 2;
-      let fill = colour(lo);
-      if (hi - lo > 1e-9 * bound) {
-        const p = s.points[s.values.indexOf(lo)];
-        const t = (hi - lo) / g2;
-        fill = ctx.createLinearGradient(...X(p), ...X([p[0] + t * s.map[0], p[1] + t * s.map[1]]));
-        fill.addColorStop(0, colour(lo));
-        if (lo < 0 && hi > 0) fill.addColorStop(-lo / (hi - lo), colour(0));
-        fill.addColorStop(1, colour(hi));
-      }
-      s.fill = fill;
-      path(s.points);
-      ctx.globalAlpha = chosen && chosen.piece !== s.piece ? 0.35 : 1;
-      ctx.fillStyle = fill;
-      ctx.fill();
-      ctx.globalAlpha = 0.45;
-      ctx.strokeStyle = c.ink;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-    // A phantom edge is redrawn: cover the crease with the fill's own colour, then dash.
-    for (const [p, q] of this.lines) {
-      const mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-      ctx.strokeStyle = this.shapes.find((s) => inside(s.points, mid))?.fill ?? c.paper;
-      ctx.lineWidth = 2;
-      stroke(p, q);
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = c.ink2;
-      ctx.lineWidth = 1.25;
-      stroke(p, q);
-      ctx.setLineDash([]);
-    }
-    ctx.strokeStyle = c.ink;
-    ctx.lineWidth = 3;
-    ctx.lineCap = "round";
-    for (const { points, values } of this.shapes) {
-      const ends = [];
-      values.forEach((v, i) => {
-        const w = values[(i + 1) % values.length];
-        if (v < 0 !== w < 0) {
-          const t = v / (v - w);
-          const [p, q] = [points[i], points[(i + 1) % points.length]];
-          ends.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
-        }
-      });
-      if (ends.length === 2) stroke(...ends);
-    }
-    for (const [x, y, label] of this.trainer.data) {
-      ctx.beginPath();
-      ctx.arc(...X([x, y]), 3, 0, 7);
-      ctx.fillStyle = `rgb(${(label ? c.pos : c.neg).join()})`;
-      ctx.fill();
-      ctx.strokeStyle = c.paper;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-    if (chosen) {
-      path(chosen.points);
-      ctx.strokeStyle = c.ink;
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-    }
+    if (this.scene) this.hit = draw(this.canvas, this.scene, { ...this.view, selected: this.selected });
+  }
+
+  tilt() {
+    const flat = this.view.pitch === 0;
+    Object.assign(this.view, flat ? { yaw: 0.6, pitch: 0.95 } : { yaw: 0, pitch: 0 });
+    this.root.querySelector('[data-do="tilt"]').textContent = flat ? "Map view" : "3D view";
+    this.draw();
   }
 
   drawHistory() {
@@ -327,13 +230,6 @@ class Lab {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-}
-
-function inside(points, [x, y]) { // convex, counter-clockwise
-  return points.every(([x1, y1], i) => {
-    const [x2, y2] = points[(i + 1) % points.length];
-    return (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) >= -1e-9;
-  });
 }
 
 document.querySelectorAll(".mg-lab").forEach((root) => new Lab(root));

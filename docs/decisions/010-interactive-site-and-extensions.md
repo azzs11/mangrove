@@ -37,6 +37,11 @@ and R6 in Python and in the browser. It stays limited to two inputs, one output 
 The slider for `k` shows the exact effect of rounding weights. Rounding is also what makes the integers small, so
 the page says that the rounded network is the one analysed.
 
+**Front page (amended the same day).** The first version was the lab above text pages, which left newcomers to work out
+the ideas alone. The page now opens with a trained network drawn as a landscape, followed by nine short steps from
+one neuron to a certified count. One picture stays in view and changes as the text is read. One renderer draws both map
+and landscape, so a step can tip one into the other. Every picture and number is computed in the page.
+
 ## Extensions considered
 
 | Idea | Closest work found | Verdict |

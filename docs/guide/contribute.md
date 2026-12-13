@@ -18,7 +18,8 @@ Everything runs in a container without network access, so nothing is installed o
 | Certificates and their checker | `src/mangrove/certificate.py`, `checker/check_count.py` |
 | Tropical objects | `src/mangrove/tropical.py`, `src/mangrove/dual.py` |
 | The lab: geometry and training | `docs/javascripts/lab-core.mjs` |
-| The lab: drawing and controls | `docs/javascripts/lab.mjs`, `docs/stylesheets/mangrove.css` |
+| The lab: drawing and controls | `docs/javascripts/lab.mjs`, `docs/javascripts/view.mjs`, `docs/stylesheets/mangrove.css` |
+| The front page story | `docs/index.md`, `docs/javascripts/story.mjs` |
 | Another tool to compare with | a new folder in `adapters/`, see its README |
 
 ## Three rules

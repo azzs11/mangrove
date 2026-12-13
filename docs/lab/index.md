@@ -22,12 +22,13 @@ who is counting. [How the counting works](../concepts/regions.md).
 
 ## Things to try
 
-1. **Make the definitions disagree.** Choose circles, two hidden layers and three or four neurons per layer,
+1. **See it from the side.** *3D view* lifts every region to the height of the output. Drag to turn it.
+2. **Make the definitions disagree.** Choose circles, two hidden layers and three or four neurons per layer,
    then press *New network* a few times. Phantom edges tend to appear where the network is sure and its output is flat.
-2. **Make them agree.** Set eight neurons per layer. A whole layer of eight switches off less often, so phantom edges are rarer.
-3. **Round the weights.** Pause, then drag *Weight precision* to the left. The picture is always exact for
+3. **Make them agree.** Set eight neurons per layer. A whole layer of eight switches off less often, so phantom edges are rarer.
+4. **Round the weights.** Pause, then drag *Weight precision* to the left. The picture is always exact for
    the rounded network, so you can see when rounding starts to move the boundary and when it removes regions.
-4. **Share or keep it.** *Copy link* stores the settings and seed; the same link trains the same network in the
+5. **Share or keep it.** *Copy link* stores the settings and seed; the same link trains the same network in the
    same browser. *Save network* downloads a file that Python reads without rounding:
 
 ```python

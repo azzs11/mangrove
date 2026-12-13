@@ -138,7 +138,7 @@ function sharedSide(a, b) {
   return null;
 }
 
-/** Definition 4: merge regions with one affine map that share a side. Those sides are phantoms. */
+/** Definition 4: merge regions with one affine map that share a side. Those sides are phantoms {side, cells}. */
 export function pieces(cells) {
   const parent = cells.map((_, i) => i);
   const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
@@ -153,7 +153,7 @@ export function pieces(cells) {
       for (let y = x + 1; y < group.length; y++) {
         const side = sharedSide(cells[group[x]], cells[group[y]]);
         if (side) {
-          phantoms.push(side);
+          phantoms.push({ side, cells: [group[x], group[y]] });
           parent[find(group[x])] = find(group[y]);
         }
       }
