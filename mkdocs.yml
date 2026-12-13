@@ -94,6 +94,9 @@ nav:
   - Study:
       - Protocol: study/protocol.md
       - Results: study/results.md
+      - What checkpoints miss: study/checkpoints.md
+      - Anatomy of rounding: study/rounding.md
+      - Hard exams for verifiers: study/verifiers.md
   - Research:
       - Prior art: research/prior-art.md
       - Conformance report: research/conformance/report.md
@@ -101,6 +104,7 @@ nav:
       - Exact arithmetic and networks: api/exact.md
       - Regions and polyhedra: api/regions.md
       - Region events: api/kinetics.md
+      - Rounding: api/rounding.md
       - Tropical form and exchange: api/tropical.md
       - Conformance: api/conformance.md
       - Figures: api/plot.md

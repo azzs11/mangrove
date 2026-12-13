@@ -18,7 +18,7 @@ TOOL_SANDBOX := --network none --read-only --tmpfs /tmp:exec --cap-drop ALL \
 	--cpus $(TOOL_CPUS) --memory $(TOOL_MEMORY) --memory-swap $(TOOL_MEMORY)
 COMMIT := $(shell git rev-parse HEAD 2>/dev/null)$(shell git diff --quiet 2>/dev/null || echo -dirty)
 
-.PHONY: recording study study-smoke study-report help build lock shell data test lint format typecheck check schema bench bench-regions suite suite-exists conform-tropicalnn conform-splinecam conform-polypart conform-report docs figures tropical check-polymake conform-canonicalpoly conform-canonicalpoly-fixed lock-tropicalnn lock-splinecam lock-canonicalpoly clean-env
+.PHONY: recording study study-smoke study-report checkpoints checkpoints-report rounding rounding-report help build lock shell data test lint format typecheck check schema bench bench-regions suite suite-exists conform-tropicalnn conform-splinecam conform-polypart conform-parx conform-report docs figures films tropical check-polymake conform-canonicalpoly conform-canonicalpoly-fixed lock-tropicalnn lock-splinecam lock-canonicalpoly clean-env
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -77,6 +77,18 @@ study-smoke:  ## Exercise every study script on a tiny configuration (not a resu
 	$(STUDY_RUN) -e STUDY_SMOKE=1 dev sh -c 'python scripts/study_global.py \
 		&& python scripts/study_local.py && python scripts/study_report.py'
 
+checkpoints:  ## Film every training step of the two-input networks (E2; hours; resumes)
+	$(STUDY_RUN) dev python scripts/checkpoint_films.py
+
+checkpoints-report:  ## Analyse the films as docs/study/checkpoints.md says
+	$(STUDY_RUN) dev python scripts/checkpoint_films.py report
+
+rounding:  ## Round the two-input networks and measure the damage (E3; hours; resumes)
+	$(STUDY_RUN) dev python scripts/rounding_study.py
+
+rounding-report:  ## Analyse the rounding runs as docs/study/rounding.md says
+	$(STUDY_RUN) dev python scripts/rounding_study.py report
+
 study-report:  ## Analyse the study runs as the protocol says; writes report.md, report.json and figures
 	$(STUDY_RUN) dev python scripts/study_report.py
 
@@ -101,6 +113,9 @@ recording:  ## README images from the pictures of scripts/record_site.mjs (needs
 
 figures:  ## Region figures of the trained two-input networks; writes runs/figures/<commit>
 	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python scripts/region_figures.py
+
+films:  ## Check films between checkpoints of trained networks against the enumerator
+	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python scripts/film_check.py
 
 tropical:  ## Tropical objects of the trained two-input networks; writes runs/tropical/<commit>
 	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python scripts/tropical_objects.py
@@ -149,6 +164,13 @@ conform-polypart: suite-exists  ## Cross-check one-hidden-layer region counts wi
 	docker run --rm $(TOOL_SANDBOX) -e CASE_TIME_LIMIT=$(CASE_TIME_LIMIT) \
 		-v "$(CURDIR)/$(CONF_DIR)/suite":/suite:ro -v "$(CURDIR)/$(CONF_DIR)/out":/out \
 		mangrove-polypart:dev
+
+conform-parx: suite-exists  ## Cross-check activation regions on R^n with parx (float64, any depth)
+	docker build -t mangrove-parx:dev adapters/parx
+	mkdir -p "$(CONF_DIR)/out"
+	docker run --rm $(TOOL_SANDBOX) -e CASE_TIME_LIMIT=$(CASE_TIME_LIMIT) \
+		-v "$(CURDIR)/$(CONF_DIR)/suite":/suite:ro -v "$(CURDIR)/$(CONF_DIR)/out":/out \
+		mangrove-parx:dev
 
 lock-canonicalpoly:  ## Re-resolve the canonicalpoly adapter's explicit conda lock (needs network)
 	docker run --rm --cap-drop ALL --security-opt no-new-privileges:true \

@@ -74,7 +74,7 @@ Everything runs in a hardened Linux container.
 
 | Phase | Goal | Done when |
 |---|---|---|
-| P0 | Setup and decisions | Container builds, CI green, records 000 to 003 decided |
+| P0 | Setup and scope | Container builds, CI green, architecture and scope fixed |
 | P1 | PyTorch to exact representation | Weights converted to exact rationals; exact restriction to P-dimensional subspaces; versioned exchange format; a one-hidden-layer network reproduces the known zonotope characterisation on hand-checked examples |
 | P2 | Exact oracle | Counts under each chosen definition match brute-force activation-pattern enumeration on tiny networks |
 | P3 | Conformance | At least three external tools run through adapters on a seeded network suite; disagreements classified |
@@ -131,9 +131,9 @@ question can be answered exactly, and most of the extensions follow from it.
 |---|---|---|---|
 | E0 | **Certified counts** (built) | A region count that a separate 130-line program can confirm | The checker accepts correct files and rejects tampered ones |
 | E1 | **Films** ([play one](lab/films.md)) | Every birth and death of a region while the weights move in a straight line, with proof that none is missed | Films agree with the enumerator between all events, on random and trained networks, and play in the lab |
-| E2 | **What checkpoints miss** | The share of region changes that a study sampling every *k* steps cannot see | A protocol fixed in advance has been run on the study's two-input networks |
-| E3 | **Anatomy of rounding** | Rounding the weights is also a straight motion, so the damage can be listed event by event, with the exact area where the two networks disagree | Areas match hand-worked cases and a second method, and a protocol fixed in advance has been run |
-| E4 | **Hard exams for verifiers** | Questions whose exact answer is known and whose margin can be set as small as we like, on trained networks | Two verifiers have sat the exam, and every wrong answer has an exact certificate and has been reported to its authors |
+| E2 | **What checkpoints miss** ([protocol](study/checkpoints.md)) | The share of region changes that a study sampling every *k* steps cannot see | A protocol fixed in advance has been run on the study's two-input networks |
+| E3 | **Anatomy of rounding** ([protocol](study/rounding.md)) | Rounding the weights is also a straight motion, so the damage can be listed event by event, with the exact area where the two networks disagree | Areas match hand-worked cases and a second method, and a protocol fixed in advance has been run |
+| E4 | **Hard exams for verifiers** ([protocol](study/verifiers.md)) | Questions whose exact answer is known and whose margin can be set as small as we like, on trained networks | Two verifiers have sat the exam, and every wrong answer has an exact certificate and has been reported to its authors |
 | E5 | **A coastline's biography** | Islands and lakes of the decision boundary appearing, merging and closing, as events on a film | Counts match hand-worked cases and Euler's formula at every event |
 | E6 | **A checker that is itself proved** | The theorem behind E0, and its checker, verified in Lean 4 | Lean accepts the theorem and the checker agrees with E0's on every test file |
 

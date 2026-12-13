@@ -60,7 +60,7 @@ print(counts.r2, "activation regions,", counts.r4, "pieces of the function")
 Or save a network from the lab page and skip the Python:
 
 ```sh
-python -m mangrove count network.json
+mangrove count network.json
 ```
 
 It is happiest with two to four inputs and layers up to 16 wide. For more inputs, count in a small neighbourhood of a point.
@@ -72,6 +72,7 @@ The [guide](docs/guide/start.md) has the details.
 |---|---|---|
 | `mangrove.regions` | Every region on a box, all of `R^n` or a local ball, counted under five of the six definitions, with bounds for the sixth | [Regions](docs/concepts/regions.md) |
 | `mangrove.kinetics` | Every change of the regions between two networks | [Films](docs/lab/films.md) |
+| `mangrove.rounding` | Rounded weights and the exact area where a network and its rounded copy disagree | [Anatomy of rounding](docs/study/rounding.md) |
 | `mangrove.certificate` | A count with its proof, which [a 130-line program](checker/) checks using only Python's standard library | [Certificates](docs/concepts/certificates.md) |
 | `mangrove.dual` | Newton polygons, dual subdivisions, tropical curves and the decision boundary | [Tropical objects](docs/concepts/tropical-objects.md) |
 | `mangrove.conformance` | One exam for other people's region counters, and for ours | [Conformance](docs/concepts/conformance.md) |
