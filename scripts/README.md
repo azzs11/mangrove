@@ -11,6 +11,7 @@ Maintenance scripts, run inside the container through `make`.
 | `film_check.py` | `make films` | Films the motion between checkpoints of trained two-input networks and checks every interval against the enumerator |
 | `checkpoint_films.py` | `make checkpoints`, `make checkpoints-report` | Films every training step of the two-input networks and measures what checkpoint schedules miss |
 | `rounding_study.py` | `make rounding`, `make rounding-report` | Rounds the two-input networks to 8 down to 2 bits and measures the exact area of disagreement and the region changes |
+| `verifier_exam.py` | `make exam` | Writes the verifier exam (ONNX networks, VNN-LIB questions, exact answers) and grades a verifier's answers |
 | `tropical_objects.py` | `make tropical` | Irredundant tropical forms, dual subdivisions and figures of the trained two-input networks |
 | `fetch_data.py` | `make data` | Downloads MNIST and banknote authentication and checks their hashes |
 | `study_global.py`, `study_local.py` | `make study` | Run the study of `docs/study/protocol.md`; need a clean commit, resume when interrupted |

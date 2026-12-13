@@ -1,0 +1,5 @@
+# The tool's defaults, on CPU: complete branch and bound (no MIP, so no Gurobi licence).
+general:
+  device: cpu
+  complete_verifier: bab
+  save_adv_example: true

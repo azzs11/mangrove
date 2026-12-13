@@ -35,6 +35,9 @@ dev = [
 ]
 # Data and training for benchmarks and the study; the library itself does not need it.
 study = [
+    # The verifier exam writes ONNX networks and checks them in onnxruntime.
+    "onnx>=1.19",
+    "onnxruntime>=1.23",
     "scikit-learn>=1.8",
 ]
 # The documentation site: mkdocs-material, API pages from the docstrings.
@@ -83,8 +86,8 @@ strict = true
 files = ["src", "tests", "scripts", "benchmarks"]
 
 [[tool.mypy.overrides]]
-# pycddlib, python-flint, scikit-learn and SciPy ship no type information.
-module = ["cdd", "cdd.*", "flint", "flint.*", "scipy", "scipy.*", "sklearn", "sklearn.*"]
+# pycddlib, python-flint, scikit-learn, SciPy and onnxruntime ship no type information.
+module = ["cdd", "cdd.*", "flint", "flint.*", "onnxruntime", "onnxruntime.*", "scipy", "scipy.*", "sklearn", "sklearn.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

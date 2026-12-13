@@ -1,0 +1,195 @@
+"""Hard exams for verifiers (extension E4), as docs/study/verifiers.md says.
+
+    python scripts/verifier_exam.py build            # write the exam: ONNX, VNN-LIB, truth
+    python scripts/verifier_exam.py grade <tool>     # mark results/<tool>/*.json against the truth
+
+Output: runs/study/<commit>/exam/{onnx/, vnnlib/, instances.csv, truth.json, report-<tool>.json}.
+An adapter writes one ``results/<tool>/<instance>.json`` per question:
+``{"answer": "holds" | "violated" | "unknown", "point": ["p/q", ...] | null, "seconds": s}``.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import sys
+from collections import Counter
+from fractions import Fraction
+from typing import Any
+
+import numpy as np
+import torch
+from study_common import SAFETY_SECONDS, study_dir, write_json
+from study_global import split
+
+from mangrove.exact import parse_fraction
+from mangrove.exam import (
+    Answer,
+    Question,
+    box_maximum,
+    float32,
+    grade,
+    onnx_model,
+    question,
+    vnnlib,
+    wrong_because,
+)
+from mangrove.network import ExactMLP
+from mangrove.training import build_mlp, train
+
+STEPS, LEARNING_RATE, MAX_REGIONS = 3000, 1e-2, 20_000  # as the global study
+NETWORKS = [
+    (data, n, width, depth)
+    for data, n, widths in (
+        ("moons", 2, (8, 16, 32)),
+        ("circles", 2, (8, 16, 32)),
+        ("banknote", 4, (8, 16)),
+    )
+    for width in widths
+    for depth in (1, 2, 3)
+]
+RADII = (Fraction(1, 20), Fraction(1, 5))
+EXPONENTS = (4, 10, 16, 20, 24, 30, 40)
+TIMEOUT = 60
+SAMPLES = 10_000
+
+
+def text(q: Fraction) -> str:
+    return f"{q.numerator}/{q.denominator}"
+
+
+def trained(data: str, n: int, width: int, depth: int) -> tuple[ExactMLP, Any]:
+    torch.use_deterministic_algorithms(True)
+    torch.set_num_threads(1)
+    x_tr, x_te, y_tr, _ = split(data, 0)
+    torch.manual_seed(0)  # seed 0, as scripts/study_global.py
+    model = train(build_mlp(n, width, depth), x_tr, y_tr, steps=STEPS, learning_rate=LEARNING_RATE)
+    return ExactMLP.from_torch(model), x_te
+
+
+def build() -> int:
+    import onnxruntime as ort  # noqa: PLC0415 (only the build checks files)
+
+    out = study_dir() / "exam"
+    (out / "onnx").mkdir(parents=True, exist_ok=True)
+    (out / "vnnlib").mkdir(parents=True, exist_ok=True)
+    truth: dict[str, Any] = {}
+    rows = []
+    for data, n, width, depth in NETWORKS:
+        name = f"{data}-d{depth}-w{width}"
+        net, x_te = trained(data, n, width, depth)
+        model = onnx_model(net)
+        (out / "onnx" / f"{name}.onnx").write_bytes(model)
+        session = ort.InferenceSession(model)
+        for p, centre in enumerate(x_te[:2]):
+            for radius in RADII:
+                lower = [float32(Fraction(float(c)) - radius) for c in centre]
+                upper = [float32(Fraction(float(c)) + radius) for c in centre]
+                box = f"{name}-p{p}-r{radius.denominator}"
+                m = box_maximum(
+                    net, lower, upper, max_regions=MAX_REGIONS, time_limit=SAFETY_SECONDS
+                )
+                check_maximum(net, m, session, random.Random(box))
+                for k in EXPONENTS:
+                    for holds in (True, False):
+                        q = question(m, Fraction(1, 2**k), holds=holds)
+                        instance = f"{box}-k{k}-{q.truth}"
+                        (out / "vnnlib" / f"{instance}.vnnlib").write_text(vnnlib(q))
+                        rows.append(f"onnx/{name}.onnx,vnnlib/{instance}.vnnlib,{TIMEOUT}")
+                        truth[instance] = {
+                            "network": name,
+                            "truth": q.truth,
+                            "threshold": text(q.threshold),
+                            "lower": [text(v) for v in q.lower],
+                            "upper": [text(v) for v in q.upper],
+                            "maximum": text(m.value),
+                            "point": [text(v) for v in m.point],
+                            "regions": m.regions,
+                            "k": k,
+                        }
+        print(name, flush=True)
+    (out / "instances.csv").write_text("\n".join(rows) + "\n")
+    write_json(out / "truth.json", truth)
+    print(f"{len(truth)} questions")
+    return 0
+
+
+def check_maximum(net: ExactMLP, m: Any, session: Any, rng: random.Random) -> None:
+    """The protocol's checks: no sample beats M, and the ONNX file agrees at the maximiser."""
+    for _ in range(SAMPLES):
+        t = [Fraction(rng.randint(0, 2**20), 2**20) for _ in m.lower]
+        x = [lo + (hi - lo) * ti for lo, hi, ti in zip(m.lower, m.upper, t, strict=True)]
+        if net(x)[0] > m.value:
+            raise AssertionError(f"a sample beats the maximum at {x}")
+    (y,) = session.run(None, {"X": np.array([[float(v) for v in m.point]], dtype=np.float32)})
+    if abs(float(y[0, 0]) - float(m.value)) > 1e-3 * max(1.0, abs(float(m.value))):
+        raise AssertionError("the ONNX file disagrees with the network at the maximiser")
+
+
+def mark(tool: str) -> int:
+    out = study_dir() / "exam"
+    truth = json.loads((out / "truth.json").read_text())
+    nets: dict[str, ExactMLP] = {}
+    marks, wrong = [], []
+    for instance, t in truth.items():
+        path = out / "results" / tool / f"{instance}.json"
+        result: dict[str, Any] = json.loads(path.read_text()) if path.is_file() else {}
+        answers: dict[str, Answer] = {"holds": "holds", "violated": "violated"}
+        answer = answers.get(result.get("answer", ""), "unknown")
+        if t["network"] not in nets:
+            data, n, width, depth = next(
+                spec for spec in NETWORKS if f"{spec[0]}-d{spec[3]}-w{spec[2]}" == t["network"]
+            )
+            nets[t["network"]] = trained(data, n, width, depth)[0]
+        q = Question(
+            tuple(map(parse_fraction, t["lower"])),
+            tuple(map(parse_fraction, t["upper"])),
+            parse_fraction(t["threshold"]),
+            t["truth"],
+            Fraction(1, 2 ** t["k"]),
+        )
+        point = [parse_fraction(v) for v in result["point"]] if result.get("point") else None
+        verdict = grade(nets[t["network"]], q, answer, point)
+        marks.append((t["k"], t["truth"], verdict))
+        if verdict == "wrong":
+            wrong.append(
+                {
+                    "instance": instance,
+                    **t,
+                    "answer": result["answer"],
+                    "claimed_point": result.get("point"),
+                    "why": wrong_because(nets[t["network"]], q, answer, point),
+                }
+            )
+    table = Counter(marks)
+    report = {
+        "tool": tool,
+        "questions": len(marks),
+        "by_margin": [
+            {
+                "k": k,
+                "truth": side,
+                **{v: table[(k, side, v)] for v in ("correct", "wrong", "no answer")},
+            }
+            for k in EXPONENTS
+            for side in ("holds", "violated")
+        ],
+        "wrong": wrong,
+    }
+    write_json(out / f"report-{tool}.json", report)
+    print(json.dumps({k: report[k] for k in ("tool", "questions", "by_margin")}, indent=1))
+    print(f"{len(wrong)} wrong answers")
+    return 0
+
+
+def main() -> int:
+    if sys.argv[1:2] == ["build"]:
+        return build()
+    if sys.argv[1:2] == ["grade"] and len(sys.argv[2:]) == 1:
+        return mark(sys.argv[2])
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

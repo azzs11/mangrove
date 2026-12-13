@@ -18,7 +18,7 @@ TOOL_SANDBOX := --network none --read-only --tmpfs /tmp:exec --cap-drop ALL \
 	--cpus $(TOOL_CPUS) --memory $(TOOL_MEMORY) --memory-swap $(TOOL_MEMORY)
 COMMIT := $(shell git rev-parse HEAD 2>/dev/null)$(shell git diff --quiet 2>/dev/null || echo -dirty)
 
-.PHONY: recording study study-smoke study-report checkpoints checkpoints-report rounding rounding-report help build lock shell data test lint format typecheck check schema bench bench-regions suite suite-exists conform-tropicalnn conform-splinecam conform-polypart conform-parx conform-report docs figures films tropical check-polymake conform-canonicalpoly conform-canonicalpoly-fixed lock-tropicalnn lock-splinecam lock-canonicalpoly clean-env
+.PHONY: recording study study-smoke study-report checkpoints checkpoints-report rounding rounding-report exam exam-abcrown help build lock shell data test lint format typecheck check schema bench bench-regions suite suite-exists conform-tropicalnn conform-splinecam conform-polypart conform-parx conform-report docs figures films tropical check-polymake conform-canonicalpoly conform-canonicalpoly-fixed lock-tropicalnn lock-splinecam lock-canonicalpoly clean-env
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -88,6 +88,17 @@ rounding:  ## Round the two-input networks and measure the damage (E3; hours; re
 
 rounding-report:  ## Analyse the rounding runs as docs/study/rounding.md says
 	$(STUDY_RUN) dev python scripts/rounding_study.py report
+
+exam:  ## Write the verifier exam of docs/study/verifiers.md (ONNX, VNN-LIB, exact answers)
+	$(STUDY_RUN) dev python scripts/verifier_exam.py build
+
+exam-abcrown:  ## Sit the verifier exam with alpha-beta-CROWN on CPU (writes exam/results/abcrown, resumes)
+	docker build --platform linux/amd64 -t mangrove-abcrown:dev adapters/abcrown
+	mkdir -p "runs/study/$(COMMIT)/exam/results/abcrown"
+	docker run --rm --platform linux/amd64 $(TOOL_SANDBOX) \
+		-v "$(CURDIR)/runs/study/$(COMMIT)/exam":/exam:ro \
+		-v "$(CURDIR)/runs/study/$(COMMIT)/exam/results/abcrown":/out mangrove-abcrown:dev
+	$(STUDY_RUN) dev python scripts/verifier_exam.py grade abcrown
 
 study-report:  ## Analyse the study runs as the protocol says; writes report.md, report.json and figures
 	$(STUDY_RUN) dev python scripts/study_report.py

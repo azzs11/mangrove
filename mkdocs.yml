@@ -105,6 +105,7 @@ nav:
       - Regions and polyhedra: api/regions.md
       - Region events: api/kinetics.md
       - Rounding: api/rounding.md
+      - Verifier exam: api/exam.md
       - Tropical form and exchange: api/tropical.md
       - Conformance: api/conformance.md
       - Figures: api/plot.md

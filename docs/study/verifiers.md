@@ -61,7 +61,9 @@ max(1, |M|)` keeps the margin relative.
 | *unknown*, timeout, error | not wrong | not wrong |
 
 A counterexample is checked with zero tolerance, in exact arithmetic on the float32 weights. A
-*violated* answer whose point lies outside the box is wrong.
+*violated* answer whose point lies outside the box is wrong; the report keeps these apart from
+wrong verdicts, with the distance. Box bounds are float32 values, the precision of the network's
+input, so every point of the box can be stated exactly in it.
 
 ## What is reported
 
@@ -79,4 +81,6 @@ which the verifier is still always correct. Wrong answers are sent to the verifi
 
 ## Deviations
 
-None yet.
+Before the first run: box bounds were float64 values in the first version. A trial showed a
+float32 verifier rounding a corner of such a box outward, so the bounds are now float32 values,
+and wrong answers carry their reason.
