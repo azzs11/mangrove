@@ -129,7 +129,7 @@ question can be answered exactly, and most of the extensions follow from it.
 
 | | Extension | The new part | Done when |
 |---|---|---|---|
-| E0 | **Certified counts** (built) | A region count that a separate 130-line program can confirm | The checker accepts correct files and rejects tampered ones |
+| E0 | **Certified counts** (built) | A region count that a separate 150-line program can confirm | The checker accepts correct files and rejects tampered ones |
 | E1 | **Films** ([play one](lab/films.md); done: on 72 straight motions between checkpoints of 12 trained networks, 317 events, the enumerator agrees in every interval, `make films` at `30a2b7e`) | Every birth and death of a region while the weights move in a straight line, with proof that none is missed | Films agree with the enumerator between all events, on random and trained networks, and play in the lab |
 | E2 | **What checkpoints miss** ([protocol](study/checkpoints.md)) | The share of region changes that a study sampling every *k* steps cannot see | A protocol fixed in advance has been run on the study's two-input networks |
 | E3 | **Anatomy of rounding** ([protocol](study/rounding.md)) | Rounding the weights is also a straight motion, so the damage can be listed event by event, with the exact area where the two networks disagree | Areas match hand-worked cases and a second method, and a protocol fixed in advance has been run |

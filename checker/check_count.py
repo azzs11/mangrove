@@ -50,19 +50,25 @@ def hidden_layers(network):
     return layers
 
 
-def check(network, certificate):
-    """The certified number of regions; raises Rejected if any step of the proof fails."""
-    require(certificate.get("format") == "mangrove.count-certificate", "not a certificate")
-    layers = hidden_layers(network)
-    n = len(layers[0][0][0])
-    h = rational(certificate["half_width"])
-    require(h > 0, "the box is empty")
-    inputs = [[Fraction(int(i == k)) for i in range(n + 1)] for k in range(n)]
-    box = []
-    for x in inputs:
-        box += [combine([1], [x], h), combine([-1], [x], h)]
+def box_rows(lower, upper):
+    """x_k - lower_k >= 0 then upper_k - x_k >= 0, for each input in order."""
+    n = len(lower)
+    rows = []
+    for k in range(n):
+        x = [Fraction(int(i == k)) for i in range(n + 1)]
+        rows += [combine([1], [x], -lower[k]), combine([-1], [x], upper[k])]
+    return rows
 
-    nodes = iter(certificate["nodes"])
+
+def walk(layers, box, nodes, leaf):
+    """Follow the splitting tree over the box; call leaf(node, rows, hidden) at every leaf.
+
+    rows are the cell's inequalities g >= 0 and hidden the last hidden layer's outputs on it,
+    as affine rows. Raises Rejected if a step of the proof fails. Returns the number of leaves.
+    """
+    n = len(layers[0][0][0])
+    inputs = [[Fraction(int(i == k)) for i in range(n + 1)] for k in range(n)]
+    nodes = iter(nodes)
     leaves = 0
     # Cells still to visit: (layer, its pre-activations, states so far in it, inequalities).
     stack = [(0, [combine(w, inputs, b) for w, b in zip(*layers[0], strict=True)], [], box)]
@@ -83,6 +89,8 @@ def check(network, certificate):
             for row in rows:  # strictly inside, except where the inequality is constant
                 value = sum(a * v for a, v in zip(row, [*point, 1], strict=True))
                 require(value > 0 or (value == 0 and not any(row[:-1])), "a point is not inside")
+            hidden = [r if on else [Fraction(0)] * (n + 1) for r, on in zip(z, states, strict=True)]
+            leaf(node, rows, hidden)
             leaves += 1
             continue
         row = z[len(states)]
@@ -96,19 +104,34 @@ def check(network, certificate):
         require(node[0] in ("on", "off"), "unknown node")
         on = node[0] == "on"
         # The other side is where `opposite` is positive. Show that it is never positive here.
-        opposite = minus if on else row
-        total = list(opposite)
-        for index, text in node[1]:
-            factor = rational(text)
-            require(type(index) is int and 0 <= index < len(rows), "no such inequality")
-            require(factor >= 0, "a multiplier is negative")
-            total = [t + factor * r for t, r in zip(total, rows[index], strict=True)]
-        require(not any(total[:-1]), "the multipliers do not cancel the variables")
-        require(total[-1] <= 0, "the multipliers prove nothing")
+        nonpositive(opposite=minus if on else row, rows=rows, multipliers=node[1])
         # A pre-activation that is zero throughout means "off" by convention.
         require(not on or any(row), "a neuron that is always zero cannot be on")
         stack.append((k, z, [*states, on], [*rows, row if on else minus]))
     require(next(nodes, None) is None, "the certificate has unused nodes")
+    return leaves
+
+
+def nonpositive(opposite, rows, multipliers):
+    """Check that opposite + sum(factor * rows[index]) is a constant <= 0, so opposite <= 0."""
+    total = list(opposite)
+    for index, text in multipliers:
+        factor = rational(text)
+        require(type(index) is int and 0 <= index < len(rows), "no such inequality")
+        require(factor >= 0, "a multiplier is negative")
+        total = [t + factor * r for t, r in zip(total, rows[index], strict=True)]
+    require(not any(total[:-1]), "the multipliers do not cancel the variables")
+    require(total[-1] <= 0, "the multipliers prove nothing")
+
+
+def check(network, certificate):
+    """The certified number of regions; raises Rejected if any step of the proof fails."""
+    require(certificate.get("format") == "mangrove.count-certificate", "not a certificate")
+    layers = hidden_layers(network)
+    n = len(layers[0][0][0])
+    h = rational(certificate["half_width"])
+    require(h > 0, "the box is empty")
+    leaves = walk(layers, box_rows([-h] * n, [h] * n), certificate["nodes"], lambda *_: None)
     require(leaves == certificate["regions"], f"the proof gives {leaves} regions, not the claim")
     return leaves
 

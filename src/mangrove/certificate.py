@@ -6,13 +6,17 @@ lies on, with multipliers ``λ ≥ 0`` such that ``±z + Σ λ_i g_i`` is a cons
 that the other side has no interior. They are the dual solution of the LP that maximises ``±z``
 over the cell. A leaf holds an interior point.
 
-The inequalities ``g_i ≥ 0`` of a cell are numbered: for each input ``x_k + h`` then ``h − x_k``,
-and after them one per neuron in order, ``z`` if active and ``−z`` if not.
+The inequalities ``g_i ≥ 0`` of a cell are numbered: for each input ``x_k − lower_k`` then
+``upper_k − x_k`` (``x_k + h`` and ``h − x_k`` on the cube ``[-h, h]^n``), and after them one per
+neuron in order, ``z`` if active and ``−z`` if not.
+
+A maximum certificate (``certify_maximum``) has the same tree; each leaf also carries multipliers
+that bound the output on it, and the certificate names a point where the bound is reached.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from typing import Any
@@ -23,7 +27,7 @@ import cdd.gmp
 from mangrove.network import ExactMLP
 from mangrove.polyhedra import Constraint, margin
 
-__all__ = ["certify_count"]
+__all__ = ["certify_count", "certify_maximum"]
 
 _ZERO = Fraction(0)
 _ONE = Fraction(1)
@@ -69,11 +73,19 @@ class _Cell:
         return _Cell(rows, found.witness)
 
 
-def certify_count(net: ExactMLP, half_width: Fraction = _ONE) -> dict[str, Any]:
-    """A JSON-ready certificate of the number of activation regions (R2) on ``[-h, h]^n``."""
+def _tree(
+    net: ExactMLP,
+    box: tuple[_Row, ...],
+    centre: tuple[Fraction, ...],
+    leaf: Callable[[_Cell, list[_Row]], list[Any]],
+) -> tuple[list[Any], int]:
+    """The splitting tree over ``box`` in preorder, and its number of leaves.
+
+    ``leaf(cell, hidden)`` gives a leaf's node; ``hidden`` are the last hidden layer's outputs
+    on the cell, as affine rows.
+    """
     n = net.input_dim
     unit = [tuple(_ONE if i == k else _ZERO for i in range(n)) for k in range(n)]
-    box = tuple(r for e in unit for r in ((e, half_width), (tuple(-v for v in e), half_width)))
     layers = [(la.weight.rows(), la.bias.column_values()) for la in net.layers[:-1]]
     nodes: list[Any] = []
     leaves = 0
@@ -94,12 +106,12 @@ def certify_count(net: ExactMLP, half_width: Fraction = _ONE) -> dict[str, Any]:
     def visit(cell: _Cell, k: int, z: list[_Row], bits: tuple[bool, ...]) -> None:
         nonlocal leaves
         if len(bits) == len(z):  # the layer is settled: its outputs are the next layer's inputs
-            if k + 1 == len(layers):
-                leaves += 1
-                nodes.append(["leaf", [_q(v) for v in cell.witness]])
-                return
             off: _Row = ((_ZERO,) * n, _ZERO)
             outputs = [row if on else off for row, on in zip(z, bits, strict=True)]
+            if k + 1 == len(layers):
+                leaves += 1
+                nodes.append(leaf(cell, outputs))
+                return
             visit(cell, k + 1, affine(k + 1, outputs), ())
             return
         row = z[len(bits)]
@@ -116,11 +128,31 @@ def certify_count(net: ExactMLP, half_width: Fraction = _ONE) -> dict[str, Any]:
         visit(cell.side(row), k, z, (*bits, True))
         visit(cell.side(_negated(row)), k, z, (*bits, False))
 
+    if not layers:
+        raise ValueError("a network without hidden layers has no regions to walk")
     start: list[_Row] = [(e, _ZERO) for e in unit]
-    if layers:
-        visit(_Cell(box, (_ZERO,) * n), 0, affine(0, start), ())
-    else:
-        raise ValueError("a network without hidden layers has nothing to count")
+    visit(_Cell(box, centre), 0, affine(0, start), ())
+    return nodes, leaves
+
+
+def _box_rows(lower: Sequence[Fraction], upper: Sequence[Fraction]) -> tuple[_Row, ...]:
+    """``x_k − lower_k ≥ 0`` then ``upper_k − x_k ≥ 0`` for each input, in that order."""
+    n = len(lower)
+    unit = [tuple(_ONE if i == k else _ZERO for i in range(n)) for k in range(n)]
+    return tuple(
+        r
+        for e, lo, hi in zip(unit, lower, upper, strict=True)
+        for r in ((e, -lo), (tuple(-v for v in e), hi))
+    )
+
+
+def certify_count(net: ExactMLP, half_width: Fraction = _ONE) -> dict[str, Any]:
+    """A JSON-ready certificate of the number of activation regions (R2) on ``[-h, h]^n``."""
+    n = net.input_dim
+    box = _box_rows([-half_width] * n, [half_width] * n)
+    nodes, leaves = _tree(
+        net, box, (_ZERO,) * n, lambda cell, _: ["leaf", [_q(v) for v in cell.witness]]
+    )
     return {
         "format": "mangrove.count-certificate",
         "version": 1,
@@ -128,3 +160,71 @@ def certify_count(net: ExactMLP, half_width: Fraction = _ONE) -> dict[str, Any]:
         "regions": leaves,
         "nodes": nodes,
     }
+
+
+def certify_maximum(
+    net: ExactMLP, lower: Sequence[Fraction], upper: Sequence[Fraction]
+) -> dict[str, Any]:
+    """A JSON-ready certificate that ``max f = M`` on the box ``∏ [lower_k, upper_k]``.
+
+    The splitting tree covers the box: a split keeps both closed halves, and a side left out
+    has no interior, so the closed leaves cover the box. At each leaf the output is an affine
+    ``f``, and multipliers ``λ ≥ 0`` make ``(f − M) + Σ λ_i g_i`` a constant ``≤ 0``, so ``f ≤ M``
+    there. A point of the box with ``f = M`` shows that the bound is reached.
+    """
+    if net.output_dim != 1:
+        raise ValueError("the maximum is certified for networks with one output")
+    n = net.input_dim
+    box = _box_rows(lower, upper)
+    centre = tuple((lo + hi) / 2 for lo, hi in zip(lower, upper, strict=True))
+    out_w = net.layers[-1].weight.rows()[0]
+    out_b = net.layers[-1].bias.column_values()[0]
+    found: list[tuple[_Cell, _Row]] = []
+
+    def output(hidden: list[_Row]) -> _Row:
+        return (
+            tuple(
+                sum((w * h[0][i] for w, h in zip(out_w, hidden, strict=True)), _ZERO)
+                for i in range(n)
+            ),
+            sum((w * h[1] for w, h in zip(out_w, hidden, strict=True)), out_b),
+        )
+
+    def leaf(cell: _Cell, hidden: list[_Row]) -> list[Any]:
+        f = output(hidden)
+        found.append((cell, f))
+        return ["leaf", [_q(v) for v in cell.witness], len(found) - 1]
+
+    nodes, leaves = _tree(net, box, centre, leaf)
+    best = max(cell.maximum(f)[0] for cell, f in found)
+    proofs = []
+    for cell, f in found:
+        top, proof = cell.maximum((f[0], f[1] - best))
+        assert top <= 0  # best is the largest leaf maximum
+        proofs.append(proof)
+    for node in nodes:  # replace each leaf's index by its bound proof
+        if node[0] == "leaf":
+            node[2] = proofs[node[2]]
+    point = _attaining(net, lower, upper, best)
+    return {
+        "format": "mangrove.maximum-certificate",
+        "version": 1,
+        "lower": [_q(v) for v in lower],
+        "upper": [_q(v) for v in upper],
+        "maximum": _q(best),
+        "point": [_q(v) for v in point],
+        "regions": leaves,
+        "nodes": nodes,
+    }
+
+
+def _attaining(
+    net: ExactMLP, lower: Sequence[Fraction], upper: Sequence[Fraction], value: Fraction
+) -> tuple[Fraction, ...]:
+    """A point of the box where the output equals ``value`` (found by exact enumeration)."""
+    from mangrove.exam import box_maximum  # noqa: PLC0415 (exam imports nothing from here)
+
+    found = box_maximum(net, lower, upper)
+    if found.value != value:
+        raise AssertionError("the tree and the enumerator disagree on the maximum")
+    return found.point

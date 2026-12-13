@@ -1,6 +1,6 @@
 # Certified counts
 
-“Trust me, I counted them” is not a proof. So Mangrove can write a certificate that a separate program of about 130 lines
+“Trust me, I counted them” is not a proof. So Mangrove can write a certificate that a separate program of about 150 lines
 checks, using nothing but Python's own fractions.
 
 ```python
@@ -41,6 +41,32 @@ therefore exactly the number of activation regions (Definition 2).
 
 A wrong certificate cannot pass by accident: leave out a region and some branch needs a proof that does not exist.
 The tests alter certificates in each of these ways and require a rejection.
+
+## Certified maxima
+
+The same tree proves the largest value of the output on a box `∏ [lower_k, upper_k]`. That number answers every
+question of the form "is `f ≤ t` on the box?" at once: yes exactly when the maximum `M` is at most `t`. A verifier
+that says *holds* can be checked against it, which is what [the verifier exam](../study/verifiers.md) needs.
+
+```python
+from mangrove.certificate import certify_maximum
+
+certificate = certify_maximum(net, lower, upper)  # lists of Fractions
+```
+
+```sh
+python checker/check_maximum.py network.json certificate.json
+```
+
+Two things are proved.
+
+**Nothing is larger.** On each leaf the output is affine, `f(x) = ⟨a, x⟩ + b`. The leaf carries numbers `λ_i ≥ 0`
+with `(f − M) + Σ λ_i g_i` a constant at most 0, so `f ≤ M` on the leaf, by the same argument as above. The leaves
+cover the box: a split keeps both closed halves, and a branch left out has no interior, so its points are limits of
+points in the leaves, where `f ≤ M` already holds, and `f` is continuous.
+
+**`M` is reached.** The certificate names a point of the box, and the checker evaluates the network there in exact
+arithmetic and finds `M`.
 
 ## What it does not cover
 

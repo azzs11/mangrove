@@ -3,18 +3,22 @@
     python scripts/verifier_exam.py build            # write the exam: ONNX, VNN-LIB, truth
     python scripts/verifier_exam.py grade <tool>     # mark results/<tool>/*.json against the truth
 
-Output: runs/study/<commit>/exam/{onnx/, vnnlib/, instances.csv, truth.json, report-<tool>.json}.
+Output: runs/study/<commit>/exam/{onnx/, vnnlib/, networks/, certificates/, instances.csv,
+truth.json, report-<tool>.json}. Each box has a certificate of its exact maximum, confirmed by
+checker/check_maximum.py during the build, so the truth of every question can be rechecked.
 An adapter writes one ``results/<tool>/<instance>.json`` per question:
 ``{"answer": "holds" | "violated" | "unknown", "point": ["p/q", ...] | null, "seconds": s}``.
 """
 
 from __future__ import annotations
 
+import importlib
 import json
 import random
 import sys
 from collections import Counter
 from fractions import Fraction
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -22,6 +26,7 @@ import torch
 from study_common import SAFETY_SECONDS, study_dir, write_json
 from study_global import split
 
+from mangrove.certificate import certify_maximum
 from mangrove.exact import parse_fraction
 from mangrove.exam import (
     Answer,
@@ -34,8 +39,12 @@ from mangrove.exam import (
     vnnlib,
     wrong_because,
 )
+from mangrove.io import Provenance, dumps
 from mangrove.network import ExactMLP
 from mangrove.training import build_mlp, train
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "checker"))
+checker: Any = importlib.import_module("check_maximum")  # the standalone checker, stdlib only
 
 STEPS, LEARNING_RATE, MAX_REGIONS = 3000, 1e-2, 20_000  # as the global study
 NETWORKS = [
@@ -72,7 +81,8 @@ def build() -> int:
 
     out = study_dir() / "exam"
     (out / "onnx").mkdir(parents=True, exist_ok=True)
-    (out / "vnnlib").mkdir(parents=True, exist_ok=True)
+    for folder in ("vnnlib", "networks", "certificates"):
+        (out / folder).mkdir(parents=True, exist_ok=True)
     truth: dict[str, Any] = {}
     rows = []
     for data, n, width, depth in NETWORKS:
@@ -80,6 +90,8 @@ def build() -> int:
         net, x_te = trained(data, n, width, depth)
         model = onnx_model(net)
         (out / "onnx" / f"{name}.onnx").write_bytes(model)
+        network_doc = dumps(net, Provenance(source=f"verifier exam, {data}, seed 0, {STEPS} steps"))
+        (out / "networks" / f"{name}.json").write_text(network_doc)
         session = ort.InferenceSession(model)
         for p, centre in enumerate(x_te[:2]):
             for radius in RADII:
@@ -90,6 +102,13 @@ def build() -> int:
                     net, lower, upper, max_regions=MAX_REGIONS, time_limit=SAFETY_SECONDS
                 )
                 check_maximum(net, m, session, random.Random(box))
+                # The truth of every "holds" question rests on this certificate; the standalone
+                # checker confirms it here, and anyone can rerun it.
+                cert = certify_maximum(net, lower, upper)
+                confirmed = checker.check(json.loads(network_doc), json.loads(json.dumps(cert)))
+                if confirmed != m.value:
+                    raise AssertionError(f"{box}: the certificate does not confirm the maximum")
+                (out / "certificates" / f"{box}.json").write_text(json.dumps(cert))
                 for k in EXPONENTS:
                     for holds in (True, False):
                         q = question(m, Fraction(1, 2**k), holds=holds)

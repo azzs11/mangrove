@@ -73,7 +73,7 @@ The [guide](docs/guide/start.md) has the details.
 | `mangrove.regions` | Every region on a box, all of `R^n` or a local ball, counted under five of the six definitions, with bounds for the sixth | [Regions](docs/concepts/regions.md) |
 | `mangrove.kinetics` | Every change of the regions between two networks | [Films](docs/lab/films.md) |
 | `mangrove.rounding` | Rounded weights and the exact area where a network and its rounded copy disagree | [Anatomy of rounding](docs/study/rounding.md) |
-| `mangrove.certificate` | A count with its proof, which [a 130-line program](checker/) checks using only Python's standard library | [Certificates](docs/concepts/certificates.md) |
+| `mangrove.certificate` | A count, or the largest output on a box, with its proof, which [a 150-line program](checker/) checks using only Python's standard library | [Certificates](docs/concepts/certificates.md) |
 | `mangrove.dual` | Newton polygons, dual subdivisions, tropical curves and the decision boundary | [Tropical objects](docs/concepts/tropical-objects.md) |
 | `mangrove.conformance` | One exam for other people's region counters, and for ours | [Conformance](docs/concepts/conformance.md) |
 | `mangrove.network`, `mangrove.io` | PyTorch in, exact fractions out, and a JSON format that keeps them exact | [Exact networks](docs/concepts/exact-networks.md) |
