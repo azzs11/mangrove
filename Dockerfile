@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 #
-# Development and CI image (decision record 001). Base images are pinned by digest so a rebuild
+# Development and CI image. Base images are pinned by digest so a rebuild
 # months later gets the same userland. Update the digests deliberately, never by tag drift.
 
 ARG PYTHON_IMAGE=python:3.12-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016

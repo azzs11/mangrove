@@ -20,6 +20,7 @@ import matplotlib.pyplot as plt
 from mangrove.conformance.compare import (
     Finding,
     compare_canonicalpoly,
+    compare_parx,
     compare_polypart,
     compare_splinecam,
     compare_tropicalnn,
@@ -37,6 +38,7 @@ RESULTS = (
     ("canonicalpoly", "canonicalpoly", ("float32",)),
     ("canonicalpoly", "canonicalpoly-fixed", ("float32-fixed",)),
     ("polypart", "polypart", ("exact",)),
+    ("parx", "parx", ("float64",)),
 )
 LABELS = {
     ("tropicalnn", "oscar"): "TropicalNN.jl, exact",
@@ -45,19 +47,24 @@ LABELS = {
     ("canonicalpoly", "float32"): "canonicalpoly",
     ("canonicalpoly", "float32-fixed"): "canonicalpoly, fixed",
     ("polypart", "exact"): "polypart, one layer",
+    ("parx", "float64"): "parx",
 }
 COMPARE = {
     "tropicalnn": compare_tropicalnn,
     "splinecam": compare_splinecam,
     "canonicalpoly": compare_canonicalpoly,
     "polypart": compare_polypart,
+    "parx": compare_parx,
 }
 
 
 def applies(tool: str, case: Case) -> bool:
-    """polypart partitions by one hyperplane arrangement, so it covers one hidden layer only."""
+    """polypart partitions by one hyperplane arrangement, so it covers one hidden layer only;
+    parx takes any depth and dimension."""
     if tool == "polypart":
         return len(case.network.hidden_widths) == 1
+    if tool == "parx":
+        return True
     return tool in case.tools
 
 

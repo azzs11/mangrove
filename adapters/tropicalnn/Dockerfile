@@ -1,4 +1,4 @@
-# TropicalNN.jl adapter (decision 006). Build context: this folder.
+# TropicalNN.jl adapter. Build context: this folder.
 # The Julia environment is pinned by Manifest.toml, created once with `make lock-tropicalnn`.
 FROM julia:1.12-bookworm@sha256:709daad7eccdb0363b080df203601988cff8c6a9581162668b76804cca407888
 

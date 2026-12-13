@@ -1,4 +1,4 @@
-# Recompute dual subdivisions with polymake, through Oscar (decision 008).
+# Recompute dual subdivisions with polymake, through Oscar.
 #
 # Input:  /in/polynomials.json, written by scripts/tropical_objects.py
 # Output: /out/oscar.json

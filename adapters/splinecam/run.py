@@ -1,4 +1,4 @@
-"""Run SplineCam on every conformance case that asks for it (decision 006).
+"""Run SplineCam on every conformance case that asks for it.
 
 Input:  /suite/<case>/{case.json, network.json}
 Output: /out/<case>/splinecam.json

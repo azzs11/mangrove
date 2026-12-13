@@ -1,4 +1,4 @@
-# Run TropicalNN.jl on every conformance case that asks for it (decision 006).
+# Run TropicalNN.jl on every conformance case that asks for it.
 #
 # Input:  /suite/<case>/{case.json, network.json}   (network.json: exact "p/q" weights)
 # Output: /out/<case>/tropicalnn.json

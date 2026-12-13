@@ -1,6 +1,6 @@
 # adapters/canonicalpoly
 
-Runs canonicalpoly (Masden, arXiv 2207.07696; GPL-3.0) on a conformance suite (decision 006).
+Runs canonicalpoly (Masden, arXiv 2207.07696; GPL-3.0) on a conformance suite.
 This folder is GPL-3.0-or-later; see `LICENSE-NOTICE`. It talks to Mangrove only through files.
 
 - Pinned to commit `4127d6e0a203092fd47f6056c87d904816f1175a`. The source tarball is checked by

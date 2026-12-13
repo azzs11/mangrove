@@ -1,4 +1,4 @@
-"""Run polypart on every one-hidden-layer network of the suite (decisions 002 and 006).
+"""Run polypart on every one-hidden-layer network of the suite.
 
 Input:  /suite/<case>/{case.json, network.json}   (exact "p/q" weights)
 Output: /out/<case>/polypart.json

@@ -64,7 +64,7 @@ features), which is when the generic argument of Hanin and Rolnick may stop appl
 | Joyce and Verschelde (arXiv 2509.15441; notebooks, MIT) | One region per sign vector (activation-region style), found by a tree search built on Zhang–Naitzat–Lim tropical recurrences; supports skip connections | Not stated; worked example in exact fractions | Up to 6 hidden layers of 5 or 6 neurons; 2D input for figures | **No.** Calls itself "the first experiment that captures all distinct linear regions"; validation is the training loss only |
 | Masden, canonical polyhedral complex (arXiv 2207.07696; canonicalpoly, **GPL-3.0**) | Full face poset of the canonical polyhedral complex, not only top cells | PyTorch floating point, but signs derived combinatorially for stability; assumes generic ("supertransversal") weights | Input dimension 2 to 4, widths up to about 15 | No |
 | SyReNN (Sotoudeh, Thakur; MIT) | Linear partition of 1D segments and 2D polygons | Floating point; the README warns of small vertex errors and that results are not reproducible across machines | 1D and 2D restrictions only | No; build needs Bazel 4 and Python 3.7, run as a C++ gRPC server |
-| parx | Activation patterns with half-space forms | Not checked | Not checked | Not checked |
+| parx 0.1.3 (Mylius-Kroken; MIT) | Full-dimensional activation regions on `R^n`, any depth, found by a depth-first search across facets | Float64 HiGHS LPs; a region is kept if its Chebyshev radius exceeds 1e-8 | Not stated | No; now one of the tools in the conformance harness |
 
 **Gap.** Eleven of these tools or methods have been read. None cross-checks its region counts
 against an independent tool. Every one either uses floating-point arithmetic or assumes generic
@@ -127,7 +127,9 @@ anything is claimed publicly, the parts marked (s) must be reread closely.
 
 Practical notes for adapters: canonicalpoly is GPL-3.0, so it can only be called as a separate
 program, never vendored into Mangrove's own code. SyReNN needs Bazel and Python 3.7, so it is the
-first adapter to drop if it will not build. Berzins's code (relu_edge_subdivision) has no licence, so it cannot be used
+first adapter to drop if it will not build. It was dropped on 2026-12-13: the last commit is from
+September 2021, the server's image installs Bazel 1.1 from an x86-only installer on Ubuntu 18.04,
+and the Python client cannot run without that server. Its 2D partitions overlap SplineCam's. Berzins's code (relu_edge_subdivision) has no licence, so it cannot be used
 unless the author adds one. AffineLens's code (`torchays`) and parx are MIT.
 
 **Update, 2026-12-13.** Four further searches found no exact cross-check of the enumeration tools and no
@@ -157,7 +159,7 @@ network interface as planned.
 | Masden 2207.07696 | Partial: body closely; Appendices A (end) and B skimmed |
 | SyReNN | README in full; papers not read |
 | Hanin and Rolnick 2019; Serra and Ramalingam 1810.03370 | Abstracts and search snippets only |
-| parx | Not read |
+| parx | Source of 0.1.3 read: `exact_python` finder, LP helpers, package initialisation |
 
 ## Sources
 

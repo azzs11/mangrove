@@ -37,6 +37,7 @@ from mangrove.regions import (
 __all__ = [
     "Finding",
     "compare_canonicalpoly",
+    "compare_parx",
     "compare_polypart",
     "compare_splinecam",
     "compare_tropicalnn",
@@ -47,6 +48,9 @@ type Outcome = Literal["agree", "D", "G", "N", "F", "E", "U", "oracle-limit"]
 # HiGHSMode keeps a region only if its Euclidean Chebyshev inradius exceeds this
 # (TropicalNN.jl 784f199, src/polyhedra.jl: HIGHS_DEFAULT_TOL = 1e-6). Exact value of the float.
 HIGHS_TOLERANCE = Fraction(1e-6)
+# parx 0.1.3 drops a region whose Chebyshev radius is below this (methods/exact_python.py,
+# _SLACK_TOL). Exact value of the float.
+PARX_TOLERANCE = Fraction(1e-8)
 
 
 @dataclass(frozen=True, slots=True)
@@ -349,6 +353,62 @@ def compare_polypart(
     detail = "" if agree else f"missed {missed}, split {split}, unmatched {unmatched}"
     outcome: Outcome = "agree" if agree else "U"
     return [Finding(*common, outcome, count, len(expected), detail, run["seconds"])]
+
+
+def compare_parx(
+    case: Case, result_path: Path, *, oracle_time_limit: float = 300.0
+) -> list[Finding]:
+    """parx's regions on R^n against the oracle's full-dimensional activation regions there.
+
+    Each region is named by the exact activation pattern at parx's Chebyshev centre, a point
+    whose float coordinates are taken as exact rationals; the pattern parx itself reports is
+    checked against it. Missed regions all thinner than parx's 1e-8 radius are numerical (N).
+    """
+    result = json.loads(result_path.read_text(encoding="utf-8"))
+    run = result["runs"][0]
+    common = (case.name, case.kind, "parx", run["mode"])
+    n = case.network.input_dim
+    try:
+        enum = enumerate_regions(
+            case.network,
+            Domain.whole_space(n),
+            lower_dimensional=False,
+            time_limit=oracle_time_limit,
+        )
+    except TractabilityLimit as exc:
+        return [
+            Finding(*common, "oracle-limit", run.get("count"), None, str(exc), run.get("seconds"))
+        ]
+    regions = {r.pattern: r for r in enum.full_dimensional}
+    if run["status"] != "ok":
+        return [_failure(case, common, run, len(regions))]
+
+    def bits(p: tuple[tuple[bool, ...], ...]) -> str:
+        return "".join("1" if b else "0" for layer in p for b in layer)
+
+    named = [
+        case.network.activation_pattern([parse_fraction(v) for v in x]) for x in run["centroids"]
+    ]
+    mislabelled = sum(bits(p) != q for p, q in zip(named, run["patterns"], strict=True))
+    hits = Counter(named)
+    missed = [p for p in regions if p not in hits]
+    unmatched = sum(c for p, c in hits.items() if p not in regions)
+    split = sum(c - 1 for p, c in hits.items() if p in regions)
+    count = run["count"]
+    if not (missed or unmatched or split or mislabelled) and count == len(regions):
+        return [Finding(*common, "agree", count, len(regions), "", run["seconds"])]
+    detail = (
+        f"missed {len(missed)}, split {split}, unmatched {unmatched}, mislabelled {mislabelled}"
+    )
+    outcome: Outcome = "U"
+    if case.kind == "hand":
+        outcome = "G"
+    elif missed and not (unmatched or split or mislabelled):
+        radii = [linf_inradius(closure(regions[p].constraints), n) for p in missed]
+        if all(_below_tolerance(r, n, PARX_TOLERANCE) for r in radii):
+            outcome = "N"
+            detail += "; every missed region is thinner than the 1e-8 radius"
+    return [Finding(*common, outcome, count, len(regions), detail, run["seconds"])]
 
 
 def _failure(

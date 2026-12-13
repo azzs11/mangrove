@@ -1,6 +1,6 @@
 # adapters/tropicalnn
 
-Runs TropicalNN.jl (Lezeau et al., MIT licence) on a conformance suite (decision 006).
+Runs TropicalNN.jl (Lezeau et al., MIT licence) on a conformance suite.
 
 - Pinned to commit `784f19944beb90df4f85384e7ccfdb688200251e` through `Manifest.toml`.
 - `run.jl` reads every case in `/suite` whose `case.json` lists `tropicalnn`. It rebuilds the

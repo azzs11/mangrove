@@ -1,6 +1,6 @@
 # adapters/splinecam
 
-Runs SplineCam (Humayun et al., CVPR 2023; MIT licence) on a conformance suite (decision 006).
+Runs SplineCam (Humayun et al., CVPR 2023; MIT licence) on a conformance suite.
 
 - Pinned to commit `8b1bea1067ed4161b058f60bf7a820cc2091bbc3`. The source tarball is checked by
   SHA-256 at build time, and the conda environment by `explicit-linux-aarch64.txt` (URLs and

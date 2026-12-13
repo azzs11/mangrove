@@ -1,11 +1,11 @@
 # What happened when the tools met
 
-Four programs that take ReLU networks apart were given the same 77 networks and marked against the exact answers. Five of the
+Five programs that take ReLU networks apart were given the same 77 networks and marked against the exact answers. Five of the
 networks are hand-made to be awkward, 54 have random weights, and 18 were trained. Each program was asked only for what it
 claims to compute ([how the marking works](conformance.md)).
 
-Every disagreement has an explanation. polypart, SplineCam and the exact mode of TropicalNN.jl were right every time they
-finished on an ordinary network. One program has two bugs, and both can be fixed in a few lines.
+Every disagreement has an explanation. polypart, SplineCam, parx and the exact mode of TropicalNN.jl were right every time
+they finished on an ordinary network. One program has two bugs, and both can be fixed in a few lines.
 
 ![Outcomes per tool](../research/conformance/report-light.svg#only-light)
 ![Outcomes per tool](../research/conformance/report-dark.svg#only-dark)
@@ -14,6 +14,7 @@ finished on an ordinary network. One program has two bugs, and both can be fixed
 |---|---|---|---|---|---|---|
 | polypart | 27 | 27 | 0 | 0 | 0 | 0 |
 | SplineCam | 77 | 73 | 0 | 0 | 0 | 4 |
+| parx | 77 | 71 | 0 | 0 | 3 | 3 |
 | TropicalNN.jl, floating point | 77 | 71 | 0 | 1 | 5 | 0 |
 | TropicalNN.jl, exact | 77 | 57 | 0 | 0 | 20 | 0 |
 | canonicalpoly, as published | 77 | 45 | 13 | 5 | 9 | 5 |
@@ -30,6 +31,11 @@ works in a different way, so this marks our own homework as much as its own.
 **SplineCam** agreed on all 72 random and trained networks. The four misses are networks built to have several folds meeting at
 one point, which random weights never do. On three of them it stops with an error. On the fourth, two cones touching at the
 origin, it reports 16 regions where there are 6; ten of the 16 have no area.
+
+**parx** takes any depth and any number of inputs, and agreed region for region on all 71 random and trained networks it
+finished; the three it did not finish are the largest three-input networks, with 16,000 to 23,000 regions. It walks from region
+to region by flipping one neuron at a time, so it cannot cross a fold that two neurons share. Three of the awkward networks are
+made of such folds, and there it stops early: one region of six on the two cones, two of four where neurons are repeated.
 
 **TropicalNN.jl** was never wrong. In floating point it missed one region out of 5,028 on one network, and that region is thinner than
 the tolerance it declares. Its exact mode pays for being exact in time.

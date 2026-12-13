@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Run canonicalpoly on every conformance case that asks for it (decision 006).
+"""Run canonicalpoly on every conformance case that asks for it.
 
 Input:  /suite/<case>/{case.json, network.json}
 Output: /out/<case>/canonicalpoly.json, or canonicalpoly-fixed.json for the fixed variant

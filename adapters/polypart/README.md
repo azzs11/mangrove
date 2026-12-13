@@ -1,7 +1,6 @@
 # adapters/polypart
 
-Cross-checks the oracle with polypart 0.2.0 (MIT), a second exact region counter (decisions 002
-and 006).
+Cross-checks the oracle with polypart 0.2.0 (MIT), a second exact region counter.
 
 With one hidden layer, the activation regions on a box are the full-dimensional cells of the
 hyperplane arrangement `{w_j · x + b_j = 0}`, cut by the box. polypart computes exactly that, in

@@ -1,4 +1,4 @@
-# SplineCam adapter (decision 006). Build context: this folder.
+# SplineCam adapter. Build context: this folder.
 # The conda environment is pinned by explicit-linux-aarch64.txt (URLs and hashes), created with
 # `make lock-splinecam`; SplineCam's source is fetched at a fixed commit and checked by hash.
 FROM mambaorg/micromamba:2.4-debian13-slim@sha256:10bd2dd2e7bfae77e529c76a71f4126c222d74e99b908abc6e210da9eda0f6af

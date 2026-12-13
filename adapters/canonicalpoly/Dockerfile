@@ -1,4 +1,4 @@
-# canonicalpoly adapter (decision 006). Build context: this folder. GPL-3.0: see LICENSE-NOTICE.
+# canonicalpoly adapter. Build context: this folder. GPL-3.0: see LICENSE-NOTICE.
 FROM mambaorg/micromamba:2.4-debian13-slim@sha256:10bd2dd2e7bfae77e529c76a71f4126c222d74e99b908abc6e210da9eda0f6af
 
 COPY --chown=$MAMBA_USER:$MAMBA_USER explicit-linux-aarch64.txt /tmp/explicit.txt

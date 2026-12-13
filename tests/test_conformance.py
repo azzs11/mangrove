@@ -17,6 +17,7 @@ from _reference import seeded_torch_mlp
 from mangrove import examples, io
 from mangrove.conformance.compare import (
     compare_canonicalpoly,
+    compare_parx,
     compare_polypart,
     compare_splinecam,
     compare_tropicalnn,
@@ -271,3 +272,53 @@ def test_polypart_difference_on_a_degenerate_case_is_not_excused(tmp_path: Path)
     run["count"] -= 1
     (finding,) = compare_polypart(make_case(net, "hand"), write(tmp_path, result))
     assert finding.outcome == "U"
+
+
+def parx_result(net: ExactMLP) -> dict[str, Any]:
+    full = enumerate_regions(
+        net, Domain.whole_space(net.input_dim), lower_dimensional=False
+    ).full_dimensional
+    points = [r.witness[: net.input_dim] for r in full]
+    run = {
+        "mode": "float64",
+        "status": "ok",
+        "count": len(points),
+        "centroids": [[fraction_to_string(v) for v in x] for x in points],
+        "patterns": [
+            "".join("1" if b else "0" for layer in net.activation_pattern(x) for b in layer)
+            for x in points
+        ],
+        "bounded": [False] * len(points),
+        "seconds": 0.0,
+    }
+    return {"runs": [run]}
+
+
+@pytest.mark.parametrize("widths", [(2, 5, 1), (2, 4, 3, 1), (3, 4, 1)])
+def test_parx_agreement(tmp_path: Path, widths: tuple[int, ...]) -> None:
+    net = ExactMLP.from_torch(seeded_torch_mlp(widths, 0))
+    (finding,) = compare_parx(make_case(net), write(tmp_path, parx_result(net)))
+    assert finding.outcome == "agree"
+
+
+def test_parx_reported_pattern_must_match_its_point(tmp_path: Path) -> None:
+    net = ExactMLP.from_torch(seeded_torch_mlp((2, 5, 1), 0))
+    result = parx_result(net)
+    patterns = result["runs"][0]["patterns"]
+    patterns[0] = patterns[0][::-1] if patterns[0] != patterns[0][::-1] else patterns[1]
+    (finding,) = compare_parx(make_case(net), write(tmp_path, result))
+    assert finding.outcome == "U"
+    assert finding.detail.endswith("mislabelled 1")
+
+
+def test_parx_missing_a_wide_region_is_unexplained(tmp_path: Path) -> None:
+    net = ExactMLP.from_torch(seeded_torch_mlp((2, 5, 1), 0))
+    result = parx_result(net)
+    run = result["runs"][0]
+    # Every region on R^n of a generic one-layer network is wider than 1e-8 at this scale.
+    for key in ("centroids", "patterns", "bounded"):
+        run[key].pop()
+    run["count"] -= 1
+    (finding,) = compare_parx(make_case(net), write(tmp_path, result))
+    assert finding.outcome == "U"
+    assert finding.detail.startswith("missed 1, split 0")

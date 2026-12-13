@@ -1,4 +1,4 @@
-# Hardened development container (decision record 001).
+# Hardened development container.
 # Only the repository is mounted. No home directory, SSH keys, cloud credentials or Docker socket.
 
 services:
