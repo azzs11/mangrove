@@ -1,4 +1,4 @@
-"""The conformance suite: one directory per case, read by every adapter (decision 006).
+"""The conformance suite: one directory per case, read by every adapter.
 
 A case is ``<suite>/<name>/network.json`` (the exact network, format ``mangrove.network``) and
 ``<suite>/<name>/case.json`` (which tools apply, and the 2D slice for tools that only work in the
@@ -39,7 +39,7 @@ class Slice:
     half_width: Fraction
 
     def network_on_slice(self, net: ExactMLP) -> ExactMLP:
-        """The 2-input network ``t ↦ net(origin + D t)`` (decision 004)."""
+        """The 2-input network ``t ↦ net(origin + D t)``."""
         return restrict(net, self.origin, self.directions)
 
     def domain(self) -> Domain:

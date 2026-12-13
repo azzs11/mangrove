@@ -1,4 +1,4 @@
-"""Figures of the study (decision 007): small multiples, one axis each, at most three series.
+"""Figures of the study: small multiples, one axis each, at most three series.
 
 Each figure is drawn from the numbers in the study report, whose tables hold the same values.
 """

@@ -1,4 +1,4 @@
-"""Write the conformance suite of decision 006.
+"""Write the conformance suite.
 
 Cases:
 

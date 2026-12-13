@@ -21,7 +21,7 @@ type Labels = npt.NDArray[np.float64] | npt.NDArray[np.int64]
 
 @dataclass(frozen=True)
 class ToyData:
-    """Settings of the two-moons and two-circles generators (decision 003, 3.5)."""
+    """Settings of the two-moons and two-circles generators."""
 
     n_samples: int = 1000
     moons_noise: float = 0.1
@@ -33,7 +33,7 @@ class ToyData:
 def toy_dataset(
     name: str, seed: int, cfg: ToyData = ToyData()
 ) -> tuple[Array, Array, Array, Array]:
-    """Train/test split, scaled to [-1, 1]^2 by the training extremes (decision 003, 3.3).
+    """Train/test split, scaled to [-1, 1]^2 by the training extremes.
 
     Test points may fall outside the box; they are kept as they are, not clipped.
     """

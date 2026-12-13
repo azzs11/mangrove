@@ -1,4 +1,4 @@
-"""Tropical objects of the suite's trained two-input networks (decision 008).
+"""Tropical objects of the suite's trained two-input networks.
 
 Trains each network as ``scripts/make_suite.py`` does, reads the irredundant ``F`` and ``G`` off
 its activation regions on R^2, and computes their dual subdivisions and the decision boundary.

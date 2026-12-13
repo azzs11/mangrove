@@ -1,4 +1,4 @@
-"""Compare every tool result in runs/conformance/<commit>/out with the oracle (decision 006).
+"""Compare every tool result in runs/conformance/<commit>/out with the oracle.
 
 Writes report.json (one finding per case, tool and mode) and report.md (summary and every
 disagreement) next to the suite. A case a tool should have run but has no result for is a

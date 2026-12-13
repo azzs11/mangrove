@@ -1,4 +1,4 @@
-"""The conformance suite format and the classification of tool results (decision 006).
+"""The conformance suite format and the classification of tool results.
 
 Tool results are built from the oracle itself and then perturbed one way at a time, so each
 class is reached by a known cause.

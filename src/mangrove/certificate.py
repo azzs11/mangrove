@@ -1,4 +1,4 @@
-"""Certificates for region counts, checked by ``checker/check_count.py`` (decision 011).
+"""Certificates for region counts, checked by ``checker/check_count.py``.
 
 A certificate is the splitting tree of :mod:`mangrove.regions` in preorder. A neuron that cuts the
 current cell gives ``"split"``, the active side first. Otherwise the node names the side the cell

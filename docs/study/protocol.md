@@ -2,7 +2,7 @@
 
 Written before any study run, so that the analysis cannot be fitted to the results. Every result
 names the commit that contains this file. Anything done differently is listed in the
-[results](results.md) under "Deviations". Scope: [decision 003](../decisions/003-scope.md).
+[results](results.md) under "Deviations".
 
 ## Questions
 
@@ -31,7 +31,7 @@ On hidden layers E1 ≤ C always, with equality on the first layer. The proof is
 `mangrove.study.local_complexity`. The audit therefore measures a one-sided error, the
 **undercount** `U = 1 - ΣE1 / ΣC`, with sums over points, and U = 0 where nothing is cut.
 
-On a box `[-1, 1]^n`: R2, R4, R5, R6 (exact, decision 003, 3.4) and E2, the number of distinct
+On a box `[-1, 1]^n`: R2, R4, R5, R6 (exact) and E2, the number of distinct
 patterns among `N` uniform points.
 
 ## Local study (questions 1 and 2)

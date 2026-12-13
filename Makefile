@@ -4,13 +4,13 @@ COMPOSE := docker compose
 RUN     := $(COMPOSE) run --rm dev
 
 # Commit of the working tree, marked dirty when there are uncommitted changes; recorded with results.
-# External tools for conformance (decision 006), pinned by digest and commit.
+# External tools for conformance, pinned by digest and commit.
 JULIA_IMAGE := julia:1.12-bookworm@sha256:709daad7eccdb0363b080df203601988cff8c6a9581162668b76804cca407888
 TROPICALNN_REV := 784f19944beb90df4f85384e7ccfdb688200251e
 MICROMAMBA_IMAGE := mambaorg/micromamba:2.4-debian13-slim@sha256:10bd2dd2e7bfae77e529c76a71f4126c222d74e99b908abc6e210da9eda0f6af
 CONF_DIR = runs/conformance/$(COMMIT)
 CASE_TIME_LIMIT ?= 600
-# Same hardening as the core container (decision 001): no network, read-only root, no capabilities.
+# Same hardening as the core container: no network, read-only root, no capabilities.
 TOOL_CPUS ?= 4
 TOOL_MEMORY ?= 6g
 TOOL_SANDBOX := --network none --read-only --tmpfs /tmp:exec --cap-drop ALL \
@@ -80,7 +80,7 @@ study-smoke:  ## Exercise every study script on a tiny configuration (not a resu
 study-report:  ## Analyse the study runs as the protocol says; writes report.md, report.json and figures
 	$(STUDY_RUN) dev python scripts/study_report.py
 
-suite:  ## Write the conformance suite to runs/conformance/<commit>/suite (decision 006)
+suite:  ## Write the conformance suite to runs/conformance/<commit>/suite
 	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python scripts/make_suite.py
 
 suite-exists:
@@ -96,10 +96,10 @@ conform-tropicalnn: suite-exists  ## Run TropicalNN.jl on the suite, sandboxed l
 docs:  ## Build the documentation site into site/ (strict: broken links fail)
 	$(COMPOSE) run --rm dev mkdocs build --strict --site-dir site
 
-figures:  ## Region figures of the trained two-input networks (decision 007); writes runs/figures/<commit>
+figures:  ## Region figures of the trained two-input networks; writes runs/figures/<commit>
 	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python scripts/region_figures.py
 
-tropical:  ## Tropical objects of the trained two-input networks (decision 008); writes runs/tropical/<commit>
+tropical:  ## Tropical objects of the trained two-input networks; writes runs/tropical/<commit>
 	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python scripts/tropical_objects.py
 
 check-polymake:  ## Recompute the dual subdivisions of make tropical with Polymake (adapters/oscar)

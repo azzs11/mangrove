@@ -1,4 +1,4 @@
-"""Readers for the downloaded datasets (decision 003, 3.5; ``make data`` fetches the files)."""
+"""Readers for the downloaded datasets."""
 
 from __future__ import annotations
 

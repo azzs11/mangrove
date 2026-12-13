@@ -1,4 +1,4 @@
-"""The region explorer of decision 007: one self-contained HTML file, plain SVG and a little JS.
+"""The region explorer: one self-contained HTML file, plain SVG and a little JS.
 
 Hovering a region highlights every region of its Definition 4 piece, so the activation regions
 that one affine piece merges (across phantom edges) light up together. The tooltip and a table
@@ -127,7 +127,7 @@ def _bar(mode: Mode, prefix: str) -> str:
 
 
 def _theme(mode: Mode) -> str:
-    """CSS custom properties for one mode (decision 007, palette and "Look and feel")."""
+    """CSS custom properties for one mode."""
     tokens = {
         "surface": mode.surface,
         "card": mode.card,

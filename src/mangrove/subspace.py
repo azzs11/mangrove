@@ -8,7 +8,7 @@ is again a ReLU network: only the first layer changes, to
 and every pre-activation of the restricted network at ``t`` equals the corresponding
 pre-activation of the original at ``x0 + D t``. Activation patterns, and therefore regions,
 of the restricted network are exactly the original regions intersected with the subspace. This
-is what makes exact local counts tractable for high-dimensional inputs (decision 003, 3.0).
+is what makes exact local counts tractable for high-dimensional inputs.
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ def restrict(net: ExactMLP, x0: Sequence[Scalar], directions: QMatrix) -> ExactM
 
 
 def random_directions(n: int, p: int, seed: int) -> QMatrix:
-    """``p`` random orthonormal directions in R^n, as exact rationals (decision 004, B).
+    """``p`` random orthonormal directions in R^n, as exact rationals.
 
     The columns come from the QR factorisation of a seeded Gaussian matrix in float64, then are
     converted exactly. They are orthonormal only to float precision. That is enough, because the

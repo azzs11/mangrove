@@ -94,7 +94,7 @@ class ExactLocal:
         self._domain = Domain.l1_ball(frame.shape[1], exact_from_float(radius))
 
     def network_at(self, center: Sequence[float]) -> ExactMLP:
-        """The network in the neighbourhood's own P coordinates (decision 003, 3.0)."""
+        """The network in the neighbourhood's own P coordinates."""
         x = QMatrix.column(exact_from_float(v) for v in center)
         bias = self._first.weight @ x + self._first.bias
         return ExactMLP((Layer(self._restricted, bias), *self._rest))

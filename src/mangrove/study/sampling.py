@@ -1,4 +1,4 @@
-"""Counting regions by uniform sampling (E2, decision 003, 3.6).
+"""Counting regions by uniform sampling (E2).
 
 Draw points uniformly from a box and count the distinct activation patterns seen. Almost surely
 every point lies in the interior of a region, so the result is a lower bound on R2 (Definition

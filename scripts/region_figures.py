@@ -1,4 +1,4 @@
-"""Region figures (decision 007) for the suite's trained two-input networks.
+"""Region figures for the suite's trained two-input networks.
 
 Trains each network exactly as ``scripts/make_suite.py`` does (same data, seed, optimiser and
 steps), computes its exact region geometry on [-1, 1]^2, the data's domain, and writes

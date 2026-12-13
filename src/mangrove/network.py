@@ -6,7 +6,7 @@ an exact rational:
     N(x) = A_L ∘ σ ∘ A_{L-1} ∘ … ∘ σ ∘ A_1 (x),    A_l(x) = W_l x + b_l,  σ = ReLU (coordinatewise).
 
 The last layer is affine with no ReLU, so the output can be negative (a logit). Because the
-parameters are the exact values stored in float32 (decision 003, 3.1a), regions computed from this
+parameters are the exact values stored in float32, regions computed from this
 object are the regions of the trained model itself, not of an approximation.
 """
 

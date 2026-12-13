@@ -1,7 +1,7 @@
 """Exact rational matrices.
 
 Everything geometric in Mangrove is computed over the rationals. Matrix arithmetic is delegated to
-FLINT's ``fmpq_mat`` (decision 004, A), which does products and solves in C; the rest of the code
+FLINT's ``fmpq_mat``, which does products and solves in C; the rest of the code
 base sees only :class:`QMatrix` and :class:`fractions.Fraction`. Keeping FLINT behind this one
 module means a suspected arithmetic bug can be cross-checked against the pure-``Fraction``
 reference used in the tests.
@@ -25,7 +25,7 @@ def exact_from_float(value: SupportsFloat) -> Fraction:
     """Return the rational number a binary float denotes, with no rounding.
 
     Every finite IEEE-754 value is ``m / 2^k`` for integers ``m`` and ``k``, so the conversion is
-    exact (decision 003, 3.1a). Signed zero maps to 0, which is the same real number.
+    exact. Signed zero maps to 0, which is the same real number.
     """
     x = float(value)
     if not math.isfinite(x):
@@ -34,7 +34,7 @@ def exact_from_float(value: SupportsFloat) -> Fraction:
 
 
 def fraction_to_string(q: Fraction) -> str:
-    """Canonical ``"p/q"`` text form used by the exchange format (decision 004, C)."""
+    """Canonical ``"p/q"`` text form used by the exchange format."""
     return f"{q.numerator}/{q.denominator}"
 
 

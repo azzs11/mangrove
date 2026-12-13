@@ -1,4 +1,4 @@
-"""Exact enumeration of activation regions and region counts under each definition (decision 005).
+"""Exact enumeration of activation regions and region counts under each definition.
 
 Enumeration splits layer by layer. On a region where the activation pattern of layers ``1..l-1``
 is fixed, the layer-``l`` input is an affine function ``M x + m`` of the network input, so each
@@ -363,7 +363,7 @@ def enumerate_regions(
 
 @dataclass(frozen=True, slots=True)
 class RegionCounts:
-    """Counts under Stargalla, Hertrich and Reichman's definitions (decision 003, section 3.4).
+    """Counts under Stargalla, Hertrich and Reichman's definitions.
 
     ``r3_bounds`` is the interval known to contain R3 (convex regions), ``(r4, r2)``. ``r1`` is
     ``None`` when lower-dimensional regions were not enumerated.

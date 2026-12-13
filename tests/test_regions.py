@@ -1,4 +1,4 @@
-"""The exact region oracle against references that do not share its code path (decision 005)."""
+"""The exact region oracle against references that do not share its code path."""
 
 from __future__ import annotations
 

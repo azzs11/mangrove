@@ -1,4 +1,4 @@
-# CI runs the same container and the same make targets as local development (decision 001),
+# CI runs the same container and the same make targets as local development,
 # so "passes locally" and "passes in CI" mean the same thing.
 name: ci
 

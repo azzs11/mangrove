@@ -1,1 +1,1 @@
-"""Figures, following decision 007: colour does one job per chart, from a validated palette."""
+"""Figures: colour does one job per chart, from a validated palette."""

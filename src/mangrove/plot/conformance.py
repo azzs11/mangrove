@@ -1,4 +1,4 @@
-"""The conformance report's chart (decisions 006 and 007).
+"""The conformance report's chart.
 
 One horizontal stacked bar per tool and mode, counting cases by outcome. Agreement is a
 recessive grey; the disagreement classes carry the colour, in their validated order. Every

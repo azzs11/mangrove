@@ -1,4 +1,4 @@
-"""The palette of decision 007, in light and dark modes.
+"""The palette, in light and dark modes.
 
 Every categorical set here passed the palette validator (CVD and normal-vision separation,
 lightness band, chroma, contrast) in the order given; reordering or extending a set voids that.

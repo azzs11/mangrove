@@ -1,7 +1,7 @@
 """Checks that the toolchain gives the exact arithmetic the oracle depends on.
 
 These are not tests of Mangrove's own logic. They fail fast if the container was built against a
-float-only cddlib, or if a library change breaks the exactness assumptions in decision 003.
+float-only cddlib, or if a library change breaks the exactness assumptions.
 """
 
 from fractions import Fraction
@@ -14,7 +14,7 @@ from hypothesis import strategies as st
 
 @given(st.floats(width=32, allow_nan=False, allow_infinity=False))
 def test_float32_weights_are_exact_dyadic_rationals(w: float) -> None:
-    # Decision 003 (3.1a) relies on every float32 being exactly m / 2^k, so converting to
+    # The exact networks rely on every float32 being exactly m / 2^k, so converting to
     # Fraction loses no value. The only bits it drops are the sign of zero: -0.0 becomes 0,
     # which is the same real number and so defines the same hyperplanes and regions.
     q = Fraction(w)

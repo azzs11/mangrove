@@ -9,8 +9,7 @@ checked against each other, and influential results that rest on approximate cou
 computes the regions of a trained network in exact rational arithmetic, under each definition, and
 uses that as a reference to check the existing tools and approximate measures.
 
-Status: phase P2 done (exact region counts); P3 (conformance with external tools) in progress. See [`docs/plan.md`](docs/plan.md) for the roadmap
-and [`docs/decisions/`](docs/decisions/) for the design decisions.
+Status: phase P2 done (exact region counts); P3 (conformance with external tools) in progress. See [`docs/plan.md`](docs/plan.md) for the roadmap.
 
 ## What works so far
 
@@ -48,7 +47,7 @@ make clean-env  # remove the images and containers again
 ```
 
 The container mounts only this repository, runs without network access, as a non-root user, with
-4 CPUs and 6 GB of memory. See [decision 001](docs/decisions/001-dev-environment.md) for why.
+4 CPUs and 6 GB of memory.
 
 ## Layout
 
@@ -56,7 +55,7 @@ The container mounts only this repository, runs without network access, as a non
 |---|---|
 | `src/mangrove/` | The library |
 | `tests/` | Test suite |
-| `docs/` | Plan, concepts, decision records and literature survey |
+| `docs/` | Plan, concepts, guides and literature survey |
 | `schemas/` | JSON Schema of the exchange format (generated) |
 | `benchmarks/` | Timing scripts; results go to `runs/` with the commit that produced them |
 | `scripts/` | Maintenance scripts run through `make` |
@@ -67,5 +66,4 @@ The container mounts only this repository, runs without network access, as a non
 
 Mangrove's source is under the [Apache License 2.0](LICENSE). It depends on `pycddlib`, which is
 GPL-2.0-or-later, so a distribution that includes both falls under the GPL.
-`adapters/canonicalpoly` is a separate program under GPL-3.0-or-later
-([decision 009](docs/decisions/009-licence-and-name.md)).
+`adapters/canonicalpoly` is a separate program under GPL-3.0-or-later.

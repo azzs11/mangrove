@@ -1,4 +1,4 @@
-"""The region figure of decision 007: a network's linear regions on a square, drawn exactly.
+"""The region figure: a network's linear regions on a square, drawn exactly.
 
 Edges carry the definitions. Two neighbouring activation regions either compute different affine
 maps, and the edge between them is a crease of the function, or they compute the same map, and
@@ -237,7 +237,7 @@ def region_figure(  # noqa: PLR0913 (three of these are keyword-only display opt
     pixels: int = 600,
     points: tuple[np.ndarray, np.ndarray] | None = None,
 ) -> Figure:
-    """Draw ``geometry`` over the network's output on the diverging scale of decision 007.
+    """Draw ``geometry`` over the network's output on the diverging scale.
 
     ``points`` optionally overlays labelled data, ``(x, y)`` with ``y`` in {0, 1}: class 1 as
     filled dots and class 0 as hollow ones, both in ink, so the fill alone carries colour.

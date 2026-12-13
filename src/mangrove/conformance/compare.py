@@ -1,4 +1,4 @@
-"""Compare tool results with the exact oracle and classify every difference (decision 006).
+"""Compare tool results with the exact oracle and classify every difference.
 
 Classes, decided by checks wherever possible:
 
@@ -151,7 +151,7 @@ def _other_counts(case: Case) -> set[int]:
     return {c.r1 or -1, c.r2, c.r5, c.r6}
 
 
-# SplineCam states no tolerance; decision 006 fixes 1e-6 for such tools. Extra regions are
+# SplineCam states no tolerance; the suite fixes 1e-6 for such tools. Extra regions are
 # judged by area, the quantity SplineCam itself reports, at the square of that length.
 DEFAULT_TOLERANCE = Fraction(1, 10**6)
 

@@ -1,4 +1,4 @@
-"""Figures follow decision 007: its palette values, and ramps that read in the right direction."""
+"""Figures keep to the validated palette values, and ramps that read in the right direction."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ import json
 import re
 from collections import Counter
 from fractions import Fraction
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -19,31 +18,6 @@ from mangrove.plot.explorer import colour_stops, explorer_html
 from mangrove.plot.palette import DARK, LIGHT, Mode, oklab_lightness
 from mangrove.plot.regions import phantom_audit, region_figure, region_geometry
 from mangrove.plot.study import Panel, Series, line_panels
-
-RECORD = Path(__file__).resolve().parents[1] / "docs" / "decisions" / "007-visual-design.md"
-
-
-def _row(name: str) -> str:
-    return next(line for line in RECORD.read_text().splitlines() if line.startswith(f"| {name}"))
-
-
-def test_palette_matches_decision_record() -> None:
-    # The record and the code must not drift apart: every hex in the record's rows is here.
-    layers = re.findall(r"#[0-9a-f]{6}", _row("Layers 1, 2, 3"))
-    assert tuple(layers) == (*LIGHT.layers, *DARK.layers)
-    classes = re.findall(r"#[0-9a-f]{6}", _row("Conformance classes"))
-    assert tuple(classes) == (*LIGHT.classes, *DARK.classes)
-    diverging = re.findall(r"#[0-9a-f]{6}", _row("Diverging output fill"))
-    assert tuple(diverging) == (*LIGHT.diverging, *DARK.diverging)
-    surfaces = re.findall(r"#[0-9a-f]{6}", _row("Surfaces and inks"))
-    light = (LIGHT.surface, LIGHT.ink, LIGHT.ink_secondary, LIGHT.hairline, LIGHT.baseline)
-    dark = (DARK.surface, DARK.ink, DARK.ink_secondary, DARK.hairline, DARK.baseline)
-    assert tuple(surfaces) == (*light, *dark)
-    assert re.findall(r"#[0-9a-f]{6}", _row('"agree"')) == [LIGHT.agree, DARK.agree]
-    for token in ("Accent |", "Accent text", "Tint", "Card"):
-        values = re.findall(r"#[0-9a-f]{6}", _row(token))
-        name = token.rstrip(" |").lower().replace(" ", "_")
-        assert values == [getattr(LIGHT, name), getattr(DARK, name)]
 
 
 @pytest.mark.parametrize("mode", [LIGHT, DARK])

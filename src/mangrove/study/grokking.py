@@ -1,4 +1,4 @@
-"""The MNIST network of the re-test (decision 003, 3.7), trained deterministically.
+"""The MNIST network of the re-test, trained deterministically.
 
 Settings follow arXiv 2402.15555 and, where the paper is silent, the authors' training script
 (``AhmedImtiazPrio/grok-adversarial`` at ``74d36ce``): mean squared error on one-hot targets,

@@ -1,4 +1,4 @@
-"""Download the study's datasets into data/ and check each file's SHA-256 (decision 003, 3.5).
+"""Download the study's datasets into data/ and check each file's SHA-256.
 
 Standard library only. This is the one script that needs a network; `make data` runs it in a
 container that has one and nothing else to lose.

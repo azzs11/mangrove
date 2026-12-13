@@ -1,7 +1,7 @@
-"""Cost of the exact region oracle on trained networks (decision 005).
+"""Cost of the exact region oracle on trained networks.
 
 Trains small ReLU MLPs on two moons and two circles, then counts their regions exactly on the box
-[-1, 1]^2 (decision 003, 3.3 a). Inputs are min–max scaled with the training split's extremes.
+[-1, 1]^2. Inputs are min–max scaled with the training split's extremes.
 Records LP solves and wall time per network. This measures how far exact counting reaches in the
 global regime. It is not the study: the counts are kept so they can be recomputed and compared
 later, but they are not a finding.

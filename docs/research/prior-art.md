@@ -1,7 +1,6 @@
 # Prior art: exact and approximate linear-region analysis of ReLU networks
 
-Survey date: 2026-12-11. Purpose: decide what Mangrove can contribute that is not already done
-(decision record 000).
+Survey date: 2026-12-11. Purpose: decide what Mangrove can contribute that is not already done.
 
 How each source was read is stated in the coverage table at the end. "Full text" means the paper
 text itself was read. "Partial" means part was read closely and the rest only skimmed.

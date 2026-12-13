@@ -1,4 +1,4 @@
-"""Exchange format for exact networks (decision 004, C).
+"""Exchange format for exact networks.
 
 Networks cross process boundaries (the Polymake program, external-tool adapters, recorded
 results) as JSON. Every rational is a ``"p/q"`` string, never a JSON number, because JSON numbers

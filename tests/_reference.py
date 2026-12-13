@@ -72,7 +72,7 @@ def seeded_torch_mlp(widths: Sequence[int], seed: int) -> torch.nn.Sequential:
     return torch.nn.Sequential(*mods)
 
 
-# -- independent region references (decision 005) ----------------------------------------------
+# -- independent region references ----------------------------------------------
 
 
 def regions_1d(net: ExactMLP, lo: Fraction, hi: Fraction) -> dict[str, int]:

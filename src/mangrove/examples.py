@@ -1,7 +1,7 @@
 """Small hand-worked networks with known region counts.
 
 Each is built so its counts can be checked by hand. They serve as unit-test fixtures and as the
-degenerate part of the conformance suite (decision 006). Several violate general position on
+degenerate part of the conformance suite. Several violate general position on
 purpose: tools that assume genericity should be tested where the assumption fails.
 """
 

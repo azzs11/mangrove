@@ -1,4 +1,4 @@
-"""Benchmark the exact subspace restriction (decision 004, A).
+"""Benchmark the exact subspace restriction.
 
 Restricting an MNIST-shaped first layer (width 200, 784 inputs) to a P-dimensional subspace is the
 dominant arithmetic cost of the local regime. This compares the FLINT-backed QMatrix with a

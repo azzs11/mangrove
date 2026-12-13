@@ -1,4 +1,4 @@
-"""A tropical polynomial in two variables next to its dual, after decision 007.
+"""A tropical polynomial in two variables next to its dual.
 
 Left, the Newton polygon with its dual subdivision; right, the tropical curve where the polynomial
 bends. Vertices on the left are the regions on the right, cells are vertices, and edges are edges,
