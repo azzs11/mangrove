@@ -20,6 +20,9 @@ and [`docs/decisions/`](docs/decisions/) for the design decisions.
   exactly, which keeps local region counts tractable for high-dimensional inputs.
 - **Tropical form** (`mangrove.tropical`): the network as a difference of two tropical
   polynomials, and their Newton polytopes.
+- **Tropical objects** (`mangrove.dual`): the monomials that matter, read off the activation
+  regions without the exponential expansion; dual subdivisions, tropical curves and the decision
+  boundary.
 - **Exchange format** (`mangrove.io`): JSON with `"p/q"` rationals and a generated JSON Schema.
 - **Exact region counts** (`mangrove.regions`): every activation region on a box, on all of
   `R^n`, or on a local ℓ1 ball, and counts under five of the six linear-region definitions of
@@ -29,6 +32,7 @@ and [`docs/decisions/`](docs/decisions/) for the design decisions.
 [`docs/concepts/regions.md`](docs/concepts/regions.md) explains how regions are enumerated and counted.
 [`docs/concepts/conformance.md`](docs/concepts/conformance.md) explains how other tools are checked against them.
 [`docs/concepts/phantom-edges.md`](docs/concepts/phantom-edges.md) explains the region figure, and where activation regions and linear regions part.
+[`docs/concepts/tropical-objects.md`](docs/concepts/tropical-objects.md) explains the Newton polygon, its dual subdivision and the decision boundary.
 
 ## Development
 

@@ -12,5 +12,8 @@ a read-only root, no capabilities and the same CPU and memory caps as the core c
 | `canonicalpoly/` | canonicalpoly `4127d6e` (GPL-3.0; this folder is GPL-3.0-or-later, see its notice) | Vertices of the canonical polyhedral complex and their sign sequences; also run with two fixes (`make conform-canonicalpoly-fixed`) |
 | `polypart/` | polypart 0.2.0 (MIT), exact | Activation regions of the one-hidden-layer cases on the box `[-h, h]^n`; a second exact counter for the oracle rather than a tool under test |
 
+`oscar/` is not a tool under test: it recomputes Mangrove's dual subdivisions with Polymake, in the
+TropicalNN.jl image (`make tropical`, then `make check-polymake`; decision 008).
+
 Run `make suite`, then `make conform-<tool>` for each tool, then `make conform-report`. Each
 adapter folder's README records how the tool is called and every shim applied to it.

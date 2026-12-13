@@ -65,10 +65,10 @@ Out for v1: convolutional and attention models, skip connections, leaky ReLU and
 
 ## 5. Architecture
 
-Python owns the model, the exact polyhedral layer and the analysis (PyTorch, exact rationals via
-`fractions`/`gmpy2`, `pycddlib` ≥ 3 with GMP). Julia owns only the genuinely tropical objects
-(Polymake via `juliacall`). Everything runs in a hardened Linux container (decision record 001).
-Where the Python–Julia seam sits is decision record 002.
+Python owns the model, the exact polyhedral layer, the tropical objects and the analysis (PyTorch,
+exact rationals with python-flint, `pycddlib` ≥ 3 with GMP). Nothing in the package depends on Julia:
+Polymake recomputes the dual subdivisions as an independent check (decision records 002 and 008).
+Everything runs in a hardened Linux container (decision record 001).
 
 ## 6. Phases
 

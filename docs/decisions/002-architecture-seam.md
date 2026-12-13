@@ -1,6 +1,7 @@
 # 002: Where exact computation runs: Python, Julia, or both
 
-Status: accepted (2026-12-11)
+Status: accepted (2026-12-11); amended by 008, which computes the tropical objects in Python and
+keeps Polymake as a check
 Date: 2026-12-11
 Depends on: 000 (contribution), 001 (container)
 
