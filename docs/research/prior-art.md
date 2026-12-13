@@ -100,6 +100,11 @@ phase could come from the estimator rather than the network.
   exact enumeration on [-1,1]^2 and [-1,1]^3, 5 seeds (s).
 - Wang 2022: on two-spirals, counts change only slightly during training.
 - AffineLens: residual networks realise more regions (single configuration, no seeds reported).
+- "Complexity of Linear Regions in Self-supervised Deep ReLU Networks" (arXiv 2604.24393, 2026):
+  number, area and shape of SplineCam regions on 2D planes near the data, over training, on MNIST and
+  FashionMNIST (abstract only).
+- "Region Seeding via Pre-Activation Regularization" (arXiv 2605.06300, 2026): a regulariser that
+  raises the number of realised regions, counted by exact enumeration on toy data (abstract only).
 
 Region counts over training alone (Mangrove's original study idea) is already well covered.
 
@@ -125,6 +130,14 @@ Practical notes for adapters: canonicalpoly is GPL-3.0, so it can only be called
 program, never vendored into Mangrove's own code. SyReNN needs Bazel and Python 3.7, so it is the
 first adapter to drop if it will not build. Berzins's code (relu_edge_subdivision) has no licence, so it cannot be used
 unless the author adds one. AffineLens's code (`torchays`) and parx are MIT.
+
+**Update, 2026-12-13.** Four further searches found no exact cross-check of the enumeration tools and no
+measurement of the local-complexity estimator's error. The appendix of 2402.15555 was read again: its
+comparison with SplineCam uses 500 training samples at 20 checkpoints and radius 0.001, and plots both
+curves without an error. One new library overlaps with the tropical side:
+[tropix](https://github.com/amdrwn/tropix) (MIT, created July 2026) computes Newton polytopes, regular
+subdivisions and tropical curves of a given polynomial with NumPy and SciPy. Its README lists a ReLU
+network interface as planned.
 
 ## Coverage
 
