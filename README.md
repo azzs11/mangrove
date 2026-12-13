@@ -20,6 +20,8 @@ and [`docs/decisions/`](docs/decisions/) for the design decisions.
   exactly, which keeps local region counts tractable for high-dimensional inputs.
 - **Tropical form** (`mangrove.tropical`): the network as a difference of two tropical
   polynomials, and their Newton polytopes.
+- **Certified counts** (`mangrove.certificate`): a proof of the number of regions that a small
+  standalone program checks with the Python standard library only.
 - **Tropical objects** (`mangrove.dual`): the monomials that matter, read off the activation
   regions without the exponential expansion; dual subdivisions, tropical curves and the decision
   boundary.
@@ -58,6 +60,7 @@ The container mounts only this repository, runs without network access, as a non
 | `schemas/` | JSON Schema of the exchange format (generated) |
 | `benchmarks/` | Timing scripts; results go to `runs/` with the commit that produced them |
 | `scripts/` | Maintenance scripts run through `make` |
+| `checker/` | Standalone program that checks certified region counts |
 | `adapters/` | One container per external tool for the conformance harness |
 
 ## Licence

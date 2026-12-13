@@ -80,6 +80,7 @@ nav:
       - Regions: concepts/regions.md
       - Phantom edges: concepts/phantom-edges.md
       - Tropical objects: concepts/tropical-objects.md
+      - Certified counts: concepts/certificates.md
       - Conformance: concepts/conformance.md
   - Study:
       - Protocol: study/protocol.md
@@ -96,6 +97,7 @@ nav:
       - 008 Tropical objects: decisions/008-tropical-objects.md
       - 009 Licence and name: decisions/009-licence-and-name.md
       - 010 Interactive site and extensions: decisions/010-interactive-site-and-extensions.md
+      - 011 Certified counts: decisions/011-certified-counts.md
   - Research:
       - Prior art: research/prior-art.md
   - API:

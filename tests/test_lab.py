@@ -34,7 +34,7 @@ def test_documented_examples_run(
 ) -> None:
     (tmp_path / "network.json").write_text(json.dumps(CASES[0]["network"]), encoding="utf-8")
     monkeypatch.chdir(tmp_path)
-    for page in ("guide/start.md", "lab/index.md"):
+    for page in ("guide/start.md", "lab/index.md", "concepts/certificates.md"):
         text = (ROOT / "docs" / page).read_text(encoding="utf-8")
         (block,) = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
         exec(compile(block, page, "exec"), {})

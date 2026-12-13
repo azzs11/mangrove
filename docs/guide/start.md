@@ -18,7 +18,11 @@ from mangrove.regions import Domain, count_regions
 
 torch.manual_seed(0)
 model = torch.nn.Sequential(
-    torch.nn.Linear(2, 4), torch.nn.ReLU(), torch.nn.Linear(4, 4), torch.nn.ReLU(), torch.nn.Linear(4, 1)
+    torch.nn.Linear(2, 4),
+    torch.nn.ReLU(),
+    torch.nn.Linear(4, 4),
+    torch.nn.ReLU(),
+    torch.nn.Linear(4, 1),
 )  # train it first; any weights work
 
 net = ExactMLP.from_torch(model)  # every weight becomes the fraction it already is

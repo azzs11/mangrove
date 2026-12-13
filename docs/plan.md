@@ -126,8 +126,8 @@ and one re-tested published claim.
 After the release, in this order. [Decision 010](decisions/010-interactive-site-and-extensions.md) gives the closest
 work found and the ideas that were dropped.
 
-1. **Certified counts.** Write a region count together with a certificate: every region's pattern, an interior
-   point, and proof that the regions cover the domain. Done when a checker of about a hundred lines, sharing no code with
+1. **Certified counts** ([decision 011](decisions/011-certified-counts.md)). Write a region count together with a certificate: an interior point of every
+   region, and proof that none is missing. Done when a checker of about a hundred lines, sharing no code with
    Mangrove, accepts correct files and rejects tampered ones.
 2. **Geometry of quantisation.** Measure exactly how regions, phantom edges and the decision boundary change as
    weights go from float32 to a few bits. Done when a protocol fixed in advance has been run on the study's
