@@ -1,9 +1,11 @@
 [project]
-# The PyPI distribution name is settled at release (P6): "mangrove" is already taken there.
-name = "mangrove"
+# "mangrove" is taken on PyPI; the import name is still mangrove (decision 009).
+name = "mangrove-tropical"
 version = "0.0.0"
 description = "Exact ground truth for neural-network region complexity"
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     # cdd.gmp provides exact rational LP and polyhedral conversion; the 3.x API is not

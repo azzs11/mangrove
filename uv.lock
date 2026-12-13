@@ -344,7 +344,7 @@ wheels = [
 ]
 
 [[package]]
-name = "mangrove"
+name = "mangrove-tropical"
 version = "0.0.0"
 source = { editable = "." }
 default-groups = ["dev", "docs", "study"]

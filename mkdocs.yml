@@ -88,6 +88,7 @@ nav:
       - 006 Conformance harness: decisions/006-conformance-harness.md
       - 007 Visual design: decisions/007-visual-design.md
       - 008 Tropical objects: decisions/008-tropical-objects.md
+      - 009 Licence and name: decisions/009-licence-and-name.md
   - Research:
       - Prior art: research/prior-art.md
   - API:

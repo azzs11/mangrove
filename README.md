@@ -59,3 +59,10 @@ The container mounts only this repository, runs without network access, as a non
 | `benchmarks/` | Timing scripts; results go to `runs/` with the commit that produced them |
 | `scripts/` | Maintenance scripts run through `make` |
 | `adapters/` | One container per external tool for the conformance harness |
+
+## Licence
+
+Mangrove's source is under the [Apache License 2.0](LICENSE). It depends on `pycddlib`, which is
+GPL-2.0-or-later, so a distribution that includes both falls under the GPL.
+`adapters/canonicalpoly` is a separate program under GPL-3.0-or-later
+([decision 009](docs/decisions/009-licence-and-name.md)).
