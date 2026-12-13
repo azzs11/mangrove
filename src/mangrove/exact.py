@@ -120,6 +120,18 @@ class QMatrix:
         n_rows, _ = self.shape
         return QMatrix([[self[i, j] for j in indices] for i in range(n_rows)])
 
+    def keep_rows(self, keep: Sequence[bool]) -> QMatrix:
+        """The product ``D A`` with ``D = diag(keep)``: rows not kept become zero."""
+        n_rows, n_cols = self.shape
+        if len(keep) != n_rows:
+            raise ValueError(f"need {n_rows} flags, got {len(keep)}")
+        out = flint.fmpq_mat(self._m)
+        for i in range(n_rows):
+            if not keep[i]:
+                for j in range(n_cols):
+                    out[i, j] = 0
+        return QMatrix._wrap(out)
+
     def __matmul__(self, other: QMatrix) -> QMatrix:
         if self.shape[1] != other.shape[0]:
             raise ValueError(f"shape mismatch {self.shape} @ {other.shape}")

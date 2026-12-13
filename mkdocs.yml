@@ -73,7 +73,11 @@ nav:
       - Exact networks: concepts/exact-networks.md
       - Regions: concepts/regions.md
       - Phantom edges: concepts/phantom-edges.md
+      - Tropical objects: concepts/tropical-objects.md
       - Conformance: concepts/conformance.md
+  - Study:
+      - Protocol: study/protocol.md
+      - Results: study/results.md
   - Decisions:
       - 000 Contribution: decisions/000-contribution.md
       - 001 Development environment: decisions/001-dev-environment.md
@@ -83,6 +87,7 @@ nav:
       - 005 Region enumeration: decisions/005-region-enumeration.md
       - 006 Conformance harness: decisions/006-conformance-harness.md
       - 007 Visual design: decisions/007-visual-design.md
+      - 008 Tropical objects: decisions/008-tropical-objects.md
   - Research:
       - Prior art: research/prior-art.md
   - API:
@@ -91,3 +96,4 @@ nav:
       - Tropical form and exchange: api/tropical.md
       - Conformance: api/conformance.md
       - Figures: api/plot.md
+      - Study: api/study.md

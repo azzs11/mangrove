@@ -18,7 +18,7 @@ TOOL_SANDBOX := --network none --read-only --tmpfs /tmp:exec --cap-drop ALL \
 	--cpus $(TOOL_CPUS) --memory $(TOOL_MEMORY) --memory-swap $(TOOL_MEMORY)
 COMMIT := $(shell git rev-parse HEAD 2>/dev/null)$(shell git diff --quiet 2>/dev/null || echo -dirty)
 
-.PHONY: help build lock shell test lint format typecheck check schema bench bench-regions suite suite-exists conform-tropicalnn conform-splinecam conform-polypart conform-report docs figures conform-canonicalpoly conform-canonicalpoly-fixed lock-tropicalnn lock-splinecam lock-canonicalpoly clean-env
+.PHONY: study study-smoke study-report help build lock shell data test lint format typecheck check schema bench bench-regions suite suite-exists conform-tropicalnn conform-splinecam conform-polypart conform-report docs figures tropical check-polymake conform-canonicalpoly conform-canonicalpoly-fixed lock-tropicalnn lock-splinecam lock-canonicalpoly clean-env
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -59,6 +59,27 @@ bench:  ## Run benchmarks; results go to runs/benchmarks/ tagged with the curren
 bench-regions:  ## Train small networks and time exact region counts (long; see benchmarks/README.md)
 	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python benchmarks/bench_regions.py
 
+data:  ## Download the study datasets into data/ and check their hashes (needs network)
+	docker run --rm --cap-drop ALL --security-opt no-new-privileges:true \
+		-v "$(CURDIR)":/workspace -w /workspace mangrove-toolchain:dev python scripts/fetch_data.py
+
+# The study uses more cores than the default cap; the memory cap is unchanged.
+STUDY_CPUS    ?= 8
+STUDY_WORKERS ?= 7
+STUDY_RUN := MANGROVE_CPUS=$(STUDY_CPUS) $(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" \
+	-e STUDY_WORKERS=$(STUDY_WORKERS) -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1
+
+study:  ## Run the study of docs/study/protocol.md on a clean commit (hours; resumes)
+	$(STUDY_RUN) dev python scripts/study_global.py
+	$(STUDY_RUN) dev python scripts/study_local.py
+
+study-smoke:  ## Exercise every study script on a tiny configuration (not a result)
+	$(STUDY_RUN) -e STUDY_SMOKE=1 dev sh -c 'python scripts/study_global.py \
+		&& python scripts/study_local.py && python scripts/study_report.py'
+
+study-report:  ## Analyse the study runs as the protocol says; writes report.md, report.json and figures
+	$(STUDY_RUN) dev python scripts/study_report.py
+
 suite:  ## Write the conformance suite to runs/conformance/<commit>/suite (decision 006)
 	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python scripts/make_suite.py
 
@@ -77,6 +98,17 @@ docs:  ## Build the documentation site into site/ (strict: broken links fail)
 
 figures:  ## Region figures of the trained two-input networks (decision 007); writes runs/figures/<commit>
 	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python scripts/region_figures.py
+
+tropical:  ## Tropical objects of the trained two-input networks (decision 008); writes runs/tropical/<commit>
+	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python scripts/tropical_objects.py
+
+check-polymake:  ## Recompute the dual subdivisions of make tropical with Polymake (adapters/oscar)
+	@test -f "runs/tropical/$(COMMIT)/polynomials.json" || { echo "no polynomials for $(COMMIT); run make tropical"; exit 1; }
+	docker build -t mangrove-tropicalnn:dev adapters/tropicalnn
+	docker run --rm $(TOOL_SANDBOX) --entrypoint julia \
+		-v "$(CURDIR)/adapters/oscar":/check:ro \
+		-v "$(CURDIR)/runs/tropical/$(COMMIT)":/in:ro -v "$(CURDIR)/runs/tropical/$(COMMIT)":/out \
+		mangrove-tropicalnn:dev /check/run.jl
 
 conform-report: suite-exists  ## Compare tool results with the oracle; writes report.json and report.md
 	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python scripts/conformance_report.py

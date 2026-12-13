@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import time
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
 from itertools import combinations
@@ -54,7 +54,6 @@ __all__ = [
 
 _ZERO = Fraction(0)
 _ONE = Fraction(1)
-_BOTH_SIDES = 2
 
 type Pattern = tuple[tuple[bool, ...], ...]
 type AffineMap = tuple[tuple[tuple[Fraction, ...], ...], tuple[Fraction, ...]]
@@ -77,10 +76,32 @@ class Domain:
     dim: int
     extra: int
     constraints: tuple[Constraint, ...]
+    # a ↦ max ⟨a, x⟩ over the domain, where it has a closed form; None when it does not.
+    support: Callable[[Sequence[Fraction]], Fraction] | None = field(
+        default=None, compare=False, repr=False
+    )
 
     @property
     def n_vars(self) -> int:
         return self.dim + self.extra
+
+    def constant_side(self, a: Sequence[Fraction], c: Fraction) -> bool | None:
+        """Whether ``g(x) = ⟨a, x⟩ + c`` is positive everywhere on the domain (True), non-positive
+        everywhere (False), or neither, as far as can be told without an LP (None).
+
+        With ``h`` the support function, ``g`` ranges over ``[c - h(-a), c + h(a)]``. This settles
+        most neurons of a small neighbourhood with no LP. The two sides are the two branches of
+        ReLU, so a ``g ≥ 0`` that touches zero is left undecided: its inactive part is non-empty.
+        """
+        if not any(a):
+            return c > 0
+        if self.support is None:
+            return None
+        if c + self.support(a) <= 0:
+            return False
+        if c - self.support([-v for v in a]) > 0:
+            return True
+        return None
 
     @classmethod
     def whole_space(cls, n: int) -> Domain:
@@ -96,7 +117,11 @@ class Domain:
             e = tuple(_ONE if k == i else _ZERO for k in range(n))
             cons.append(Constraint(e, -lo, strict=False))  # x_i - lo ≥ 0
             cons.append(Constraint(tuple(-v for v in e), hi, strict=False))  # hi - x_i ≥ 0
-        return cls(f"[{lo},{hi}]^{n}", n, 0, tuple(cons))
+
+        def support(a: Sequence[Fraction]) -> Fraction:
+            return sum((v * (hi if v > 0 else lo) for v in a), _ZERO)
+
+        return cls(f"[{lo},{hi}]^{n}", n, 0, tuple(cons), support)
 
     @classmethod
     def l1_ball(cls, p: int, radius: Fraction) -> Domain:
@@ -125,17 +150,21 @@ class Domain:
         cons.append(
             Constraint(tuple(_ZERO if k < p else -_ONE for k in range(nv)), radius, strict=False)
         )
-        return cls(f"l1({p},{radius})", p, p, tuple(cons))
+
+        def support(a: Sequence[Fraction]) -> Fraction:  # the ℓ1 and ℓ∞ norms are dual
+            return radius * max(abs(v) for v in a)
+
+        return cls(f"l1({p},{radius})", p, p, tuple(cons), support)
 
 
 @dataclass(frozen=True, slots=True)
 class Region:
     """One non-empty activation region.
 
-    ``constraints`` are the network's inequalities only, over the domain's variables; intersect
-    with ``domain.constraints`` for the full description. ``affine_map`` is the network's exact
-    output map ``x ↦ A x + c`` on the region, and ``witness`` a point in it (interior if
-    full-dimensional).
+    ``constraints`` are the network's inequalities only, over the domain's variables, without those
+    the domain already implies; intersect with ``domain.constraints`` for the full description.
+    ``affine_map`` is the network's exact output map ``x ↦ A x + c`` on the region, and
+    ``witness`` a point in it (interior if full-dimensional).
     """
 
     pattern: Pattern
@@ -149,13 +178,28 @@ class Region:
 class Enumeration:
     domain: Domain
     regions: tuple[Region, ...]
-    cutting_neurons: frozenset[tuple[int, int]]
     lp_count: int
     seconds: float
 
     @property
     def full_dimensional(self) -> tuple[Region, ...]:
         return tuple(r for r in self.regions if r.full_dimensional)
+
+    @property
+    def cutting_neurons(self) -> frozenset[tuple[int, int]]:
+        """``(layer, neuron)`` pairs whose zero set passes through the domain's interior: both
+        states occur on full-dimensional regions.
+
+        Read off the patterns, not recorded while splitting: a hyperplane that coincides with an
+        earlier one splits no cell, yet its neuron does change state.
+        """
+        full = self.full_dimensional
+        return frozenset(
+            (k, j)
+            for k, first in enumerate(full[0].pattern if full else ())
+            for j, bit in enumerate(first)
+            if any(r.pattern[k][j] != bit for r in full)
+        )
 
 
 @dataclass(slots=True)
@@ -200,46 +244,35 @@ class _Context:
     budget: _Budget
 
 
-def _split(
-    part: _Part, a: tuple[Fraction, ...], c: Fraction, ctx: _Context
-) -> tuple[list[_Part], bool]:
-    """Split one piece by ``g = ⟨a, x⟩ + c``; return the non-empty children and whether g cuts it.
-
-    "Cuts" means both children are full-dimensional: the hyperplane passes through the interior.
-    """
+def _split(part: _Part, a: tuple[Fraction, ...], c: Fraction, ctx: _Context) -> list[_Part]:
+    """Split one piece by ``g = ⟨a, x⟩ + c``; return the non-empty children."""
     domain, budget = ctx.domain, ctx.budget
     pos = Constraint(a, c, strict=True)
     neg = Constraint(tuple(-v for v in a), -c, strict=False)
     v = pos.value(part.witness)
     children: list[_Part] = []
-    full_flags: list[bool] = []
     for bit, con in ((True, pos), (False, neg)):
         cons = (*part.constraints, con)
         on_this_side = v > 0 if bit else v <= 0
         if on_this_side and (not part.full or v != 0):
             # The witness lies on this side; if it was interior and v ≠ 0 it stays interior.
             children.append(_Part((*part.bits, bit), cons, part.witness, part.full))
-            full_flags.append(part.full)
             continue
         all_cons = (*domain.constraints, *cons)
         if part.full:
             res = margin(all_cons, domain.n_vars, all_strict=True, counter=budget.counter)
             if res.margin is not None and res.margin > 0 and res.witness is not None:
                 children.append(_Part((*part.bits, bit), cons, res.witness, True))
-                full_flags.append(True)
                 continue
         if part.full and not ctx.keep_lower_dimensional:
             continue
         if on_this_side:
             children.append(_Part((*part.bits, bit), cons, part.witness, False))
-            full_flags.append(False)
             continue
         ok, w = is_nonempty(all_cons, domain.n_vars, counter=budget.counter)
         if ok and w is not None:
             children.append(_Part((*part.bits, bit), cons, w, False))
-            full_flags.append(False)
-    cuts = len(full_flags) == _BOTH_SIDES and all(full_flags)
-    return children, cuts
+    return children
 
 
 def enumerate_regions(
@@ -271,10 +304,9 @@ def enumerate_regions(
         [[_ONE if i == j else _ZERO for j in range(net.input_dim)] for i in range(net.input_dim)]
     )
     cells = [_Cell((), (), res.witness, True, identity, QMatrix.zeros(net.input_dim, 1))]
-    cutting: set[tuple[int, int]] = set()
     ctx = _Context(domain, lower_dimensional, budget)
 
-    for depth, layer in enumerate(net.layers[:-1]):
+    for layer in net.layers[:-1]:
         new_cells: list[_Cell] = []
         for cell in cells:
             z_lin = layer.weight @ cell.m_lin
@@ -283,30 +315,26 @@ def enumerate_regions(
             z_c = z_off.column_values()
             parts = [_Part((), cell.constraints, cell.witness, cell.full)]
             for j in range(layer.out_dim):
+                side = domain.constant_side(z_rows[j], z_c[j])
+                if side is not None:
+                    for part in parts:
+                        part.bits = (*part.bits, side)
+                    continue
                 a = _pad(z_rows[j], nv)
                 next_parts: list[_Part] = []
                 for part in parts:
-                    children, cuts = _split(part, a, z_c[j], ctx)
-                    next_parts.extend(children)
-                    if cuts:
-                        cutting.add((depth, j))
+                    next_parts.extend(_split(part, a, z_c[j], ctx))
                 parts = next_parts
                 budget.check(len(new_cells) + len(parts))
             for part in parts:
-                mask = QMatrix(
-                    [
-                        [_ONE if (i == k and part.bits[i]) else _ZERO for k in range(layer.out_dim)]
-                        for i in range(layer.out_dim)
-                    ]
-                )
                 new_cells.append(
                     _Cell(
                         (*cell.pattern, part.bits),
                         part.constraints,
                         part.witness,
                         part.full,
-                        mask @ z_lin,
-                        mask @ z_off,
+                        z_lin.keep_rows(part.bits),
+                        z_off.keep_rows(part.bits),
                     )
                 )
         cells = new_cells
@@ -328,7 +356,6 @@ def enumerate_regions(
     return Enumeration(
         domain=domain,
         regions=tuple(regions),
-        cutting_neurons=frozenset(cutting),
         lp_count=budget.counter.count,
         seconds=time.monotonic() - start,
     )

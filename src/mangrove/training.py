@@ -6,15 +6,17 @@ the core library does not depend on it.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 
 import numpy as np
 import numpy.typing as npt
 import torch
 
-__all__ = ["ToyData", "accuracy", "build_mlp", "toy_dataset", "train"]
+__all__ = ["ToyData", "accuracy", "build_mlp", "scaled_split", "toy_dataset", "train"]
 
 type Array = npt.NDArray[np.float64]
+type Labels = npt.NDArray[np.float64] | npt.NDArray[np.int64]
 
 
 @dataclass(frozen=True)
@@ -36,7 +38,6 @@ def toy_dataset(
     Test points may fall outside the box; they are kept as they are, not clipped.
     """
     from sklearn.datasets import make_circles, make_moons  # noqa: PLC0415 (optional group)
-    from sklearn.model_selection import train_test_split  # noqa: PLC0415
 
     if name == "moons":
         x, y = make_moons(cfg.n_samples, noise=cfg.moons_noise, random_state=seed)
@@ -46,8 +47,17 @@ def toy_dataset(
         )
     else:
         raise ValueError(f"unknown dataset {name!r}")
+    return scaled_split(x, y, seed, cfg.test_fraction)
+
+
+def scaled_split(
+    x: Array, y: Labels, seed: int, test_fraction: float = 0.2
+) -> tuple[Array, Array, Array, Array]:
+    """A stratified split, with both parts scaled so the training part spans [-1, 1]^n."""
+    from sklearn.model_selection import train_test_split  # noqa: PLC0415 (optional group)
+
     x_tr, x_te, y_tr, y_te = train_test_split(
-        x, y, test_size=cfg.test_fraction, random_state=seed, stratify=y
+        x, y, test_size=test_fraction, random_state=seed, stratify=y
     )
     lo, hi = x_tr.min(axis=0), x_tr.max(axis=0)
     return 2 * (x_tr - lo) / (hi - lo) - 1, 2 * (x_te - lo) / (hi - lo) - 1, y_tr, y_te
@@ -64,22 +74,36 @@ def build_mlp(input_dim: int, width: int, depth: int) -> torch.nn.Sequential:
     return torch.nn.Sequential(*layers)
 
 
-def train(
-    model: torch.nn.Sequential, x: Array, y: Array, *, steps: int, learning_rate: float
+def train(  # noqa: PLR0913 (training settings, all named at the call)
+    model: torch.nn.Sequential,
+    x: Array,
+    y: Labels,
+    *,
+    steps: int,
+    learning_rate: float,
+    checkpoints: Collection[int] = (),
+    on_checkpoint: Callable[[int, torch.nn.Sequential], None] | None = None,
 ) -> torch.nn.Sequential:
-    """Full-batch Adam on the logistic loss: deterministic, with no batch order to record."""
+    """Full-batch Adam on the logistic loss: deterministic, with no batch order to record.
+
+    ``on_checkpoint(s, model)`` sees the model after ``s`` updates, for each ``s`` in
+    ``checkpoints``; observing the model does not change the training.
+    """
     xt = torch.tensor(x, dtype=torch.float32)
     yt = torch.tensor(y, dtype=torch.float32).unsqueeze(1)
     opt = torch.optim.Adam(model.parameters(), lr=learning_rate)
     loss_fn = torch.nn.BCEWithLogitsLoss()
-    for _ in range(steps):
-        opt.zero_grad()
-        loss_fn(model(xt), yt).backward()
-        opt.step()
+    for step in range(steps + 1):
+        if on_checkpoint is not None and step in checkpoints:
+            on_checkpoint(step, model)
+        if step < steps:
+            opt.zero_grad()
+            loss_fn(model(xt), yt).backward()
+            opt.step()
     return model
 
 
-def accuracy(model: torch.nn.Sequential, x: Array, y: Array) -> float:
+def accuracy(model: torch.nn.Sequential, x: Array, y: Labels) -> float:
     with torch.no_grad():
         logits = model(torch.tensor(x, dtype=torch.float32)).squeeze(1)
     return float(((logits > 0).numpy() == y.astype(bool)).mean())

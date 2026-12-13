@@ -8,6 +8,8 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
+import matplotlib.pyplot as plt
+import numpy as np
 import pytest
 
 from _reference import seeded_torch_mlp
@@ -16,6 +18,7 @@ from mangrove.plot.conformance import conformance_chart
 from mangrove.plot.explorer import colour_stops, explorer_html
 from mangrove.plot.palette import DARK, LIGHT, Mode, oklab_lightness
 from mangrove.plot.regions import phantom_audit, region_figure, region_geometry
+from mangrove.plot.study import Panel, Series, line_panels
 
 RECORD = Path(__file__).resolve().parents[1] / "docs" / "decisions" / "007-visual-design.md"
 
@@ -177,3 +180,23 @@ def test_explorer_is_self_contained_and_lists_every_region() -> None:
     data = json.loads(re.search(r'id="data">(.*?)</script>', page, re.S).group(1))  # type: ignore[union-attr]
     assert len(data["regions"]) == g.activation_regions
     assert len({r["piece"] for r in data["regions"]}) == g.pieces
+
+
+def test_study_panels_place_step_zero_left_of_the_log_axis() -> None:
+    steps = [0, 1, 10, 100]
+    series = Series("E1", 1, steps, [3.0, 2.0, 1.0, 2.0], [2.5] * 4, [3.5] * 4, dashed=True)
+    fig = line_panels(
+        [Panel("Training points", "cuts", (series,))],
+        LIGHT,
+        title="t",
+        xlabel="step",
+        caption="c",
+        columns=1,
+        steps=True,
+    )
+    (ax,) = fig.axes
+    x = ax.lines[0].get_xdata()
+    assert 0 < float(np.asarray(x)[0]) < 1
+    assert ax.lines[0].get_color() == LIGHT.layers[1]
+    assert not fig.legends  # one series needs no legend
+    plt.close(fig)

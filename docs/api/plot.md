@@ -6,4 +6,8 @@
 
 ::: mangrove.plot.conformance
 
+::: mangrove.plot.tropical
+
+::: mangrove.plot.study
+
 ::: mangrove.plot.palette
