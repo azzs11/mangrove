@@ -1,6 +1,6 @@
 # Certified counts
 
-You do not have to trust Mangrove's counts. It can write a certificate that a separate program of about 130 lines
+“Trust me, I counted them” is not a proof. So Mangrove can write a certificate that a separate program of about 130 lines
 checks, using nothing but Python's own fractions.
 
 ```python

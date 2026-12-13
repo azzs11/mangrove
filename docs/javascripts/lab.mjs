@@ -1,9 +1,9 @@
-// The lab: trains a network in the page and draws its exact regions (decision 010).
+// The lab: trains a network in the page and draws its exact regions.
 // Geometry comes from lab-core.mjs and drawing from view.mjs.
 import { Trainer, TooManyRegions, dataset, toDocument } from "./lab-core.mjs";
 import { calm, draggable, draw, onTheme, scene } from "./view.mjs";
 
-const DATA = { moons: "Moons", circles: "Circles", spirals: "Spirals", xor: "XOR" };
+const DATA = { moons: "Two moons", circles: "An atoll", spirals: "Spirals", xor: "Chequers" };
 const DEFAULTS = { data: "circles", depth: 2, width: 4, bits: 20, seed: 28 };
 const LIMITS = { depth: [1, 3], width: [2, 8], bits: [0, 20], seed: [0, 9999] };
 const STOP = 3000;
@@ -28,7 +28,7 @@ function template(s) {
   return `
   <div class="lab-stage">
     <canvas class="lab-plot" tabindex="0" role="img" aria-label="Linear regions of the network on the square from -1 to 1. Use the arrow keys to move between regions."></canvas>
-    <p class="lab-key"><span class="k-boundary">decision boundary</span><span class="k-crease">crease</span><span class="k-phantom">phantom edge</span></p>
+    <p class="lab-key"><span class="k-boundary">coast, where the answer flips</span><span class="k-crease">a real fold</span><span class="k-phantom">a phantom edge</span><span class="k-marks">× belongs on land, ○ at sea</span></p>
   </div>
   <div class="lab-side">
     <div class="lab-buttons"><button class="md-button md-button--primary" data-do="play">Train</button><button class="md-button" data-do="reset">New network</button><button class="md-button" data-do="tilt">3D view</button></div>
@@ -176,7 +176,7 @@ class Lab {
   describe() {
     const s = this.shapes[this.selected];
     if (!s) {
-      this.out.detail.innerHTML = "Point at a region to see which neurons are on and the formula the network computes there.";
+      this.out.detail.innerHTML = "Point at a region and it will tell you its entire personality. It is one line of algebra.";
       return;
     }
     const size = this.shapes.filter((t) => t.piece === s.piece).length;
@@ -184,11 +184,11 @@ class Lab {
     const flat = s.map[0] === 0 && s.map[1] === 0;
     const formula = flat ? `${f(s.map[2])} (constant)` : `${f(s.map[0])} x₁ + ${f(s.map[1])} x₂ + ${f(s.map[2])}`.replaceAll("+ -", "− ");
     this.out.detail.innerHTML = `<b>f(x) = ${formula}</b>Neurons on (1) and off (0), by layer: <code>${s.pattern.join(" · ")}</code>` +
-      (size > 1 ? `<span>One of ${size} activation regions that share this formula. Counting patterns counts them ${size} times.</span>` : "");
+      (size > 1 ? `<span>It has ${size - 1} twin${size > 2 ? "s" : ""} with the same formula, next door or near it. Whether that makes ${size} regions or one depends on whom you ask.</span>` : "");
   }
 
   draw() {
-    if (this.scene) this.hit = draw(this.canvas, this.scene, { ...this.view, selected: this.selected });
+    if (this.scene) this.hit = draw(this.canvas, this.scene, { ...this.view, selected: this.selected, dots: this.view.pitch === 0 });
   }
 
   tilt() {

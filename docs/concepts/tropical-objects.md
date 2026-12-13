@@ -1,5 +1,8 @@
 # Tropical objects
 
+Tropical mathematics replaces addition with “take the larger one” and multiplication with addition. It sounds like a dare. It
+is also, exactly, what a ReLU network does all day.
+
 A ReLU network is a difference `N = F − G` of two convex functions, each a maximum of affine
 functions ([tropical form](exact-networks.md#tropical-form)). This page is about the geometry of `F`
 and `G`, computed by `mangrove.dual`.

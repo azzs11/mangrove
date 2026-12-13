@@ -1,9 +1,11 @@
 # Checking other tools against the exact oracle
 
+Put several region counters in a room, give them the same network, and see who agrees. Nobody seems to have tried it, which is
+usually a sign that it will be interesting.
+
 Every tool in this field reports region counts, and almost none has been checked against another
 tool (see the [survey](../research/prior-art.md)). The conformance harness runs three of them on
-the same networks and compares each with the exact oracle on its own terms
-([decision 006](../decisions/006-conformance-harness.md)).
+the same networks and compares each with the exact oracle on its own terms.
 
 ## Like with like
 

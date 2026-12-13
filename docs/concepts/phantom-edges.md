@@ -1,6 +1,8 @@
 # Phantom edges: where activation regions and linear regions part
 
-The region figure (decision 007) draws three kinds of line over the network's output:
+Some borders on the map separate a country from itself. This page is about why, and how to prove it.
+
+The region figure draws three kinds of line over the network's output:
 
 - the **decision boundary** `f = 0`;
 - **creases**, where neighbouring activation regions compute different affine maps, so the

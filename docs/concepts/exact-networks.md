@@ -29,7 +29,7 @@ activation patterns agree point by point. The regions of the restricted network 
 original regions cut by the subspace.
 
 This is why local counts stay tractable for 784-dimensional MNIST inputs: counting regions in a
-P-dimensional neighbourhood is a P-dimensional problem (decision 003, section 3.0). The directions
+P-dimensional neighbourhood is a P-dimensional problem. The directions
 are float64 orthonormal vectors converted exactly. The estimator being audited and the exact oracle
 use the same numbers, so they look at the same neighbourhood.
 

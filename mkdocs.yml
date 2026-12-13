@@ -1,4 +1,4 @@
-# Documentation site (decision 007). Build with `make docs`; the output goes to site/.
+# Documentation site. Build with `make docs`; the output goes to site/.
 site_name: Mangrove
 site_description: Exact ground truth for the linear-region structure of ReLU networks.
 docs_dir: docs
@@ -8,7 +8,9 @@ exclude_docs: |
 
 theme:
   name: material
-  # The system sans, as decision 007 asks: no web fonts are fetched.
+  logo: images/mark.svg
+  favicon: images/mark.svg
+  # Typefaces are served from docs/fonts; none are fetched from elsewhere.
   font: false
   palette:
     - media: "(prefers-color-scheme: light)"
@@ -87,24 +89,12 @@ nav:
   - Study:
       - Protocol: study/protocol.md
       - Results: study/results.md
-  - Decisions:
-      - 000 Contribution: decisions/000-contribution.md
-      - 001 Development environment: decisions/001-dev-environment.md
-      - 002 Architecture seam: decisions/002-architecture-seam.md
-      - 003 Scope: decisions/003-scope.md
-      - 004 Exact representation: decisions/004-exact-representation.md
-      - 005 Region enumeration: decisions/005-region-enumeration.md
-      - 006 Conformance harness: decisions/006-conformance-harness.md
-      - 007 Visual design: decisions/007-visual-design.md
-      - 008 Tropical objects: decisions/008-tropical-objects.md
-      - 009 Licence and name: decisions/009-licence-and-name.md
-      - 010 Interactive site and extensions: decisions/010-interactive-site-and-extensions.md
-      - 011 Certified counts: decisions/011-certified-counts.md
   - Research:
       - Prior art: research/prior-art.md
   - API:
       - Exact arithmetic and networks: api/exact.md
       - Regions and polyhedra: api/regions.md
+      - mangrove.kinetics: api/kinetics.md
       - Tropical form and exchange: api/tropical.md
       - Conformance: api/conformance.md
       - Figures: api/plot.md

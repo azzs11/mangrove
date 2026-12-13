@@ -5,10 +5,25 @@
 // Seen from above (pitch 0) the landscape is the map, so tilting turns one into the other.
 import { pieces, regions, snap, toPoint } from "./lab-core.mjs";
 
-const COLOURS = { // decision 007: diverging output fill; layers[0] is the one accent used on the plot
-  default: { neg: [37, 125, 224], mid: [239, 239, 239], pos: [236, 70, 71], ink: "#191919", ink2: "#6e6e6e", paper: "#fffdf8", mark: "#f47230" },
-  slate: { neg: [51, 140, 237], mid: [56, 56, 56], pos: [235, 98, 99], ink: "#f4f2fb", ink2: "#a39fb8", paper: "#0d0621", mark: "#e76624" },
+// Chart colours: the sea is palest where it is deepest, the strip between the tides is green,
+// land is buff. Knots are [height / largest height, colour]; the two at 0 meet under the coastline.
+const CHART = {
+  default: { knots: [[-1, "#f1f6f0"], [-0.4, "#bcdde2"], [0, "#7fb9c9"], [0, "#a8bd78"], [0.14, "#ecd994"], [1, "#d79a3c"]], quiet: ["#eef4ee", "#b7d3ae"], ink: "#1d2a33", soft: "#586872", paper: "#f1f6f0", note: "#a60f66" },
+  slate: { knots: [[-1, "#0c1a21"], [-0.4, "#143542"], [0, "#2a6475"], [0, "#54682f"], [0.14, "#5f5327"], [1, "#b07a2a"]], quiet: ["#12242c", "#345443"], ink: "#efe8d2", soft: "#a3b0ae", paper: "#0c1a21", note: "#ff86c8" },
 };
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const mix = (p, q, t) => {
+  const [u, v] = [channels(p), channels(q)];
+  return `rgb(${u.map((x, i) => Math.round(x + (v[i] - x) * t)).join()})`;
+};
+function tint(knots, v) {
+  const t = Math.max(-1, Math.min(1, v));
+  const half = t < 0 ? knots.filter((k) => k[0] < 0 || k === knots[2]) : knots.slice(3);
+  const i = Math.max(1, half.findIndex((k) => k[0] >= t));
+  const [[v0, c0], [v1, c1]] = [half[i - 1], half[i]];
+  return mix(c0, c1, (t - v0) / (v1 - v0));
+}
+
 export const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const onTheme = (f) =>
   new MutationObserver(f).observe(document.body, { attributeFilter: ["data-md-color-scheme"] });
@@ -57,6 +72,9 @@ function camera(w, h, { yaw = 0, pitch = 0, zoom = 1, cx = 0.5, cy = 0.5 }) {
   };
 }
 
+/** A height as text: two decimals while the whole landscape is still low, one after that. */
+export const sounding = (v, bound) => Math.abs(v).toFixed(bound < 3 ? 2 : 1);
+
 /** Draws a scene on a canvas and returns a function from canvas coordinates to a region index. */
 export function draw(canvas, sc, o = {}) {
   const [w, h] = [canvas.clientWidth, canvas.clientHeight];
@@ -67,18 +85,13 @@ export function draw(canvas, sc, o = {}) {
     canvas.height = Math.round(h * dpr);
   }
   const ctx = canvas.getContext("2d");
-  const c = COLOURS[document.body.dataset.mdColorScheme] ?? COLOURS.default;
+  const c = CHART[document.body.dataset.mdColorScheme] ?? CHART.default;
   const cam = camera(w, h, o);
   const height = 0.62;
   const lift = (v) => (height * v) / sc.bound;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  const rgb = (v) => `rgb(${v.map(Math.round).join()})`;
-  const colour = (v) => {
-    const t = Math.min(1, Math.abs(v) / sc.bound);
-    const end = v < 0 ? c.neg : c.pos;
-    return rgb(c.mid.map((m, i) => m + (end[i] - m) * t));
-  };
+  const colour = (v) => tint(c.knots, v / sc.bound);
   const line = (pts, style, width, dash = []) => {
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p)));
@@ -93,6 +106,7 @@ export function draw(canvas, sc, o = {}) {
   const order = sc.shapes.map((_, i) => i).sort((a, b) => cam.depth(sc.shapes[b].centre) - cam.depth(sc.shapes[a].centre));
   const drawn = [];
   const found = [];
+  const numbers = [];
   for (const i of order) {
     const s = sc.shapes[i];
     const f = ([x, y]) => s.map[0] * x + s.map[1] * y + s.map[2];
@@ -103,8 +117,8 @@ export function draw(canvas, sc, o = {}) {
     const hi = Math.max(...s.values);
     let fill = colour(lo);
     if (o.plain) {
-      const t = 0.05 + (0.4 * s.on) / Math.max(1, o.plain);
-      fill = rgb(c.mid.map((m, k) => m + (c.neg[k] - m) * t));
+      const t = s.on / Math.max(1, o.plain);
+      fill = mix(...c.quiet, t);
     } else if (hi - lo > 1e-9 * sc.bound) {
       // Screen position is S = A p + t on this facet, so the gradient of f on screen is A^-T ∇f.
       const [q, qx, qy] = [at([0, 0]), at([1, 0]), at([0, 1])];
@@ -116,7 +130,10 @@ export function draw(canvas, sc, o = {}) {
         const p = pts[s.values.indexOf(lo)];
         fill = ctx.createLinearGradient(...p, p[0] + t * g[0], p[1] + t * g[1]);
         fill.addColorStop(0, colour(lo));
-        if (lo < 0 && hi > 0) fill.addColorStop(-lo / (hi - lo), colour(0));
+        for (const [v, tone] of c.knots) {
+          const at01 = (v * sc.bound - lo) / (hi - lo);
+          if (at01 > 0 && at01 < 1) fill.addColorStop(at01, tone);
+        }
         fill.addColorStop(1, colour(hi));
       }
     }
@@ -133,7 +150,7 @@ export function draw(canvas, sc, o = {}) {
     for (const ends of o.plain ? [] : s.phantoms) {
       const e = ends.map(at);
       line(e, fill, 2.5); // cover the crease, then dash
-      line(e, o.glow ? c.mark : c.ink2, o.glow ? 2.5 : 1.25, o.glow ? [6, 5] : [4, 4]);
+      line(e, c.note, o.glow ? 2.5 : 1.25, o.glow ? [6, 5] : [4, 4]);
     }
     if (!o.plain) {
       const ends = [];
@@ -147,29 +164,62 @@ export function draw(canvas, sc, o = {}) {
       if (ends.length === 2) line(ends, c.ink, 3);
     }
     if (o.dots !== false) {
-      for (const d of s.dots) {
+      for (const d of s.dots) { // land: a cross; sea: a ring. Told apart by shape, not only by colour.
+        const [x, y] = at(d);
         ctx.beginPath();
-        ctx.arc(...at(d), 3, 0, 7);
-        ctx.fillStyle = rgb(d[2] ? c.pos : c.neg);
-        ctx.fill();
-        ctx.strokeStyle = c.paper;
-        ctx.lineWidth = 1;
+        if (d[2]) {
+          ctx.moveTo(x - 3.2, y - 3.2);
+          ctx.lineTo(x + 3.2, y + 3.2);
+          ctx.moveTo(x + 3.2, y - 3.2);
+          ctx.lineTo(x - 3.2, y + 3.2);
+        } else ctx.arc(x, y, 3.1, 0, 7);
+        ctx.strokeStyle = c.ink;
+        ctx.lineWidth = 1.5;
         ctx.stroke();
       }
     }
+    if (o.soundings) numbers.push([s, pts, at(s.centre)]);
     if (o.lit?.has(i)) found.push(at(s.centre));
+  }
+  // Heights at the middle of each region, as a chart prints soundings. Small regions go without.
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const [s, pts, p] of numbers) {
+    const area = Math.abs(pts.reduce((sum, [x, y], k) => {
+      const [u, v] = pts[(k + 1) % pts.length];
+      return sum + x * v - u * y;
+    }, 0)) / 2;
+    if (area < 1500) continue;
+    const v = s.map[0] * s.centre[0] + s.map[1] * s.centre[1] + s.map[2];
+    ctx.font = `italic ${Math.min(22, 11 + area / 2500)}px "IM Fell English", serif`;
+    ctx.fillStyle = c.ink;
+    ctx.globalAlpha = 0.8;
+    ctx.fillText(sounding(v, sc.bound), ...p);
+    ctx.globalAlpha = 1;
   }
   for (const p of found) {
     ctx.beginPath();
     ctx.arc(...p, 4, 0, 7);
-    ctx.fillStyle = c.mark;
+    ctx.fillStyle = c.note;
     ctx.fill();
   }
   if (chosen) {
     const pts = drawn.find(([i]) => i === o.selected)[1];
     line([...pts, pts[0]], c.ink, 2.5);
   }
-  return (p) => drawn.findLast(([, pts]) => inside(pts, p))?.[0] ?? -1;
+  const hit = (p) => drawn.findLast(([, pts]) => inside(pts, p))?.[0] ?? -1;
+  // The height under a canvas point: undo the facet's own projection.
+  hit.height = (p) => {
+    const s = sc.shapes[hit(p)];
+    if (!s) return null;
+    const at = (q) => cam.at(q, lift(s.map[0] * q[0] + s.map[1] * q[1] + s.map[2]));
+    const [q, qx, qy] = [at([0, 0]), at([1, 0]), at([0, 1])];
+    const [a, b, d, e] = [qx[0] - q[0], qy[0] - q[0], qx[1] - q[1], qy[1] - q[1]];
+    const [u, v] = [p[0] - q[0], p[1] - q[1]];
+    const det = a * e - b * d;
+    return (s.map[0] * (e * u - b * v) + s.map[1] * (a * v - d * u)) / det + s.map[2];
+  };
+  return hit;
 }
 
 /** Turns a landscape by dragging. `view` has yaw and pitch; `changed` redraws. */

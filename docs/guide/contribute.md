@@ -8,7 +8,7 @@ make check   # lint, types and tests, as CI runs them
 make docs    # this site, into site/
 ```
 
-Everything runs in a container without network access, so nothing is installed on your machine.
+Everything runs in a container with no network access, so it cannot install things on your machine or phone home about you.
 
 ## Find your way
 
@@ -24,13 +24,13 @@ Everything runs in a container without network access, so nothing is installed o
 
 ## Three rules
 
-1. **Exact means exact.** No floating point in anything that decides a count.
-2. **A check comes with the change.** Compare with an independent method: brute force on tiny networks, another
+1. **Exact means exact.** If a floating-point number decides a count, it is a bug, however good it looks.
+2. **Bring a witness.** Every change arrives with a check against something independent: brute force on tiny networks, another
    tool, or a hand-worked example. After changing `lab-core.mjs`, run `node tests/lab.test.mjs`.
-3. **Numbers come from scripts.** Any number in these pages names the script and commit that produced it.
+3. **Numbers come from scripts.** A number on these pages can tell you which script and commit it came from. If you find one that
+   cannot, that is a very good first issue.
 
-Larger choices get a short [decision record](../decisions/000-contribution.md) first: the options, what others did,
-and why one was chosen.
+For anything larger, open an issue first: the options, what others did, and which one you would choose.
 
 ## Where help is most useful
 

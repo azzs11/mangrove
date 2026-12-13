@@ -1,12 +1,12 @@
 # Counting linear regions exactly
 
-"How many linear regions does this network have?" has no single answer. Stargalla, Hertrich and
+"How many linear regions does this network have?" sounds like a question with an answer. It has six. Stargalla, Hertrich and
 Reichman (NeurIPS 2025, arXiv:2505.16716) give six inequivalent definitions and prove
 
     R6 ≤ R5 ≤ R4 ≤ R3 ≤ R2 ≤ R1.
 
 Mangrove computes R1, R2, R4, R5 and R6 exactly, and the interval [R4, R2] for R3. No finite
-algorithm is known for R3. Decision [005](../decisions/005-region-enumeration.md) records why the
+algorithm is known for R3. The
 method below was chosen.
 
 ## Activation regions (R1, R2)
