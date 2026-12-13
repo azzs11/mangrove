@@ -55,6 +55,7 @@ def test_a_line_leaves_through_a_corner() -> None:
     film = region_events(shallow((1, 1, -1)), shallow((1, 1, -3)))
     (event,) = film.events
     assert event.after <= Q(1, 2) <= event.before
+    assert event.before - event.after <= Q(1, 2**24)
     assert event.died == {((True,),)}
     assert film.counts == (2, 1)
 
@@ -85,6 +86,7 @@ def test_an_irrational_moment() -> None:
 
     (event,) = region_events(net(0), net(1)).events
     assert (event.after + 2) ** 2 < 6 < (event.before + 2) ** 2
+    assert event.before - event.after <= Q(1, 2**24)
     assert event.born == {((True,), (True,))}
 
 

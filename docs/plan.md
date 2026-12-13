@@ -130,7 +130,7 @@ question can be answered exactly, and most of the extensions follow from it.
 | | Extension | The new part | Done when |
 |---|---|---|---|
 | E0 | **Certified counts** (built) | A region count that a separate 130-line program can confirm | The checker accepts correct files and rejects tampered ones |
-| E1 | **Films** (core built) | Every birth and death of a region while the weights move in a straight line, with proof that none is missed | Films agree with the enumerator between all events, on random and trained networks, and play in the lab |
+| E1 | **Films** ([play one](lab/films.md)) | Every birth and death of a region while the weights move in a straight line, with proof that none is missed | Films agree with the enumerator between all events, on random and trained networks, and play in the lab |
 | E2 | **What checkpoints miss** | The share of region changes that a study sampling every *k* steps cannot see | A protocol fixed in advance has been run on the study's two-input networks |
 | E3 | **Anatomy of rounding** | Rounding the weights is also a straight motion, so the damage can be listed event by event, with the exact area where the two networks disagree | Areas match hand-worked cases and a second method, and a protocol fixed in advance has been run |
 | E4 | **Hard exams for verifiers** | Questions whose exact answer is known and whose margin can be set as small as we like, on trained networks | Two verifiers have sat the exam, and every wrong answer has an exact certificate and has been reported to its authors |
@@ -144,7 +144,7 @@ most expensive and the first to be dropped.
 **How films work.** On a fixed activation pattern every fold is a line whose coefficients are polynomials in time. The
 structure can change only when three lines of one region meet, which is a root of a determinant. Roots are isolated
 exactly, so "nothing happened in between" is a theorem and not an impression. The argument is in
-`src/mangrove/kinetics.py`. It needs two inputs; networks with more are studied on planes through their input space.
+[`mangrove.kinetics`](api/kinetics.md). It needs two inputs; networks with more are studied on planes through their input space.
 
 **How each one is tested.**
 

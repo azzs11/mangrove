@@ -1,3 +1,3 @@
-# mangrove.kinetics
+# Region events
 
 ::: mangrove.kinetics

@@ -16,6 +16,7 @@
   --ink: #1d2a33;
   --soft: #4d5d67;
   --note: #a60f66;
+  --born: #2f6b2c;
 }
 [data-md-color-scheme="slate"] {
   --deep: #0c1a21;
@@ -25,6 +26,7 @@
   --ink: #efe8d2;
   --soft: #a9b5b2;
   --note: #ff86c8;
+  --born: #9fd67c;
 }
 [data-md-color-scheme="default"],
 [data-md-color-scheme="slate"] {
@@ -145,12 +147,28 @@
 .lab-key .k-marks::before { display: none; }
 .lab-detail b, .lab-detail span { display: block; }
 
+/* The film player: chart and remarks above, the strip of events below. */
+.mg-film { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem 1.8rem; margin: 1.5rem 0 2.5rem; padding-block: 1.2rem; border-block: 2.5px solid var(--ink); }
+.film-chart canvas { display: block; width: 100%; aspect-ratio: 1; border: 2px solid var(--ink); box-sizing: border-box; }
+.film-side { display: flex; flex-direction: column; justify-content: space-between; }
+.md-typeset .film-sum { margin: 0; font-family: var(--head); font-variation-settings: "wdth" 84; font-weight: 750; font-size: 1.25rem; line-height: 1.12; max-width: 16rem; }
+.film-sum b { font-family: var(--chart); font-weight: 400; font-size: 3.4rem; line-height: 0.9; font-variant-numeric: lining-nums; }
+.film-sum b:first-child { color: var(--note); }
+.film-gap { font-family: var(--chart); font-style: italic; font-size: 1rem; }
+.film-gap input { display: block; width: 100%; accent-color: var(--note); }
+.md-typeset .film-note { margin: 0; min-height: 6.6em; }
+.film-buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.md-typeset .film-buttons .md-button { cursor: pointer; font-size: 0.7rem; }
+.film-strip { position: relative; grid-column: 1 / -1; }
+.film-strip canvas { display: block; width: 100%; height: 6rem; }
+.film-strip input { display: block; width: 100%; margin: 0; accent-color: var(--ink); }
+
 /* The front page. `breakout` spans the window; bands alternate between sea, deep water and land. */
 .breakout { width: 100vw; margin-left: calc(50% - 50vw); }
 .md-main:has(.mg-hero) { overflow-x: clip; }
 .md-main:has(.mg-hero) :is(.md-main__inner, .md-content__inner) { margin-top: 0; padding-top: 0; }
 .md-main:has(.mg-hero) .md-content__inner::before { display: none; }
-.mg-hero { position: relative; height: min(90vh, 50rem); overflow: hidden; background: var(--shoal); }
+.mg-hero { position: relative; height: min(90vh, 50rem); min-height: 39rem; overflow: hidden; background: var(--shoal); }
 .mg-hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: pan-y; }
 .hero-text { position: relative; pointer-events: none; max-width: 61rem; height: 100%; margin: auto; padding: 2.6rem 1.2rem 0; }
 .hero-text a { pointer-events: auto; }
@@ -159,7 +177,7 @@
 .hero-text h1 .word:last-child { display: table; }
 .hero-text h1 i { font-style: normal; }
 .md-typeset .hero-text p { max-width: 19rem; margin: 0 0 1rem; font-size: 0.86rem; line-height: 1.5; }
-.md-typeset .hero-readout { position: absolute; left: 1.2rem; bottom: 6.2rem; margin: 0; max-width: none; font-family: var(--chart); font-style: italic; font-size: 1.15rem; }
+.md-typeset .hero-readout { margin: 0; font-family: var(--chart); font-style: italic; font-size: 1.15rem; }
 .md-typeset .hero-text .scrawl { position: absolute; right: 1.5rem; top: 2.2rem; max-width: 10rem; text-align: right; }
 /* A coast made only of straight pieces, like everything else here. */
 .coast { height: 5.5rem; margin-top: -5.5rem; position: relative; pointer-events: none; }
@@ -198,10 +216,11 @@
 
 @media (max-width: 60em) {
   .mg-lab { grid-template-columns: minmax(0, 1fr); padding: 0.8rem; }
+  .mg-film { grid-template-columns: minmax(0, 1fr); }
   .mg-hero { height: 94vh; }
   .hero-text { padding-top: 1.6rem; }
   .md-typeset .hero-text .scrawl { display: none; }
-  .md-typeset .hero-readout { right: 1.2rem; bottom: 5.4rem; padding: 0.2rem 0.5rem; background: var(--deep); border: 1.5px solid var(--ink); font-size: 0.9rem; }
+  .md-typeset .hero-readout { position: absolute; left: 1.2rem; right: 1.2rem; max-width: none; bottom: 5.4rem; padding: 0.2rem 0.5rem; background: var(--deep); border: 1.5px solid var(--ink); font-size: 0.9rem; }
   .mg-story { display: block; }
   .story-stage { top: 2.6rem; height: 50vh; z-index: 1; background: var(--deep); border-bottom: 2px solid var(--ink); }
   .story-stage canvas { width: min(100%, 42vh); }

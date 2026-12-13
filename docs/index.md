@@ -42,6 +42,12 @@ hide:
 <div class="mg-lab"></div>
 </div>
 
+<h2 class="section-title" id="films">What the photographs missed</h2>
+
+<p class="prose">Most studies save a network every so often and compare the pictures. Here is everything that happened in between, found exactly. Slide the cameras apart and see how little is left. <a href="lab/films/">How it works.</a></p>
+
+<div class="mg-film"></div>
+
 <h2 class="section-title" id="why">Why would anyone do this</h2>
 
 <div class="prose" markdown>

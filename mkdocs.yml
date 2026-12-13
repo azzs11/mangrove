@@ -55,6 +55,8 @@ extra_javascript:
     type: module
   - path: javascripts/story.mjs
     type: module
+  - path: javascripts/film.mjs
+    type: module
   - javascripts/mathjax.js
   - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js
 
@@ -74,7 +76,9 @@ plugins:
 
 nav:
   - Home: index.md
-  - Lab: lab/index.md
+  - Lab:
+      - Train a network: lab/index.md
+      - Films: lab/films.md
   - Guide:
       - Use it on your network: guide/start.md
       - Improve it: guide/contribute.md
@@ -94,7 +98,7 @@ nav:
   - API:
       - Exact arithmetic and networks: api/exact.md
       - Regions and polyhedra: api/regions.md
-      - mangrove.kinetics: api/kinetics.md
+      - Region events: api/kinetics.md
       - Tropical form and exchange: api/tropical.md
       - Conformance: api/conformance.md
       - Figures: api/plot.md

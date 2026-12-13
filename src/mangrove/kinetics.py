@@ -44,6 +44,7 @@ type _Poly = flint.fmpq_poly
 type _Line = tuple[_Poly, _Poly, _Poly]  # a x + b y + c, coefficients polynomial in t
 type _Point = tuple[Fraction, Fraction]
 
+_RESOLUTION = Fraction(1, 2**24)  # longest interval reported for an event
 _SIDES = ((1, 0, 1), (-1, 0, 1), (0, 1, 1), (0, -1, 1))  # times the half width in the last entry
 
 
@@ -280,7 +281,8 @@ class _Motion:
 class Event:
     """One moment at which regions appear or vanish, the only one in ``(after, before)``.
 
-    ``after == before`` when the moment is a rational number that was met exactly.
+    The interval is at most ``2^-24`` long. ``after == before`` when the moment is a rational number
+    that was met exactly.
     """
 
     after: Fraction
@@ -355,6 +357,8 @@ def region_events(start: ExactMLP, end: ExactMLP, half_width: Fraction = Fractio
         elif order == 0:
             born, died = _patterns(right) - _patterns(left), _patterns(left) - _patterns(right)
             if born or died:
+                while a.hi - a.lo > _RESOLUTION:
+                    a.halve()
                 events.append(Event(a.lo, a.hi, born, died))
         else:
             t, cells = between(a, b)

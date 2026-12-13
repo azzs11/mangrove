@@ -77,12 +77,15 @@ export function regions(net, limit = 1500) {
       pattern: [],
     },
   ];
+  cells[0].lines.forEach((l, i) => (l.id = i)); // film-core.mjs needs to know which line an edge is on
+  let known = 4;
   let scale = 1n;
   const step = 1n << BigInt(net.bits);
   for (const layer of net.layers.slice(0, -1)) {
     const next = [];
     for (const cell of cells) {
       const z = affine(layer, cell.maps, scale);
+      z.forEach((l, j) => (l.id = known + j));
       let parts = [{ verts: cell.verts, lines: cell.lines, bits: [] }];
       for (const line of z) {
         const out = [];
@@ -108,6 +111,7 @@ export function regions(net, limit = 1500) {
       }
     }
     cells = next;
+    known += layer.b.length;
     scale *= step;
   }
   const last = net.layers[net.layers.length - 1];
