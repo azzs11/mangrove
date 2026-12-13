@@ -3,6 +3,8 @@
 Writes report.json (one finding per case, tool and mode) and report.md (summary and every
 disagreement) next to the suite. A case a tool should have run but has no result for is a
 failure (F), so a crashed or stopped run is never silently dropped.
+
+With a folder as argument it only redraws the charts from the report.json there.
 """
 
 from __future__ import annotations
@@ -59,7 +61,33 @@ def applies(tool: str, case: Case) -> bool:
     return tool in case.tools
 
 
+def draw(folder: Path, commit: str, findings: list[Finding]) -> None:
+    """Write report-light.svg and report-dark.svg."""
+    present = {(f.tool, f.mode) for f in findings}
+    rows = [
+        (label, Counter[str](f.outcome for f in findings if (f.tool, f.mode) == key))
+        for key, label in LABELS.items()
+        if key in present
+    ]
+    caption = f"{len({f.case for f in findings})} cases; suite and oracle at {commit[:12]}"
+    # A fixed hash salt and no date keep each SVG byte-identical between runs of the same data.
+    plt.rcParams["svg.hashsalt"] = "mangrove"
+    for name, palette in (("light", LIGHT), ("dark", DARK)):
+        fig = conformance_chart(rows, palette, caption=caption)
+        fig.savefig(folder / f"report-{name}.svg", metadata={"Date": None})
+        plt.close(fig)
+
+
+def redraw(folder: Path) -> int:
+    """The charts again from a saved report.json, without computing anything."""
+    saved = json.loads((folder / "report.json").read_text(encoding="utf-8"))
+    draw(folder, saved["commit"], [Finding(**f) for f in saved["findings"]])
+    return 0
+
+
 def main() -> int:
+    if len(sys.argv) > 1:
+        return redraw(Path(sys.argv[1]))
     commit = os.environ.get("MANGROVE_COMMIT", "unknown")
     base = ROOT / "runs" / "conformance" / commit
     suite, out = base / "suite", base / "out"
@@ -116,21 +144,7 @@ def main() -> int:
     lines[6:6] = ["![Outcome per case](report-light.svg)", ""]
     (base / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    rows = [
-        (
-            LABELS[(tool, mode)],
-            Counter[str](f.outcome for f in findings if (f.tool, f.mode) == (tool, mode)),
-        )
-        for tool, _, modes in results
-        for mode in modes
-    ]
-    caption = f"{len({f.case for f in findings})} cases; suite and oracle at {commit[:12]}"
-    # A fixed hash salt and no date keep each SVG byte-identical between runs of the same data.
-    plt.rcParams["svg.hashsalt"] = "mangrove"
-    for name, palette in (("light", LIGHT), ("dark", DARK)):
-        fig = conformance_chart(rows, palette, caption=caption)
-        fig.savefig(base / f"report-{name}.svg", metadata={"Date": None})
-        plt.close(fig)
+    draw(base, commit, findings)
     print((base / "report.md").relative_to(ROOT))
     return 0
 

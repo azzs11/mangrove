@@ -86,7 +86,7 @@ and they are the reason two honest people can count the same network and disagre
 |---|---|
 | Region counts, certificates, tropical objects | Working and tested |
 | Films | Working for networks with two inputs |
-| Comparison with other tools | All four have sat the exam; marks follow once the unexplained answers are understood |
+| Comparison with other tools | [Done](docs/concepts/conformance-results.md): four programs, 77 networks, no disagreement left unexplained |
 | The study of regions during training | [Rules fixed in advance](docs/study/protocol.md), not run yet |
 | Release on PyPI | Not yet |
 

@@ -89,12 +89,14 @@ nav:
       - Phantom edges: concepts/phantom-edges.md
       - Tropical objects: concepts/tropical-objects.md
       - Certified counts: concepts/certificates.md
-      - Conformance: concepts/conformance.md
+      - Checking other tools: concepts/conformance.md
+      - What happened when the tools met: concepts/conformance-results.md
   - Study:
       - Protocol: study/protocol.md
       - Results: study/results.md
   - Research:
       - Prior art: research/prior-art.md
+      - Conformance report: research/conformance/report.md
   - API:
       - Exact arithmetic and networks: api/exact.md
       - Regions and polyhedra: api/regions.md

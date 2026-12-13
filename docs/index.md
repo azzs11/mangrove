@@ -65,7 +65,7 @@ on the way. I also [wrote down how I would judge the answer](study/protocol.md) 
 </div>
 
 <ul class="onward">
-<li><a href="concepts/conformance/"><b>What happened when the tools met</b><span>they did not all get on</span></a></li>
+<li><a href="concepts/conformance-results/"><b>What happened when the tools met</b><span>they did not all get on</span></a></li>
 <li><a href="guide/start/"><b>Point it at your own network</b><span>PyTorch in, exact numbers out</span></a></li>
 <li><a href="lab/"><b>A bigger boat</b><span>the lab, with things to try</span></a></li>
 <li><a href="guide/contribute/"><b>Fix something</b><span>there is a list</span></a></li>

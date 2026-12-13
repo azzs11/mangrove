@@ -1,7 +1,7 @@
 # Checking other tools against the exact oracle
 
 Put several region counters in a room, give them the same network, and see who agrees. Nobody seems to have tried it, which is
-usually a sign that it will be interesting.
+usually a sign that it will be interesting. It was: [here is what happened](conformance-results.md).
 
 Every tool in this field reports region counts, and almost none has been checked against another
 tool (see the [survey](../research/prior-art.md)). The conformance harness runs four of them on
@@ -59,8 +59,8 @@ Both are exact, so a vertex flagged by them is wrong whatever floating-point typ
 For a partition of a slice there is a simpler invariant: the regions tile it, so their areas sum
 to the slice's area and none is empty. The SplineCam comparison reports the empty regions and
 the fraction of the slice covered whenever either is off. On the hand-built two-cones network,
-where several lines meet at the origin, SplineCam returns 16 regions. 12 of them have zero area,
-and together they cover half the slice.
+where several lines meet at the origin, SplineCam returns 16 regions where there are 6, and
+10 of the 16 have zero area.
 
 ## Checking the oracle itself
 

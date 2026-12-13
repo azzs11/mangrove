@@ -89,7 +89,7 @@ def conformance_chart(
         labelcolor=mode.ink,
     )
     ax.set_title(
-        "Outcome per case, by tool and mode", loc="left", color=mode.ink, fontsize=11, pad=34
+        "Outcome per case, by tool and mode", loc="left", color=mode.ink, fontsize=11, pad=44
     )
     fig.text(0.01, 0.01, caption, color=mode.ink_secondary, fontsize=7)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
