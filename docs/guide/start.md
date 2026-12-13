@@ -38,9 +38,9 @@ print(counts.r2, "activation regions,", counts.r4, "pieces of the function")
 Save a network from the [lab](../lab/index.md), or with `mangrove.io.save`, and ask from the shell:
 
 ```sh
-python -m mangrove count network.json             # every definition, side by side
-python -m mangrove certify network.json           # a count with its proof
-python -m mangrove film before.json after.json    # every change between two networks
+mangrove count network.json             # every definition, side by side
+mangrove certify network.json           # a count with its proof
+mangrove film before.json after.json    # every change between two networks
 ```
 
 `--box 3/2` works on a larger square. Fractions are welcome here.

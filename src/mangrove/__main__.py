@@ -1,4 +1,4 @@
-"""The command line: ``python -m mangrove count network.json``.
+"""The command line: ``mangrove count network.json``, or ``python -m mangrove`` without the script.
 
 Networks are read from Mangrove's exchange format, which the lab page and `mangrove.io.save` write.
 PyTorch checkpoints are not read here, because a pickled module can run code when it is loaded.

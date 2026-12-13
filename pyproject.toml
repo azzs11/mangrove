@@ -1,5 +1,5 @@
 [project]
-# "mangrove" is taken on PyPI; the import name is still mangrove (decision 009).
+# "mangrove" is taken on PyPI; the import name is still mangrove.
 name = "mangrove-tropical"
 version = "0.0.0"
 description = "Exact ground truth for neural-network region complexity"
@@ -12,15 +12,19 @@ dependencies = [
     # compatible with 2.x, so the major version is capped.
     "pycddlib>=3.0.2,<4",
     "numpy>=2.0",
-    # Static figures (decision 007).
+    # Static figures.
     "matplotlib>=3.10",
     "pydantic>=2.14",
-    # Exact rational matrices in C (decision 004, A).
+    # Exact rational matrices in C.
     "python-flint>=0.9,<0.10",
     "safetensors>=0.8",
-    # CPU-only builds; see [tool.uv.sources] below (decision 004, D).
+    # CPU-only builds; see [tool.uv.sources] below.
     "torch>=2.15,<2.16",
 ]
+
+[project.scripts]
+# Same entry point as `python -m mangrove`.
+mangrove = "mangrove.__main__:main"
 
 [dependency-groups]
 dev = [
@@ -33,7 +37,7 @@ dev = [
 study = [
     "scikit-learn>=1.8",
 ]
-# The documentation site (decision 007): mkdocs-material, API pages from the docstrings.
+# The documentation site: mkdocs-material, API pages from the docstrings.
 docs = [
     "mkdocs-material>=9.6",
     "mkdocstrings[python]>=0.30",
@@ -41,7 +45,7 @@ docs = [
 
 [tool.uv]
 default-groups = ["dev", "study", "docs"]
-# Everything runs in the Linux container (decision 001), so the lock only resolves Linux.
+# Everything runs in the Linux container, so the lock only resolves Linux.
 environments = ["sys_platform == 'linux'"]
 
 [tool.uv.sources]
@@ -79,8 +83,8 @@ strict = true
 files = ["src", "tests", "scripts", "benchmarks"]
 
 [[tool.mypy.overrides]]
-# pycddlib, python-flint and scikit-learn ship no type information.
-module = ["cdd", "cdd.*", "flint", "flint.*", "sklearn", "sklearn.*"]
+# pycddlib, python-flint, scikit-learn and SciPy ship no type information.
+module = ["cdd", "cdd.*", "flint", "flint.*", "scipy", "scipy.*", "sklearn", "sklearn.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

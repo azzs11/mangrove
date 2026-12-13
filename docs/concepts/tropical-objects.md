@@ -15,7 +15,12 @@ fixed, `F` and `G` are affine, so each region names one monomial of `F` and one 
 monomial that matters is named by some region, because it wins on an open set and an open set
 meets a full-dimensional region. The lists are therefore never longer than the number of regions.
 
-How much shorter than the full expansion: TBD (measured in P5, `scripts/tropical_objects.py`).
+How much shorter than the full expansion, on the twelve trained two-input networks of `make tropical`
+(commit `f016939`, `runs/tropical/<commit>/summary.json`): with one hidden layer the expansion is already
+small (16 monomials of `G` against 11 that matter at width 4, 32 against 16 at width 8). With two hidden
+layers of width 4 it has 11,664 monomials of `G` against 33 that matter (two moons), and 36,864 against
+37 (two circles). Every other network went past the budget of 100,000 monomials, while at most 195
+monomials matter in any of them.
 
 ## Newton polygon and dual subdivision
 
