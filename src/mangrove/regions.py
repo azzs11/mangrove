@@ -49,6 +49,7 @@ __all__ = [
     "enumerate_regions",
     "function_pieces",
     "realise_sign_sequence",
+    "zero_set_condition",
     "zero_set_rank",
 ]
 
@@ -591,3 +592,21 @@ def zero_set_rank(net: ExactMLP, signs: Sequence[int]) -> int:
     """
     maps = _signed_preactivations(net, signs)
     return rank([maps[i][0] for i, s in enumerate(signs) if s == 0], net.input_dim)
+
+
+def zero_set_condition(net: ExactMLP, signs: Sequence[int]) -> Fraction | None:
+    """Condition number ``‖A‖∞ ‖A⁻¹‖∞`` of the equations that determine a vertex, exactly.
+
+    Its inverse is the relative size of the smallest change of ``A`` that makes the system singular,
+    that is, makes the zero sets parallel. ``None`` if ``A`` is singular already or not square.
+    """
+    maps = _signed_preactivations(net, signs)
+    rows = [maps[i][0] for i, s in enumerate(signs) if s == 0]
+    n = net.input_dim
+    if len(rows) != n or rank(rows, n) < n:
+        return None
+    norms = (
+        max(sum((abs(v) for v in row), _ZERO) for row in m)
+        for m in (rows, QMatrix(rows).inverse().rows())
+    )
+    return next(norms) * next(norms)

@@ -4,7 +4,7 @@ Put several region counters in a room, give them the same network, and see who a
 usually a sign that it will be interesting.
 
 Every tool in this field reports region counts, and almost none has been checked against another
-tool (see the [survey](../research/prior-art.md)). The conformance harness runs three of them on
+tool (see the [survey](../research/prior-art.md)). The conformance harness runs four of them on
 the same networks and compares each with the exact oracle on its own terms.
 
 ## Like with like
@@ -21,7 +21,8 @@ The tools do not count the same thing, so each is compared with the exact quanti
   agree.
 - **canonicalpoly** returns the vertices of the canonical polyhedral complex, cut by every
   neuron and by the decision boundary. The oracle computes the same vertices exactly, as the
-  vertices of its region closures, with the sign of every neuron at each one.
+  vertices of its region closures, with the sign of every neuron at each one. Vertices are matched by
+  those signs, because two of them can lie closer together than any sensible tolerance.
 
 ## Classes
 
@@ -32,8 +33,11 @@ A difference is classified by a check whenever one exists:
   hyperplanes, dead neurons) and the tool assumes general position.
 - **N, numerical:** everything missed or added is thinner than the tool's tolerance. The test
   uses the exact ℓ∞ inradius ρ, which brackets the Euclidean inradius r used by floating-point
-  tools: ρ ≤ r ≤ √n ρ.
+  tools: ρ ≤ r ≤ √n ρ. For a vertex, the test is its distance from the exact position, or the exact
+  condition number of its equations: if rounding the weights to float32 can already make them
+  singular, no float32 solver can be expected to find the vertex.
 - **F, failure:** a crash or timeout on a generic case.
+- **E, proven error:** an exact check, described below, shows that the tool's answer is wrong.
 - **U, unexplained:** none of the above. Each one is investigated by hand.
 
 ## Certificates for a vertex that should not exist
@@ -67,14 +71,17 @@ regions on a box are the cells of one hyperplane arrangement.
 algorithm, working from vertices instead of LPs. Cells and regions must correspond one to one, and
 no difference is excused as numerical or degenerate.
 
-## Adapter bugs
+## When it was our fault
 
-Three apparent disagreements were adapter bugs, not tool bugs, which is why each adapter is
+Four apparent disagreements were bugs on this side of the table, which is why each adapter is
 first run on cases with known answers:
 
 - SplineCam's region cycles are not always closed. Dropping a "repeated" last vertex removed a
   real one and put a triangle's centre on its edge.
 - canonicalpoly repeats each vertex once for every region around it, because its deduplication
   keys on tensors, which hash by identity.
+- The comparison used to pair each exact vertex with the first reported one near it. When two vertices
+  lay within the tolerance of each other it swapped them, and accused canonicalpoly of two wrong signs
+  each time. Two, every time, was the clue.
 - canonicalpoly needs float32 models. This is harmless here, because every suite weight is
   exactly a float32.

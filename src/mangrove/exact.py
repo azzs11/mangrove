@@ -150,6 +150,10 @@ class QMatrix:
     def scale(self, c: Scalar) -> QMatrix:
         return QMatrix._wrap(self._m * _to_fmpq(c))
 
+    def inverse(self) -> QMatrix:
+        """Exact inverse; raises ``ZeroDivisionError`` if the matrix is singular."""
+        return QMatrix._wrap(self._m.inv())
+
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, QMatrix):
             return NotImplemented

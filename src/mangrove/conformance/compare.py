@@ -30,6 +30,7 @@ from mangrove.regions import (
     enumerate_regions,
     function_pieces,
     realise_sign_sequence,
+    zero_set_condition,
     zero_set_rank,
 )
 
@@ -41,7 +42,7 @@ __all__ = [
     "compare_tropicalnn",
 ]
 
-type Outcome = Literal["agree", "D", "G", "N", "F", "U", "oracle-limit"]
+type Outcome = Literal["agree", "D", "G", "N", "F", "E", "U", "oracle-limit"]
 
 # HiGHSMode keeps a region only if its Euclidean Chebyshev inradius exceeds this
 # (TropicalNN.jl 784f199, src/polyhedra.jl: HIGHS_DEFAULT_TOL = 1e-6). Exact value of the float.
@@ -236,8 +237,9 @@ def compare_splinecam(
     return [Finding(*common, outcome, count, len(full), detail, run["seconds"])]
 
 
-# canonicalpoly works in float32 (machine epsilon about 1.2e-7); vertices are matched within
-# this relative ℓ∞ distance, and near-misses within 10 times it count as numerical.
+# canonicalpoly works in float32. A vertex must lie within this relative ℓ∞ distance of its exact
+# position, and one within 10 times it counts as numerical.
+FLOAT32_EPSILON = Fraction(1, 2**23)
 VERTEX_TOLERANCE = Fraction(1, 10**4)
 
 
@@ -262,51 +264,48 @@ def compare_canonicalpoly(
     if run["status"] != "ok":
         return [_failure(case, common, run, len(exact))]
 
-    tool = [(tuple(Fraction(c) for c in v["point"]), tuple(v["signs"])) for v in run["vertices"]]
-    unmatched_tool = list(range(len(tool)))
-    missing, wrong_signs = [], 0
-    for vertex in exact:
-        hit = next(
-            (i for i in unmatched_tool if _close(tool[i][0], vertex.point, VERTEX_TOLERANCE)),
-            None,
-        )
-        if hit is None:
-            missing.append(vertex.point)
-            continue
-        unmatched_tool.remove(hit)
-        wrong_signs += tool[hit][1] != vertex.signs
-    extra = [tool[i][0] for i in unmatched_tool]
+    # A vertex is determined by its sign sequence: the zeros name its equations. Matching by
+    # sequence keeps two vertices apart however close they lie; matching by position does not.
+    tool = {tuple(v["signs"]): tuple(Fraction(c) for c in v["point"]) for v in run["vertices"]}
+    oracle = {v.signs: v.point for v in exact}
+    near = 10 * VERTEX_TOLERANCE
+
+    def blurred(signs: tuple[int, ...]) -> bool:
+        """Whether float32 rounding of the equations can already make them singular."""
+        condition = zero_set_condition(case.network, signs)
+        return condition is not None and condition * len(exact[0].point) >= 1 / FLOAT32_EPSILON
+
+    shared = oracle.keys() & tool.keys()
+    misplaced = [s for s in shared if not _close(tool[s], oracle[s], VERTEX_TOLERANCE)]
+    missing = [s for s in oracle if s not in tool]
+    extra = [s for s in tool if s not in oracle]
     count = run["count"]
-    if not missing and not extra and not wrong_signs:
+    if not misplaced and not missing and not extra:
         return [Finding(*common, "agree", count, len(exact), "", run["seconds"])]
 
-    detail = f"missing {len(missing)}, extra {len(extra)}, wrong signs {wrong_signs}"
+    detail = f"missing {len(missing)}, extra {len(extra)}, misplaced {len(misplaced)}"
     # An extra vertex whose sign sequence no point of R^n carries is certified spurious by an
-    # exact LP, as opposed to a real vertex found at a slightly wrong position.
-    spurious = [
-        i for i in unmatched_tool if realise_sign_sequence(case.network, tool[i][1]) is None
-    ]
-    # A spurious vertex whose zero-set equations have rank below n came from a singular system
-    # solved without a rank test: the zero sets are parallel there and never meet.
-    singular = sum(
-        zero_set_rank(case.network, tool[i][1]) < case.network.input_dim for i in spurious
-    )
+    # exact LP. If its equations have rank below n, it came from a singular system solved without
+    # a rank test: the zero sets are parallel there and never meet.
+    spurious = [s for s in extra if realise_sign_sequence(case.network, s) is None]
+    singular = sum(zero_set_rank(case.network, s) < case.network.input_dim for s in spurious)
     if extra:
         detail += (
             f"; {len(spurious)} of the extra vertices certified spurious, {singular} of them"
             " from an exactly singular system"
         )
+    far = [s for s in misplaced if not _close(tool[s], oracle[s], near) and not blurred(s)]
+    lost = [s for s in missing if not blurred(s)]
     outcome: Outcome = "U"
     if case.kind == "hand":
         outcome = "G"
-    elif not wrong_signs:
-        near = 10 * VERTEX_TOLERANCE
-        exact_points = [v.point for v in exact]
-        if all(any(_close(t, e, near) for e in exact_points) for t in extra) and all(
-            any(_close(t, e, near) for t, _ in tool) for e in missing
-        ):
-            outcome = "N"
-            detail += "; every unmatched vertex is within 1e-3 of a vertex of the other set"
+    elif not extra and not far and not lost:
+        outcome = "N"
+        detail += "; each within 1e-3 of its place, or from equations float32 cannot tell from"
+        detail += " singular ones"
+    elif len(spurious) == len(extra) and not far:
+        # Each missing vertex is exact: its point carries its sequence, by construction.
+        outcome = "E"
     return [Finding(*common, outcome, count, len(exact), detail, run["seconds"])]
 
 

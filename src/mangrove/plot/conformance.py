@@ -18,7 +18,7 @@ from mangrove.plot.palette import Mode
 
 __all__ = ["OUTCOMES", "conformance_chart"]
 
-OUTCOMES = ("agree", "D", "G", "N", "F", "U", "oracle-limit")
+OUTCOMES = ("agree", "D", "G", "N", "F", "E", "U", "oracle-limit")
 # A segment narrower than this share of the axis cannot hold its count; the legend and the
 # report table carry it instead.
 MIN_LABELLED_SHARE = 0.04
@@ -29,6 +29,7 @@ NAMES = {
     "G": "G genericity",
     "N": "N numerical",
     "F": "F failure",
+    "E": "E proven error",
     "U": "U unexplained",
     "oracle-limit": "oracle limit",
 }
@@ -38,7 +39,9 @@ def conformance_chart(
     rows: Sequence[tuple[str, Mapping[str, int]]], mode: Mode, *, caption: str
 ) -> Figure:
     """``rows`` pairs a label ("TropicalNN.jl, exact") with outcome counts for that tool."""
-    colours = dict(zip(OUTCOMES, (mode.agree, *mode.classes), strict=True))
+    # A proven error takes the ink: the one thing in the chart that is certain and wrong.
+    hues = dict(zip((o for o in OUTCOMES if o != "E"), (mode.agree, *mode.classes), strict=True))
+    colours = {o: hues.get(o, mode.ink) for o in OUTCOMES}
     fig, ax = plt.subplots(figsize=(7.2, 0.5 * len(rows) + 1.6), facecolor=mode.surface)
     ax.set_facecolor(mode.surface)
     labels = [label for label, _ in rows]
@@ -54,7 +57,9 @@ def conformance_chart(
             ax.barh(y, n, left=left, height=0.56, color=colour, edgecolor=mode.surface, linewidth=2)
             if n / total >= MIN_LABELLED_SHARE:
                 # Dark ink on grey and on yellow (F); white on every other class colour.
-                ink = {"agree": mode.ink, "F": mode.on_yellow}.get(outcome, mode.on_fill)
+                ink = {"agree": mode.ink, "F": mode.on_yellow, "E": mode.surface}.get(
+                    outcome, mode.on_fill
+                )
                 ax.text(left + n / 2, y, str(n), ha="center", va="center", color=ink, fontsize=8)
             left += n
     ax.set_yticks(range(len(rows)), labels, color=mode.ink)

@@ -92,7 +92,8 @@ def main() -> int:
         "# Conformance report",
         "",
         f"Suite and oracle at commit `{commit}`. Classes: agree; D definition; G genericity;",
-        "N numerical; F failure; U unexplained; oracle-limit (the oracle hit its time limit).",
+        "N numerical; F failure; E proven error; U unexplained;",
+        "oracle-limit (the oracle hit its time limit).",
         "",
         "| Tool | Mode | Kind | " + " | ".join(OUTCOMES) + " |",
         "|---|---|---|" + "---|" * len(OUTCOMES),
@@ -112,7 +113,7 @@ def main() -> int:
         for f in findings
         if f.outcome != "agree"
     ] or ["None."]
-    lines[5:5] = ["![Outcome per case](report-light.svg)", ""]
+    lines[6:6] = ["![Outcome per case](report-light.svg)", ""]
     (base / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     rows = [

@@ -23,7 +23,7 @@ from mangrove.conformance.compare import (
 )
 from mangrove.conformance.suite import TOOLS, Case, Slice, iter_suite, write_case
 from mangrove.exact import QMatrix, fraction_to_string
-from mangrove.network import ExactMLP
+from mangrove.network import ExactMLP, Layer
 from mangrove.regions import Domain, complex_vertices, enumerate_regions, function_pieces
 
 F = Fraction
@@ -175,7 +175,10 @@ def canonicalpoly_result(net: ExactMLP, drop: int = 0, flip: bool = False) -> di
         {"point": [float(c) for c in v.point], "signs": list(v.signs)} for v in exact
     ]
     if flip:
-        verts[0]["signs"] = [-s for s in exact[0].signs]
+        # The last nonzero sign decides no other neuron, so no point can carry the new sequence.
+        signs = verts[0]["signs"]
+        k = max(i for i, s in enumerate(signs) if s)
+        signs[k] = -signs[k]
     run = {
         "mode": "float32",
         "status": "ok",
@@ -193,11 +196,37 @@ def test_canonicalpoly_agreement_and_differences(tmp_path: Path, seed: int) -> N
     (agree,) = compare_canonicalpoly(case, write(tmp_path, canonicalpoly_result(net)))
     assert agree.outcome == "agree"
     (missing,) = compare_canonicalpoly(case, write(tmp_path, canonicalpoly_result(net, drop=1)))
-    assert missing.outcome == "U"
-    assert "missing 1" in missing.detail
+    assert missing.outcome == "E"
+    assert "missing 1, extra 0" in missing.detail
     (signs,) = compare_canonicalpoly(case, write(tmp_path, canonicalpoly_result(net, flip=True)))
-    assert signs.outcome == "U"
-    assert "wrong signs 1" in signs.detail
+    assert signs.outcome == "E"
+    assert "missing 1, extra 1" in signs.detail
+
+
+def test_vertices_closer_than_the_tolerance_are_not_swapped(tmp_path: Path) -> None:
+    # y = 0 and y = x / 8 - 2^-20 cut x = 0 at two points 2^-20 apart, far below the tolerance.
+    # Paired by position, in the wrong order, they look like two vertices with wrong signs.
+    hidden = Layer(
+        QMatrix([[1, 0], [0, 1], [Fraction(-1, 8), 1]]), QMatrix.column([0, 0, Fraction(1, 2**20)])
+    )
+    net = ExactMLP((hidden, Layer(QMatrix([[1, 1, 1]]), QMatrix.column([1]))))
+    result = canonicalpoly_result(net)
+    for verts in (result["runs"][0]["vertices"], result["runs"][0]["vertices"][::-1]):
+        result["runs"][0]["vertices"] = verts
+        (finding,) = compare_canonicalpoly(make_case(net), write(tmp_path, result))
+        assert finding.outcome == "agree"
+
+
+def test_a_vertex_of_nearly_parallel_lines_is_numerical(tmp_path: Path) -> None:
+    # Two lines whose directions differ by 2^-24: float32 cannot tell them from parallel ones.
+    hidden = Layer(QMatrix([[1, 0], [1, Fraction(1, 2**24)]]), QMatrix.column([0, 1]))
+    net = ExactMLP((hidden, Layer(QMatrix([[1, 1]]), QMatrix.column([1]))))
+    exact = complex_vertices(net)
+    far = [i for i, v in enumerate(exact) if v.signs[:2] == (0, 0)]
+    result = canonicalpoly_result(net)
+    del result["runs"][0]["vertices"][far[0]]
+    (finding,) = compare_canonicalpoly(make_case(net), write(tmp_path, result))
+    assert finding.outcome == "N"
 
 
 def polypart_result(net: ExactMLP, h: Fraction) -> dict[str, Any]:
