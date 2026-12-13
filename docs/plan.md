@@ -3,7 +3,7 @@
 Mangrove computes the exact linear-region and tropical structure of trained ReLU networks, and uses
 it as ground truth to check the tools and measures the field already relies on.
 
-This plan is the living roadmap. Choices behind it are recorded in [`decisions/`](decisions/), and
+This plan is the living roadmap. Progress is tracked here, and
 the literature it rests on is summarised in [`research/prior-art.md`](research/prior-art.md).
 
 ## 1. Problem
@@ -22,7 +22,7 @@ Three things make the published numbers hard to trust:
 
 ## 2. Contribution
 
-Mangrove is an exact reference with four parts. The scope is set by decision record 000.
+Mangrove is an exact reference with four parts.
 
 1. **Exact oracle.** Region counts for a trained network on a bounded input box under each
    computable definition, in exact rational arithmetic throughout. The tropical layer (monomial
@@ -48,7 +48,7 @@ Mangrove is an exact reference with four parts. The scope is set by decision rec
 
 ## 4. Scope
 
-Two regimes, both exact (decision record 003):
+Two regimes, both exact:
 
 - **Global:** every region of a network on a bounded box, input dimension 2 to 6. Used for
   conformance and definition sensitivity.
@@ -67,8 +67,8 @@ Out for v1: convolutional and attention models, skip connections, leaky ReLU and
 
 Python owns the model, the exact polyhedral layer, the tropical objects and the analysis (PyTorch,
 exact rationals with python-flint, `pycddlib` ≥ 3 with GMP). Nothing in the package depends on Julia:
-Polymake recomputes the dual subdivisions as an independent check (decision records 002 and 008).
-Everything runs in a hardened Linux container (decision record 001).
+Polymake recomputes the dual subdivisions as an independent check.
+Everything runs in a hardened Linux container.
 
 ## 6. Phases
 
@@ -80,7 +80,7 @@ Everything runs in a hardened Linux container (decision record 001).
 | P3 | Conformance | At least three external tools run through adapters on a seeded network suite; disagreements classified |
 | P4 | Definition sensitivity and estimator audit | Protocol committed before any run; sweep over width, depth and training time; estimator error curves; the local-complexity phase claim re-tested in its original MNIST setting |
 | P5 | Tropical objects and figures | Newton polytope, dual subdivision and 2D region and boundary plots for trained networks |
-| P6 | Package, document, release | An interactive site a newcomer can follow (decision 010); installable; every figure and number reproducible from a tagged commit; optional short paper (JOSS or arXiv) |
+| P6 | Package, document, release | An interactive site a newcomer can follow; installable; every figure and number reproducible from a tagged commit; optional short paper (JOSS or arXiv) |
 | P7 | Extensions | Section 11, one at a time, each with its own survey, record and check |
 
 ## 7. Success criteria
@@ -123,15 +123,40 @@ and one re-tested published claim.
 
 ## 11. Extensions
 
-After the release, in this order. [Decision 010](decisions/010-interactive-site-and-extensions.md) gives the closest
-work found and the ideas that were dropped.
+Papers that count regions during training look at checkpoints, as if filming a football match with one photograph every
+ten minutes. The weights move in between, and nobody in the work found so far says what the regions do meanwhile. That
+question can be answered exactly, and most of the extensions follow from it.
 
-1. **Certified counts** ([decision 011](decisions/011-certified-counts.md)). Write a region count together with a certificate: an interior point of every
-   region, and proof that none is missing. Done when a checker of about a hundred lines, sharing no code with
-   Mangrove, accepts correct files and rejects tampered ones.
-2. **Geometry of quantisation.** Measure exactly how regions, phantom edges and the decision boundary change as
-   weights go from float32 to a few bits. Done when a protocol fixed in advance has been run on the study's
-   networks, including the exact area where the two networks disagree in two dimensions.
-3. **Topology of the boundary.** Count components and holes of the decision boundary exactly over training, and
-   compare them with those of the data. Done when the counts match hand-worked cases and the study's two-input
-   networks have been measured.
+| | Extension | The new part | Done when |
+|---|---|---|---|
+| E0 | **Certified counts** (built) | A region count that a separate 130-line program can confirm | The checker accepts correct files and rejects tampered ones |
+| E1 | **Films** (core built) | Every birth and death of a region while the weights move in a straight line, with proof that none is missed | Films agree with the enumerator between all events, on random and trained networks, and play in the lab |
+| E2 | **What checkpoints miss** | The share of region changes that a study sampling every *k* steps cannot see | A protocol fixed in advance has been run on the study's two-input networks |
+| E3 | **Anatomy of rounding** | Rounding the weights is also a straight motion, so the damage can be listed event by event, with the exact area where the two networks disagree | Areas match hand-worked cases and a second method, and a protocol fixed in advance has been run |
+| E4 | **Hard exams for verifiers** | Questions whose exact answer is known and whose margin can be set as small as we like, on trained networks | Two verifiers have sat the exam, and every wrong answer has an exact certificate and has been reported to its authors |
+| E5 | **A coastline's biography** | Islands and lakes of the decision boundary appearing, merging and closing, as events on a film | Counts match hand-worked cases and Euler's formula at every event |
+| E6 | **A checker that is itself proved** | The theorem behind E0, and its checker, verified in Lean 4 | Lean accepts the theorem and the checker agrees with E0's on every test file |
+
+**Order and stop rules.** E1 comes first because E2, E3 and E5 are built on it. E2 stops if fewer than one change in a
+hundred is invisible at the checkpoint spacing papers use; that is then the result. E4 stops after two tools. E6 is the
+most expensive and the first to be dropped.
+
+**How films work.** On a fixed activation pattern every fold is a line whose coefficients are polynomials in time. The
+structure can change only when three lines of one region meet, which is a root of a determinant. Roots are isolated
+exactly, so "nothing happened in between" is a theorem and not an impression. The argument is in
+`src/mangrove/kinetics.py`. It needs two inputs; networks with more are studied on planes through their input space.
+
+**How each one is tested.**
+
+- *A second opinion.* Nothing is checked only by the code that produced it: the enumerator checks films, a sampling
+  bound checks areas, the standalone checker checks certificates.
+- *Changes that should change nothing.* Run a film backwards, reorder the neurons, or double one neuron and halve what
+  reads it. The events must be the same.
+- *Sabotage.* Break the code on purpose, one line at a time, and require a test to notice.
+
+**Closest work found.** Films: polyhedral complexes and arrangements at fixed weights (Grigsby and Lindsey), chambers
+of parameter space for shallow networks (arXiv 2210.00176), partitions drawn at checkpoints (arXiv 2310.12977). Rounding:
+equivalence of two networks (arXiv 2112.06582) and exact integration over regions (arXiv 2611.34085). Verifiers: a soundness
+benchmark (arXiv 2412.03154) and floating-point attacks (arXiv 2003.03021, 2506.01054); ours would add exact answers on both
+sides of the threshold. Proofs: rational certificates (arXiv 2512.24339) and TorchLean (arXiv 2602.22631), neither about
+complete region counts. This rests on a few searches and abstracts. Each extension starts with a proper survey.
