@@ -112,6 +112,22 @@ Rounding such a coefficient *up* can only make an upper bound larger. A larger u
 rounding may cost a few more cuts but can never prove something false. The chord is safe for the same reason: any
 steeper line through `(l, 0)` is above `relu` as well.
 
+**What it buys.** Time to the exact maximum on a box of side 0.4 around a test point, for banknote classifiers with four
+inputs and two or three hidden layers. "Over 120" means that visiting every region was stopped after 120 seconds.
+
+| Hidden layers | Regions in the box | Visiting every region | Search | Checking the proof |
+|---|---|---|---|---|
+| 2 × 16 | 120 | 1.1 s | 0.03 s | 0.01 s |
+| 2 × 32 | 879 | 18.9 s | 0.1 s | 0.03 s |
+| 2 × 128 | not known | over 120 s | 1.0 s | 0.5 s |
+| 3 × 32 | 555 | 33.1 s | 0.3 s | 0.2 s |
+| 3 × 128 | not known | over 120 s | 5.8 s | 4.3 s |
+
+Where both finish they give the same fraction. The same benchmark proves property 3 of the aircraft collision-avoidance network
+[ACAS Xu](https://arxiv.org/abs/1702.01135) 1_1, with five inputs and six layers of 50, on its whole box: `min_j (y_j − y_0) ≤
+−1/1000` takes 122 seconds to prove and 91 to check, with a certificate of 62 kB. (`make bench-search` at `de4604d`, one
+process on a laptop that was also busy with something else.)
+
 **Where floating point is used.** To choose where to cut and what to look at first. Choosing badly wastes time.
 
 ## What it does not cover

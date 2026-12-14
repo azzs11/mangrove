@@ -2,6 +2,7 @@
 
     python scripts/verifier_exam.py build            # write the exam: ONNX, VNN-LIB, truth
     python scripts/verifier_exam.py grade <tool>     # mark results/<tool>/*.json against the truth
+    python scripts/verifier_exam.py table            # the results page's tables, from the reports
 
 Output: runs/study/<commit>/exam/{onnx/, vnnlib/, networks/, certificates/, instances.csv,
 truth.json, report-<tool>.json}. Each box has a certificate of its exact maximum, confirmed by
@@ -24,7 +25,7 @@ from typing import Any
 
 import numpy as np
 import torch
-from study_common import SAFETY_SECONDS, study_dir, write_json
+from study_common import ROOT, SAFETY_SECONDS, study_dir, write_json
 from study_global import split
 
 from mangrove.certificate import certify_maximum
@@ -223,11 +224,31 @@ def mark(tool: str) -> int:
     return 0
 
 
+def tables() -> int:
+    """Markdown tables from the published reports, so no number on the page is typed by hand."""
+    for path in sorted((ROOT / "docs" / "research" / "exam").glob("report-*.json")):
+        report = json.loads(path.read_text())
+        print(f"\n{report['tool']}, graded by {report['graded_by'][:7]}\n")
+        print("| Margin | Right | Wrong verdict | Right verdict, bad point | No answer |")
+        print("|---|---|---|---|---|")
+        for k in EXPONENTS:
+            rows = [r for r in report["by_margin"] if r["k"] == k]
+            print(f"| 2^-{k} | " + " | ".join(str(sum(r[v] for r in rows)) for v in KINDS) + " |")
+        wrong = [w for w in report["wrong"] if w["kind"] == "wrong verdict"]
+        # |tau - M| in units of 2^-23 |M|, about one step between neighbouring float32 outputs.
+        steps = [abs(Fraction(w["threshold"]) / Fraction(w["maximum"]) - 1) * 2**23 for w in wrong]
+        print(f"\n{len(wrong)} wrong verdicts; margins in float32 steps of the output:")
+        print(f"largest {float(max(steps)):.3g}, above one step {sum(s > 1 for s in steps)}")
+    return 0
+
+
 def main() -> int:
     if sys.argv[1:2] == ["build"]:
         return build()
     if sys.argv[1:2] == ["grade"] and len(sys.argv[2:]) == 1:
         return mark(sys.argv[2])
+    if sys.argv[1:2] == ["table"]:
+        return tables()
     print(__doc__)
     return 2
 

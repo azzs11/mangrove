@@ -101,6 +101,7 @@ nav:
       - What checkpoints miss: study/checkpoints.md
       - Anatomy of rounding: study/rounding.md
       - Hard exams for verifiers: study/verifiers.md
+      - Two verifiers sit the exam: study/verifiers-results.md
   - Research:
       - Prior art: research/prior-art.md
       - Conformance report: research/conformance/report.md

@@ -129,11 +129,11 @@ question can be answered exactly, and most of the extensions follow from it.
 
 | | Extension | The new part | Done when |
 |---|---|---|---|
-| E0 | **Certified counts** (built) | A region count that a separate 150-line program can confirm | The checker accepts correct files and rejects tampered ones |
+| E0 | **Certificates** (built) | A region count, or the largest output on a box, that a separate short program can confirm. Large boxes are searched, not enumerated: on ACAS Xu network 1_1, property 3 on its full box takes about two minutes to prove and 91 seconds to check, `make bench-search` at `de4604d` | The checkers accept correct files and reject tampered ones |
 | E1 | **Films** ([play one](lab/films.md); done: on 72 straight motions between checkpoints of 12 trained networks, 317 events, the enumerator agrees in every interval, `make films` at `30a2b7e`) | Every birth and death of a region while the weights move in a straight line, with proof that none is missed | Films agree with the enumerator between all events, on random and trained networks, and play in the lab |
 | E2 | **What checkpoints miss** ([protocol](study/checkpoints.md)) | The share of region changes that a study sampling every *k* steps cannot see | A protocol fixed in advance has been run on the study's two-input networks |
 | E3 | **Anatomy of rounding** ([protocol](study/rounding.md)) | Rounding the weights is also a straight motion, so the damage can be listed event by event, with the exact area where the two networks disagree | Areas match hand-worked cases and a second method, and a protocol fixed in advance has been run |
-| E4 | **Hard exams for verifiers** ([protocol](study/verifiers.md)) | Questions whose exact answer is known and whose margin can be set as small as we like, on trained networks | Two verifiers have sat the exam, and every wrong answer has an exact certificate and has been reported to its authors |
+| E4 | **Hard exams for verifiers** ([protocol](study/verifiers.md), [results](study/verifiers-results.md); the authors are still to be told) | Questions whose exact answer is known and whose margin can be set as small as we like, on trained networks | Two verifiers have sat the exam, and every wrong answer has an exact certificate and has been reported to its authors |
 | E5 | **A coastline's biography** | Islands and lakes of the decision boundary appearing, merging and closing, as events on a film | Counts match hand-worked cases and Euler's formula at every event |
 | E6 | **A checker that is itself proved** | The theorem behind E0, and its checker, verified in Lean 4 | Lean accepts the theorem and the checker agrees with E0's on every test file |
 

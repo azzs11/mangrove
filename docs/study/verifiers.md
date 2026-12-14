@@ -1,6 +1,6 @@
 # Hard exams for verifiers: survey and protocol
 
-Fixed before any run. Extension E4 of the [plan](../plan.md#11-extensions). Changes after the first
+The results are [here](verifiers-results.md). Fixed before any run. Extension E4 of the [plan](../plan.md#11-extensions). Changes after the first
 run are listed under *Deviations*, with the reason.
 
 ## Question
