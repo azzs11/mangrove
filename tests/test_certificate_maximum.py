@@ -3,6 +3,7 @@
 import copy
 import importlib
 import json
+import random
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -11,7 +12,7 @@ from typing import Any
 import pytest
 
 from _reference import seeded_torch_mlp
-from mangrove.certificate import certify_maximum
+from mangrove.certificate import certify_maximum, certify_maximum_grid
 from mangrove.exam import box_maximum
 from mangrove.examples import concurrent_lines, two_cones
 from mangrove.io import Provenance, dumps
@@ -81,3 +82,52 @@ def test_altered_certificates_are_rejected() -> None:
     dropped = copy.deepcopy(good)  # a bound without its multipliers
     dropped["nodes"][leaf][2] = []
     assert rejected(net, dropped)
+
+
+def test_several_outputs_and_a_minimum() -> None:
+    # An ACAS Xu-shaped question: is there a point where output 0 is at most every other output?
+    net = ExactMLP.from_torch(seeded_torch_mlp((3, 6, 5, 3), 2))
+    objective = [
+        ((Fraction(-1), Fraction(1), Fraction(0)), Fraction(0)),
+        ((Fraction(-1), Fraction(0), Fraction(1)), Fraction(0)),
+    ]
+    lower, upper = [Fraction(-1, 2)] * 3, [Fraction(1, 2)] * 3
+    cert = json.loads(json.dumps(certify_maximum(net, lower, upper, objective)))
+    m = check_maximum.check(document(net), cert)
+
+    def value(x: list[Fraction]) -> Fraction:
+        y = net(x)
+        return min(sum((c * v for c, v in zip(cs, y, strict=True)), d) for cs, d in objective)
+
+    rng = random.Random(0)
+    for _ in range(2000):  # no point of the box does better, in exact arithmetic
+        x = [Fraction(rng.randint(-1000, 1000), 2000) for _ in range(3)]
+        assert value(x) <= m
+
+    skewed = copy.deepcopy(cert)  # weights that do not sum to one prove nothing
+    leaf = next(i for i, node in enumerate(skewed["nodes"]) if node[0] == "leaf")
+    skewed["nodes"][leaf][3] = ["1/1", "1/1"]
+    assert rejected(net, skewed)
+
+
+def test_grid_matches_the_whole_box() -> None:
+    net = ExactMLP.from_torch(seeded_torch_mlp((2, 5, 4, 1), 1))
+    whole = certificate(net, LOWER, UPPER)
+    grid = json.loads(json.dumps(certify_maximum_grid(net, LOWER, UPPER, (2, 3), workers=2)))
+    assert check_maximum.check_grid(document(net), grid) == Fraction(whole["maximum"])
+
+    missing = copy.deepcopy(grid)  # a cell left out leaves part of the box unexamined
+    missing["parts"].pop()
+    assert grid_rejected(net, missing)
+
+    moved = copy.deepcopy(grid)  # cuts that stop short of the box
+    moved["cuts"][0][-1] = str(Fraction(moved["cuts"][0][-1]) - Fraction(1, 10))
+    assert grid_rejected(net, moved)
+
+
+def grid_rejected(net: ExactMLP, cert: dict[str, Any]) -> bool:
+    try:
+        check_maximum.check_grid(document(net), cert)
+    except check_maximum.Rejected:
+        return True
+    return False

@@ -25,6 +25,20 @@ Read as abstracts and summaries on 2026-12-13.
   2506.01054) separate soundness for the real-valued model from soundness for the deployed float
   computation, and attack the second.
 
+Read in full on 2026-12-14:
+
+- **First three years of VNN-COMP** (Brix et al., STTT 2023, arXiv 2301.05815): where tools disagree
+  and no counterexample is offered, the result is decided by majority vote; the report proposes
+  asking for verifiable proofs of *holds* answers.
+- **relu-sat-bench** (Wurm, CPAIOR 2024, arXiv 2403.13441) knows both sides: networks are built by
+  hand from CNF formulas, with integer weights and a fixed margin, and the *holds* side rests on SAT
+  solvers agreeing. It found Marabou 2.0.0 answering *violated* on 17 instances that hold.
+- **FloatLib** (arXiv 2609.19352) replays the counterexamples submitted to VNN-COMP 2025 in exact
+  arithmetic and refutes 476 *holds* answers with them; it does not decide *holds* answers it
+  cannot refute.
+- **Rational certificates** (Gokavarapu, arXiv 2512.24339) describe Farkas certificates for
+  verification answers and a checker for them, worked on toy examples, without code or benchmarks.
+
 **Gap.** No benchmark found gives the exact answer on both sides of the threshold for ordinary
 trained networks, with a margin that can be set at will. Three searches found none; that is weak
 evidence of absence, not proof.
@@ -35,6 +49,12 @@ The model is the real-valued network whose weights are the exact float32 values,
 whose soundness the verifiers claim ("theoretical soundness" in Szász et al.). On a box `B` the
 activation regions of `f` are enumerated exactly, `f` is affine on each, and `M = max_B f` is the
 largest value at a vertex of a region, an exact rational with a point `x*` where it is reached.
+
+**Certified.** Each box also gets a [certificate of its maximum](../concepts/certificates.md#certified-maxima):
+Farkas multipliers proving `f ≤ M` on every region, and the point `x*`. The exam is built only if
+`checker/check_maximum.py`, which uses the Python standard library alone, accepts every one, and
+the certificates ship with the exam, so the truth of every question can be checked without
+trusting Mangrove.
 
 **Questions.** For a margin `δ > 0`, the question with `τ = M + δ s` *holds* (by `δ s`), and the
 question with `τ = M − δ s` is *violated*, with `x*` as an exact counterexample. The scale `s =

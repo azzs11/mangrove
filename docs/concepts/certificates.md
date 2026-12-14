@@ -48,7 +48,7 @@ The same tree proves the largest value of the output on a box `∏ [lower_k, upp
 question of the form "is `f ≤ t` on the box?" at once: yes exactly when the maximum `M` is at most `t`. A verifier
 that says *holds* can be checked against it, which is what [the verifier exam](../study/verifiers.md) needs.
 
-```python
+```py
 from mangrove.certificate import certify_maximum
 
 certificate = certify_maximum(net, lower, upper)  # lists of Fractions
@@ -67,6 +67,18 @@ points in the leaves, where `f ≤ M` already holds, and `f` is continuous.
 
 **`M` is reached.** The certificate names a point of the box, and the checker evaluates the network there in exact
 arithmetic and finds `M`.
+
+**Several outputs.** Verification properties are rarely about one output. ACAS Xu's property 3, for instance, is
+violated where output 0 is at most each of the others. Such an unsafe set is a list of conditions `h_j(y) ≥ 0`, each
+linear in the outputs, and it meets the box exactly when the largest value of `min_j h_j(f(x))` is at least 0. Pass
+the rows `(c_j, d_j)` of `h_j(y) = ⟨c_j, y⟩ + d_j` as `objective`. On a leaf the certificate then carries weights
+`μ_j ≥ 0` summing to 1, and the bound is shown for `Σ μ_j h_j`, which is never below `min_j h_j`. The weights are the
+dual of the linear program `max t` subject to `t ≤ h_j(x)`, so they exist whenever the bound is true.
+
+**Large boxes.** `certify_maximum_grid` cuts each axis into equal pieces and certifies every sub-box on its own, in
+parallel. The checker confirms that the cuts start and end at the box's faces and increase, and that the parts are
+exactly the grid's cells; the closed cells then cover the box, so the largest of the parts' maxima is the maximum on
+the box. A region that crosses a cut is examined once in each cell it meets, which costs time but not correctness.
 
 ## What it does not cover
 
