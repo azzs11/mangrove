@@ -1,6 +1,8 @@
 # Documentation site. Build with `make docs`; the output goes to site/.
 site_name: Mangrove
-site_description: Exact ground truth for the linear-region structure of ReLU networks.
+site_description: Exact, checkable ground truth for ReLU networks.
+site_url: https://azzs11.github.io/mangrove/
+repo_url: https://github.com/azzs11/mangrove
 docs_dir: docs
 strict: true
 exclude_docs: |
