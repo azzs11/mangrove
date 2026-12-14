@@ -1,5 +1,5 @@
 ---
-title: Mangrove
+title: Exact maps of ReLU networks
 hide:
   - navigation
   - toc
