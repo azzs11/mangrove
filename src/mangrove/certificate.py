@@ -211,10 +211,11 @@ def certify_maximum(
     solved = [_minimax(cell, h) for cell, h in found]
     best_index = max(range(len(solved)), key=lambda k: solved[k][0])
     best, point = solved[best_index][0], solved[best_index][1]
-    proofs = [_minimax(cell, [(a, c - best) for a, c in h])[2:] for cell, h in found]
+    # A leaf's dual already proves ``Σ μ_j h_j + Σ λ_i g_i = v ≤ M``, with ``v`` its own maximum;
+    # subtracting ``M`` changes only the constant, so the same multipliers serve against ``M``.
     for node in nodes:  # replace each leaf's index by its bound proof
         if node[0] == "leaf":
-            proof, weights = proofs[node[2]]
+            _, _, proof, weights = solved[node[2]]
             node[2:] = [proof, weights]
     return {
         "format": "mangrove.maximum-certificate",
