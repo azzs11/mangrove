@@ -1,9 +1,10 @@
 """Exam questions for neural-network verifiers with exactly known answers (extension E4).
 
-The protocol is docs/study/verifiers.md. A question asks whether ``f(x) ≤ τ`` for every ``x`` in
-a box. Its answer follows from the exact maximum ``M`` of ``f`` on the box: the property holds
-exactly when ``M ≤ τ``, and a point where ``f`` reaches ``M`` is a counterexample whenever
-``τ < M``.
+The protocol is docs/study/verifiers.md. A question asks whether some ``x`` in a box has
+``f(x) ≥ τ``, the unsafe set its VNN-LIB file states. Its answer follows from the exact maximum
+``M`` of ``f`` on the box: the property holds exactly when ``M < τ``, and a point where ``f``
+reaches ``M`` is a counterexample whenever ``τ ≤ M``. Questions never sit on that edge:
+``τ = M ± δ s`` with ``δ > 0``.
 
 **Why the maximum is exact.** The closures of the full-dimensional activation regions cover the
 box (the rest has no interior and lies in their closures), ``f`` is affine on each closure, and
@@ -131,7 +132,7 @@ def question(maximum: BoxMaximum, delta: Fraction, *, holds: bool) -> Question:
     """
     s = max(Fraction(1), abs(maximum.value))
     tau = float64(maximum.value + delta * s if holds else maximum.value - delta * s)
-    truth: Literal["holds", "violated"] = "holds" if maximum.value <= tau else "violated"
+    truth: Literal["holds", "violated"] = "holds" if maximum.value < tau else "violated"
     if (truth == "holds") != holds:
         raise ValueError("float64 rounding moved the threshold across the maximum")
     return Question(maximum.lower, maximum.upper, tau, truth, abs(tau - maximum.value) / s)
@@ -170,9 +171,9 @@ def wrong_because(
     )
     value = net(point)[0]
     if outside > 0:
-        side = "exceeds" if value > q.threshold else "does not exceed"
+        side = "reaches" if value >= q.threshold else "does not reach"
         return f"point outside the box by {float(outside):.3g}; there f {side} the threshold"
-    if value <= q.threshold:
+    if value < q.threshold:
         return f"point inside the box, but f(x) - threshold = {float(value - q.threshold):.3g}"
     return None
 
@@ -193,7 +194,8 @@ def grade(
     if point is None or len(point) != len(q.lower):
         return "wrong"
     inside = all(lo <= x <= hi for lo, x, hi in zip(q.lower, point, q.upper, strict=True))
-    return "correct" if inside and net(point)[0] > q.threshold else "wrong"
+    # The unsafe set is Y_0 >= tau, as the VNN-LIB file says, so a point on the threshold counts.
+    return "correct" if inside and net(point)[0] >= q.threshold else "wrong"
 
 
 def onnx_model(net: ExactMLP) -> bytes:

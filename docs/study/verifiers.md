@@ -77,7 +77,7 @@ max(1, |M|)` keeps the margin relative.
 | Answer | Exact truth *holds* | Exact truth *violated* |
 |---|---|---|
 | *holds* | correct | **wrong**: the certificate is `x*` with `f(x*) > τ`, evaluated exactly |
-| *violated* with `x` | **wrong** unless `f(x) > τ` exactly; the certificate is `f(x)` and `M` | correct if `f(x) > τ` exactly, else **wrong** |
+| *violated* with `x` | **wrong** unless `f(x) ≥ τ` exactly; the certificate is `f(x)` and `M` | correct if `f(x) ≥ τ` exactly, else **wrong** |
 | *unknown*, timeout, error | not wrong | not wrong |
 
 A counterexample is checked with zero tolerance, in exact arithmetic on the float32 weights. A
@@ -104,3 +104,7 @@ which the verifier is still always correct. Wrong answers are sent to the verifi
 Before the first run: box bounds were float64 values in the first version. A trial showed a
 float32 verifier rounding a corner of such a box outward, so the bounds are now float32 values,
 and wrong answers carry their reason.
+
+After the first grading, before any result was read as a finding: a counterexample is accepted when
+`f(x) ≥ τ`, the unsafe set the VNN-LIB files state, not only when `f(x) > τ`. No answer was on
+the threshold, so no mark changed.

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import dataclasses
 import random
 from fractions import Fraction as Q
 from itertools import pairwise
@@ -112,3 +113,11 @@ def test_wrong_answers_say_why() -> None:
     assert "inside the box" in (wrong_because(net, holds, "violated", m.point) or "")
     nudged = (m.upper[0] + Q(1, 10**9), m.point[1])
     assert "outside the box" in (wrong_because(net, violated, "violated", nudged) or "")
+
+
+def test_a_point_on_the_threshold_is_a_counterexample() -> None:
+    net = generic(random.Random(1), (2, 6, 1))
+    m = box_maximum(net, [Q(-1, 2), Q(-1, 2)], [Q(1, 2), Q(1, 2)])
+    on_it = dataclasses.replace(question(m, Q(1, 16), holds=False), threshold=m.value)
+    assert grade(net, on_it, "violated", m.point) == "correct"
+    assert wrong_because(net, on_it, "violated", m.point) is None
