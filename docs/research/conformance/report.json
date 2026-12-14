@@ -1,5 +1,5 @@
 {
- "commit": "241fc5a81830a7bda2c1a7eac24904414b83b26b",
+ "commit": "30a2b7e27faa7a259fbf002cfdb6bbd4d2574684",
  "findings": [
   {
    "case": "hand-concurrent-lines",
@@ -68,6 +68,17 @@
    "tool_seconds": 0.0032901669997045246
   },
   {
+   "case": "hand-concurrent-lines",
+   "kind": "hand",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 6,
+   "oracle_count": 6,
+   "detail": "",
+   "tool_seconds": 0.017295790999924066
+  },
+  {
    "case": "hand-dead-neurons",
    "kind": "hand",
    "tool": "tropicalnn",
@@ -132,6 +143,17 @@
    "oracle_count": 2,
    "detail": "",
    "tool_seconds": 0.00037024999983259477
+  },
+  {
+   "case": "hand-dead-neurons",
+   "kind": "hand",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 2,
+   "oracle_count": 2,
+   "detail": "",
+   "tool_seconds": 0.0024912909993872745
   },
   {
    "case": "hand-duplicated-neurons",
@@ -200,6 +222,17 @@
    "tool_seconds": 0.0006479999997281993
   },
   {
+   "case": "hand-duplicated-neurons",
+   "kind": "hand",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "G",
+   "tool_count": 2,
+   "oracle_count": 4,
+   "detail": "missed 2, split 0, unmatched 0, mislabelled 0",
+   "tool_seconds": 0.009808625000005122
+  },
+  {
    "case": "hand-stargalla-fig1",
    "kind": "hand",
    "tool": "tropicalnn",
@@ -255,6 +288,17 @@
    "tool_seconds": null
   },
   {
+   "case": "hand-stargalla-fig1",
+   "kind": "hand",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "G",
+   "tool_count": 3,
+   "oracle_count": 5,
+   "detail": "missed 2, split 0, unmatched 0, mislabelled 0",
+   "tool_seconds": 0.01378912499967555
+  },
+  {
    "case": "hand-two-cones",
    "kind": "hand",
    "tool": "tropicalnn",
@@ -308,6 +352,17 @@
    "oracle_count": 1,
    "detail": "error: _LinAlgError: torch.linalg.solve: (Batch element 1): The solver failed because the input matrix is singular.",
    "tool_seconds": null
+  },
+  {
+   "case": "hand-two-cones",
+   "kind": "hand",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "G",
+   "tool_count": 1,
+   "oracle_count": 6,
+   "detail": "missed 5, split 0, unmatched 0, mislabelled 0",
+   "tool_seconds": 0.008628916999441572
   },
   {
    "case": "random-n2-d1-w16-s0",
@@ -376,6 +431,17 @@
    "tool_seconds": 0.0126818749999984
   },
   {
+   "case": "random-n2-d1-w16-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 137,
+   "oracle_count": 137,
+   "detail": "",
+   "tool_seconds": 1.6470209590006561
+  },
+  {
    "case": "random-n2-d1-w16-s1",
    "kind": "random",
    "tool": "tropicalnn",
@@ -440,6 +506,17 @@
    "oracle_count": 73,
    "detail": "",
    "tool_seconds": 0.011734958999568335
+  },
+  {
+   "case": "random-n2-d1-w16-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 137,
+   "oracle_count": 137,
+   "detail": "",
+   "tool_seconds": 1.704882001000442
   },
   {
    "case": "random-n2-d1-w16-s2",
@@ -508,6 +585,17 @@
    "tool_seconds": 0.013184957999783364
   },
   {
+   "case": "random-n2-d1-w16-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 137,
+   "oracle_count": 137,
+   "detail": "",
+   "tool_seconds": 1.684248249999655
+  },
+  {
    "case": "random-n2-d1-w4-s0",
    "kind": "random",
    "tool": "tropicalnn",
@@ -572,6 +660,17 @@
    "oracle_count": 10,
    "detail": "",
    "tool_seconds": 0.0013762500002485467
+  },
+  {
+   "case": "random-n2-d1-w4-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 11,
+   "oracle_count": 11,
+   "detail": "",
+   "tool_seconds": 0.039214458000060404
   },
   {
    "case": "random-n2-d1-w4-s1",
@@ -640,6 +739,17 @@
    "tool_seconds": 0.0012697500001195294
   },
   {
+   "case": "random-n2-d1-w4-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 11,
+   "oracle_count": 11,
+   "detail": "",
+   "tool_seconds": 0.03779016699991189
+  },
+  {
    "case": "random-n2-d1-w4-s2",
    "kind": "random",
    "tool": "tropicalnn",
@@ -704,6 +814,17 @@
    "oracle_count": 7,
    "detail": "",
    "tool_seconds": 0.0008771669999987353
+  },
+  {
+   "case": "random-n2-d1-w4-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 11,
+   "oracle_count": 11,
+   "detail": "",
+   "tool_seconds": 0.0381336669997836
   },
   {
    "case": "random-n2-d1-w8-s0",
@@ -772,6 +893,17 @@
    "tool_seconds": 0.0038786249997428968
   },
   {
+   "case": "random-n2-d1-w8-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 37,
+   "oracle_count": 37,
+   "detail": "",
+   "tool_seconds": 0.23306270799912454
+  },
+  {
    "case": "random-n2-d1-w8-s1",
    "kind": "random",
    "tool": "tropicalnn",
@@ -836,6 +968,17 @@
    "oracle_count": 17,
    "detail": "",
    "tool_seconds": 0.002356791000238445
+  },
+  {
+   "case": "random-n2-d1-w8-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 37,
+   "oracle_count": 37,
+   "detail": "",
+   "tool_seconds": 0.24556100000154402
   },
   {
    "case": "random-n2-d1-w8-s2",
@@ -904,6 +1047,17 @@
    "tool_seconds": 0.0029321250003704336
   },
   {
+   "case": "random-n2-d1-w8-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 37,
+   "oracle_count": 37,
+   "detail": "",
+   "tool_seconds": 0.25648779200128047
+  },
+  {
    "case": "random-n2-d2-w16-s0",
    "kind": "random",
    "tool": "tropicalnn",
@@ -957,6 +1111,17 @@
    "oracle_count": 555,
    "detail": "",
    "tool_seconds": 5.687549126999997
+  },
+  {
+   "case": "random-n2-d2-w16-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 572,
+   "oracle_count": 572,
+   "detail": "",
+   "tool_seconds": 11.615940754998519
   },
   {
    "case": "random-n2-d2-w16-s1",
@@ -1014,6 +1179,17 @@
    "tool_seconds": 5.5862163769999995
   },
   {
+   "case": "random-n2-d2-w16-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 579,
+   "oracle_count": 579,
+   "detail": "",
+   "tool_seconds": 11.720007256000827
+  },
+  {
    "case": "random-n2-d2-w16-s2",
    "kind": "random",
    "tool": "tropicalnn",
@@ -1067,6 +1243,17 @@
    "oracle_count": 570,
    "detail": "",
    "tool_seconds": 5.883463501999998
+  },
+  {
+   "case": "random-n2-d2-w16-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 542,
+   "oracle_count": 542,
+   "detail": "",
+   "tool_seconds": 11.14908500599995
   },
   {
    "case": "random-n2-d2-w4-s0",
@@ -1124,6 +1311,17 @@
    "tool_seconds": 0.05159066599999562
   },
   {
+   "case": "random-n2-d2-w4-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 31,
+   "oracle_count": 31,
+   "detail": "",
+   "tool_seconds": 0.17274270899906696
+  },
+  {
    "case": "random-n2-d2-w4-s1",
    "kind": "random",
    "tool": "tropicalnn",
@@ -1177,6 +1375,17 @@
    "oracle_count": 31,
    "detail": "",
    "tool_seconds": 0.028759166999989816
+  },
+  {
+   "case": "random-n2-d2-w4-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 27,
+   "oracle_count": 27,
+   "detail": "",
+   "tool_seconds": 0.14951762499913457
   },
   {
    "case": "random-n2-d2-w4-s2",
@@ -1234,6 +1443,17 @@
    "tool_seconds": 0.035904500000000894
   },
   {
+   "case": "random-n2-d2-w4-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 31,
+   "oracle_count": 31,
+   "detail": "",
+   "tool_seconds": 0.16715887499958626
+  },
+  {
    "case": "random-n2-d2-w8-s0",
    "kind": "random",
    "tool": "tropicalnn",
@@ -1287,6 +1507,17 @@
    "oracle_count": 140,
    "detail": "",
    "tool_seconds": 0.7796238340000059
+  },
+  {
+   "case": "random-n2-d2-w8-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 156,
+   "oracle_count": 156,
+   "detail": "",
+   "tool_seconds": 1.5870222499997908
   },
   {
    "case": "random-n2-d2-w8-s1",
@@ -1344,6 +1575,17 @@
    "tool_seconds": 0.5467127499999975
   },
   {
+   "case": "random-n2-d2-w8-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 127,
+   "oracle_count": 127,
+   "detail": "",
+   "tool_seconds": 1.323035625000557
+  },
+  {
    "case": "random-n2-d2-w8-s2",
    "kind": "random",
    "tool": "tropicalnn",
@@ -1397,6 +1639,17 @@
    "oracle_count": 119,
    "detail": "",
    "tool_seconds": 0.6935638330000131
+  },
+  {
+   "case": "random-n2-d2-w8-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 107,
+   "oracle_count": 107,
+   "detail": "",
+   "tool_seconds": 1.0988749589996587
   },
   {
    "case": "random-n2-d3-w16-s0",
@@ -1454,6 +1707,17 @@
    "tool_seconds": 45.553814603999996
   },
   {
+   "case": "random-n2-d3-w16-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 1389,
+   "oracle_count": 1389,
+   "detail": "",
+   "tool_seconds": 38.94160405900038
+  },
+  {
    "case": "random-n2-d3-w16-s1",
    "kind": "random",
    "tool": "tropicalnn",
@@ -1507,6 +1771,17 @@
    "oracle_count": 1310,
    "detail": "",
    "tool_seconds": 42.90843010200001
+  },
+  {
+   "case": "random-n2-d3-w16-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 1281,
+   "oracle_count": 1281,
+   "detail": "",
+   "tool_seconds": 36.5105614339991
   },
   {
    "case": "random-n2-d3-w16-s2",
@@ -1564,6 +1839,17 @@
    "tool_seconds": 42.82633539399998
   },
   {
+   "case": "random-n2-d3-w16-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 1306,
+   "oracle_count": 1306,
+   "detail": "",
+   "tool_seconds": 36.96045543400032
+  },
+  {
    "case": "random-n2-d3-w4-s0",
    "kind": "random",
    "tool": "tropicalnn",
@@ -1617,6 +1903,17 @@
    "oracle_count": 38,
    "detail": "",
    "tool_seconds": 0.18813704199999393
+  },
+  {
+   "case": "random-n2-d3-w4-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 38,
+   "oracle_count": 38,
+   "detail": "",
+   "tool_seconds": 0.31640716699985205
   },
   {
    "case": "random-n2-d3-w4-s1",
@@ -1674,6 +1971,17 @@
    "tool_seconds": 0.32866083400000434
   },
   {
+   "case": "random-n2-d3-w4-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 58,
+   "oracle_count": 58,
+   "detail": "",
+   "tool_seconds": 0.4361022920002142
+  },
+  {
    "case": "random-n2-d3-w4-s2",
    "kind": "random",
    "tool": "tropicalnn",
@@ -1727,6 +2035,17 @@
    "oracle_count": 49,
    "detail": "",
    "tool_seconds": 0.17193112600000404
+  },
+  {
+   "case": "random-n2-d3-w4-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 48,
+   "oracle_count": 48,
+   "detail": "",
+   "tool_seconds": 0.35725441700014926
   },
   {
    "case": "random-n2-d3-w8-s0",
@@ -1784,6 +2103,17 @@
    "tool_seconds": 5.574750128000005
   },
   {
+   "case": "random-n2-d3-w8-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 270,
+   "oracle_count": 270,
+   "detail": "",
+   "tool_seconds": 3.9576487930007715
+  },
+  {
    "case": "random-n2-d3-w8-s1",
    "kind": "random",
    "tool": "tropicalnn",
@@ -1839,6 +2169,17 @@
    "tool_seconds": 2.9124757089999775
   },
   {
+   "case": "random-n2-d3-w8-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 306,
+   "oracle_count": 306,
+   "detail": "",
+   "tool_seconds": 4.317533001998527
+  },
+  {
    "case": "random-n2-d3-w8-s2",
    "kind": "random",
    "tool": "tropicalnn",
@@ -1892,6 +2233,17 @@
    "oracle_count": 281,
    "detail": "",
    "tool_seconds": 4.041282292999995
+  },
+  {
+   "case": "random-n2-d3-w8-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 303,
+   "oracle_count": 303,
+   "detail": "",
+   "tool_seconds": 4.179160960000445
   },
   {
    "case": "random-n3-d1-w16-s0",
@@ -1960,6 +2312,17 @@
    "tool_seconds": 0.16900200000009136
   },
   {
+   "case": "random-n3-d1-w16-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 697,
+   "oracle_count": 697,
+   "detail": "",
+   "tool_seconds": 8.605204921001132
+  },
+  {
    "case": "random-n3-d1-w16-s1",
    "kind": "random",
    "tool": "tropicalnn",
@@ -2024,6 +2387,17 @@
    "oracle_count": 307,
    "detail": "",
    "tool_seconds": 0.10387454100009563
+  },
+  {
+   "case": "random-n3-d1-w16-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 697,
+   "oracle_count": 697,
+   "detail": "",
+   "tool_seconds": 8.578884628999731
   },
   {
    "case": "random-n3-d1-w16-s2",
@@ -2092,6 +2466,17 @@
    "tool_seconds": 0.16265470799999093
   },
   {
+   "case": "random-n3-d1-w16-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 697,
+   "oracle_count": 697,
+   "detail": "",
+   "tool_seconds": 8.596402295999724
+  },
+  {
    "case": "random-n3-d1-w4-s0",
    "kind": "random",
    "tool": "tropicalnn",
@@ -2156,6 +2541,17 @@
    "oracle_count": 14,
    "detail": "",
    "tool_seconds": 0.003819084000042494
+  },
+  {
+   "case": "random-n3-d1-w4-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 15,
+   "oracle_count": 15,
+   "detail": "",
+   "tool_seconds": 0.04948020899973926
   },
   {
    "case": "random-n3-d1-w4-s1",
@@ -2224,6 +2620,17 @@
    "tool_seconds": 0.0035872090002158075
   },
   {
+   "case": "random-n3-d1-w4-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 15,
+   "oracle_count": 15,
+   "detail": "",
+   "tool_seconds": 0.049371457998859114
+  },
+  {
    "case": "random-n3-d1-w4-s2",
    "kind": "random",
    "tool": "tropicalnn",
@@ -2288,6 +2695,17 @@
    "oracle_count": 13,
    "detail": "",
    "tool_seconds": 0.0032081670001389284
+  },
+  {
+   "case": "random-n3-d1-w4-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 15,
+   "oracle_count": 15,
+   "detail": "",
+   "tool_seconds": 0.049139749999085325
   },
   {
    "case": "random-n3-d1-w8-s0",
@@ -2356,6 +2774,17 @@
    "tool_seconds": 0.019756041999698937
   },
   {
+   "case": "random-n3-d1-w8-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 93,
+   "oracle_count": 93,
+   "detail": "",
+   "tool_seconds": 0.5849166669995611
+  },
+  {
    "case": "random-n3-d1-w8-s1",
    "kind": "random",
    "tool": "tropicalnn",
@@ -2420,6 +2849,17 @@
    "oracle_count": 34,
    "detail": "",
    "tool_seconds": 0.00937933300019722
+  },
+  {
+   "case": "random-n3-d1-w8-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 93,
+   "oracle_count": 93,
+   "detail": "",
+   "tool_seconds": 0.5833066249997501
   },
   {
    "case": "random-n3-d1-w8-s2",
@@ -2488,6 +2928,17 @@
    "tool_seconds": 0.023037792000195623
   },
   {
+   "case": "random-n3-d1-w8-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 93,
+   "oracle_count": 93,
+   "detail": "",
+   "tool_seconds": 0.5802645420008048
+  },
+  {
    "case": "random-n3-d2-w16-s0",
    "kind": "random",
    "tool": "tropicalnn",
@@ -2541,6 +2992,17 @@
    "oracle_count": 5260,
    "detail": "timeout: timeout",
    "tool_seconds": 301.01135797100005
+  },
+  {
+   "case": "random-n3-d2-w16-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 5028,
+   "oracle_count": 5028,
+   "detail": "",
+   "tool_seconds": 96.39447391900103
   },
   {
    "case": "random-n3-d2-w16-s1",
@@ -2598,6 +3060,17 @@
    "tool_seconds": 300.9572875120001
   },
   {
+   "case": "random-n3-d2-w16-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 4747,
+   "oracle_count": 4747,
+   "detail": "",
+   "tool_seconds": 93.31880054200155
+  },
+  {
    "case": "random-n3-d2-w16-s2",
    "kind": "random",
    "tool": "tropicalnn",
@@ -2651,6 +3124,17 @@
    "oracle_count": 5012,
    "detail": "timeout: timeout",
    "tool_seconds": 300.1597133019999
+  },
+  {
+   "case": "random-n3-d2-w16-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 5158,
+   "oracle_count": 5158,
+   "detail": "",
+   "tool_seconds": 106.49135100700005
   },
   {
    "case": "random-n3-d2-w4-s0",
@@ -2708,6 +3192,17 @@
    "tool_seconds": 0.40340087599997787
   },
   {
+   "case": "random-n3-d2-w4-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 69,
+   "oracle_count": 69,
+   "detail": "",
+   "tool_seconds": 0.41350149999925634
+  },
+  {
    "case": "random-n3-d2-w4-s1",
    "kind": "random",
    "tool": "tropicalnn",
@@ -2761,6 +3256,17 @@
    "oracle_count": 27,
    "detail": "",
    "tool_seconds": 0.14022974999988946
+  },
+  {
+   "case": "random-n3-d2-w4-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 46,
+   "oracle_count": 46,
+   "detail": "",
+   "tool_seconds": 0.2979230419987289
   },
   {
    "case": "random-n3-d2-w4-s2",
@@ -2818,6 +3324,17 @@
    "tool_seconds": 0.4072084580000137
   },
   {
+   "case": "random-n3-d2-w4-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 70,
+   "oracle_count": 70,
+   "detail": "",
+   "tool_seconds": 0.4428196669996396
+  },
+  {
    "case": "random-n3-d2-w8-s0",
    "kind": "random",
    "tool": "tropicalnn",
@@ -2871,6 +3388,17 @@
    "oracle_count": 684,
    "detail": "missing 1, extra 0, misplaced 0; each within 1e-3 of its place, or from equations float32 cannot tell from singular ones",
    "tool_seconds": 43.43462368700011
+  },
+  {
+   "case": "random-n3-d2-w8-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 772,
+   "oracle_count": 772,
+   "detail": "",
+   "tool_seconds": 8.369542962998821
   },
   {
    "case": "random-n3-d2-w8-s1",
@@ -2928,6 +3456,17 @@
    "tool_seconds": 40.12540101900004
   },
   {
+   "case": "random-n3-d2-w8-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 722,
+   "oracle_count": 722,
+   "detail": "",
+   "tool_seconds": 7.705429796000317
+  },
+  {
    "case": "random-n3-d2-w8-s2",
    "kind": "random",
    "tool": "tropicalnn",
@@ -2981,6 +3520,17 @@
    "oracle_count": 848,
    "detail": "",
    "tool_seconds": 53.72712339999998
+  },
+  {
+   "case": "random-n3-d2-w8-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 813,
+   "oracle_count": 813,
+   "detail": "",
+   "tool_seconds": 8.777384379000068
   },
   {
    "case": "random-n3-d3-w16-s0",
@@ -3038,6 +3588,17 @@
    "tool_seconds": 300.0507349700001
   },
   {
+   "case": "random-n3-d3-w16-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "F",
+   "tool_count": null,
+   "oracle_count": 20295,
+   "detail": "timeout: timeout",
+   "tool_seconds": 300.00407146999896
+  },
+  {
    "case": "random-n3-d3-w16-s1",
    "kind": "random",
    "tool": "tropicalnn",
@@ -3091,6 +3652,17 @@
    "oracle_count": 15688,
    "detail": "timeout: timeout",
    "tool_seconds": 300.99048513799994
+  },
+  {
+   "case": "random-n3-d3-w16-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "F",
+   "tool_count": null,
+   "oracle_count": 16751,
+   "detail": "timeout: timeout",
+   "tool_seconds": 300.00609526100016
   },
   {
    "case": "random-n3-d3-w16-s2",
@@ -3148,6 +3720,17 @@
    "tool_seconds": 300.1821799689999
   },
   {
+   "case": "random-n3-d3-w16-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "F",
+   "tool_count": null,
+   "oracle_count": 22708,
+   "detail": "timeout: timeout",
+   "tool_seconds": 300.003992594
+  },
+  {
    "case": "random-n3-d3-w4-s0",
    "kind": "random",
    "tool": "tropicalnn",
@@ -3201,6 +3784,17 @@
    "oracle_count": 133,
    "detail": "",
    "tool_seconds": 7.148613879000095
+  },
+  {
+   "case": "random-n3-d3-w4-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 168,
+   "oracle_count": 168,
+   "detail": "",
+   "tool_seconds": 1.3477517089995672
   },
   {
    "case": "random-n3-d3-w4-s1",
@@ -3258,6 +3852,17 @@
    "tool_seconds": 4.029045459999907
   },
   {
+   "case": "random-n3-d3-w4-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 109,
+   "oracle_count": 109,
+   "detail": "",
+   "tool_seconds": 1.7207221680000657
+  },
+  {
    "case": "random-n3-d3-w4-s2",
    "kind": "random",
    "tool": "tropicalnn",
@@ -3311,6 +3916,17 @@
    "oracle_count": 104,
    "detail": "",
    "tool_seconds": 7.653011419999984
+  },
+  {
+   "case": "random-n3-d3-w4-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 196,
+   "oracle_count": 196,
+   "detail": "",
+   "tool_seconds": 1.7122393749996263
   },
   {
    "case": "random-n3-d3-w8-s0",
@@ -3368,6 +3984,17 @@
    "tool_seconds": 301.0205235119997
   },
   {
+   "case": "random-n3-d3-w8-s0",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 2343,
+   "oracle_count": 2343,
+   "detail": "",
+   "tool_seconds": 35.076772099000664
+  },
+  {
    "case": "random-n3-d3-w8-s1",
    "kind": "random",
    "tool": "tropicalnn",
@@ -3423,6 +4050,17 @@
    "tool_seconds": 300.9222439289997
   },
   {
+   "case": "random-n3-d3-w8-s1",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 2360,
+   "oracle_count": 2360,
+   "detail": "",
+   "tool_seconds": 39.6118258940005
+  },
+  {
    "case": "random-n3-d3-w8-s2",
    "kind": "random",
    "tool": "tropicalnn",
@@ -3476,6 +4114,17 @@
    "oracle_count": 2585,
    "detail": "timeout: timeout",
    "tool_seconds": 300.949408509
+  },
+  {
+   "case": "random-n3-d3-w8-s2",
+   "kind": "random",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 2658,
+   "oracle_count": 2658,
+   "detail": "",
+   "tool_seconds": 40.56566005999957
   },
   {
    "case": "trained-circles-d1-w16-s0",
@@ -3544,6 +4193,17 @@
    "tool_seconds": 0.004788625000401225
   },
   {
+   "case": "trained-circles-d1-w16-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 137,
+   "oracle_count": 137,
+   "detail": "",
+   "tool_seconds": 2.364222083999266
+  },
+  {
    "case": "trained-circles-d1-w4-s0",
    "kind": "trained",
    "tool": "tropicalnn",
@@ -3608,6 +4268,17 @@
    "oracle_count": 9,
    "detail": "",
    "tool_seconds": 0.0012213750001137669
+  },
+  {
+   "case": "trained-circles-d1-w4-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 11,
+   "oracle_count": 11,
+   "detail": "",
+   "tool_seconds": 0.04629625000052329
   },
   {
    "case": "trained-circles-d1-w8-s0",
@@ -3676,6 +4347,17 @@
    "tool_seconds": 0.0029557910002040444
   },
   {
+   "case": "trained-circles-d1-w8-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 37,
+   "oracle_count": 37,
+   "detail": "",
+   "tool_seconds": 0.2701041670006816
+  },
+  {
    "case": "trained-circles-d2-w16-s0",
    "kind": "trained",
    "tool": "tropicalnn",
@@ -3729,6 +4411,17 @@
    "oracle_count": 411,
    "detail": "",
    "tool_seconds": 6.103121253000154
+  },
+  {
+   "case": "trained-circles-d2-w16-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 416,
+   "oracle_count": 416,
+   "detail": "",
+   "tool_seconds": 9.430930253998667
   },
   {
    "case": "trained-circles-d2-w4-s0",
@@ -3786,6 +4479,17 @@
    "tool_seconds": 0.10218329200006337
   },
   {
+   "case": "trained-circles-d2-w4-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 40,
+   "oracle_count": 40,
+   "detail": "",
+   "tool_seconds": 0.24687245799941593
+  },
+  {
    "case": "trained-circles-d2-w8-s0",
    "kind": "trained",
    "tool": "tropicalnn",
@@ -3839,6 +4543,17 @@
    "oracle_count": 155,
    "detail": "",
    "tool_seconds": 1.8258197509999263
+  },
+  {
+   "case": "trained-circles-d2-w8-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 159,
+   "oracle_count": 159,
+   "detail": "",
+   "tool_seconds": 1.8544765429996914
   },
   {
    "case": "trained-circles-d3-w16-s0",
@@ -3896,6 +4611,17 @@
    "tool_seconds": 24.336986469000294
   },
   {
+   "case": "trained-circles-d3-w16-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 727,
+   "oracle_count": 727,
+   "detail": "",
+   "tool_seconds": 28.24644467899998
+  },
+  {
    "case": "trained-circles-d3-w4-s0",
    "kind": "trained",
    "tool": "tropicalnn",
@@ -3951,6 +4677,17 @@
    "tool_seconds": 0.503310749999855
   },
   {
+   "case": "trained-circles-d3-w4-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 67,
+   "oracle_count": 67,
+   "detail": "",
+   "tool_seconds": 0.5492069590000028
+  },
+  {
    "case": "trained-circles-d3-w8-s0",
    "kind": "trained",
    "tool": "tropicalnn",
@@ -4004,6 +4741,17 @@
    "oracle_count": 222,
    "detail": "",
    "tool_seconds": 7.5163908369995625
+  },
+  {
+   "case": "trained-circles-d3-w8-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 226,
+   "oracle_count": 226,
+   "detail": "",
+   "tool_seconds": 3.7126841689987486
   },
   {
    "case": "trained-moons-d1-w16-s0",
@@ -4072,6 +4820,17 @@
    "tool_seconds": 0.003541042000051675
   },
   {
+   "case": "trained-moons-d1-w16-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 137,
+   "oracle_count": 137,
+   "detail": "",
+   "tool_seconds": 1.7832920009986992
+  },
+  {
    "case": "trained-moons-d1-w4-s0",
    "kind": "trained",
    "tool": "tropicalnn",
@@ -4136,6 +4895,17 @@
    "oracle_count": 8,
    "detail": "",
    "tool_seconds": 0.0009657080004217278
+  },
+  {
+   "case": "trained-moons-d1-w4-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 11,
+   "oracle_count": 11,
+   "detail": "",
+   "tool_seconds": 0.044641291999141686
   },
   {
    "case": "trained-moons-d1-w8-s0",
@@ -4204,6 +4974,17 @@
    "tool_seconds": 0.0016725000000405998
   },
   {
+   "case": "trained-moons-d1-w8-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 37,
+   "oracle_count": 37,
+   "detail": "",
+   "tool_seconds": 0.24763337500007765
+  },
+  {
    "case": "trained-moons-d2-w16-s0",
    "kind": "trained",
    "tool": "tropicalnn",
@@ -4257,6 +5038,17 @@
    "oracle_count": 472,
    "detail": "",
    "tool_seconds": 6.586384962000011
+  },
+  {
+   "case": "trained-moons-d2-w16-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 476,
+   "oracle_count": 476,
+   "detail": "",
+   "tool_seconds": 11.188192297000569
   },
   {
    "case": "trained-moons-d2-w4-s0",
@@ -4314,6 +5106,17 @@
    "tool_seconds": 0.06911791600032302
   },
   {
+   "case": "trained-moons-d2-w4-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 33,
+   "oracle_count": 33,
+   "detail": "",
+   "tool_seconds": 0.19957858300040243
+  },
+  {
    "case": "trained-moons-d2-w8-s0",
    "kind": "trained",
    "tool": "tropicalnn",
@@ -4367,6 +5170,17 @@
    "oracle_count": 133,
    "detail": "",
    "tool_seconds": 0.6399019170003157
+  },
+  {
+   "case": "trained-moons-d2-w8-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 131,
+   "oracle_count": 131,
+   "detail": "",
+   "tool_seconds": 1.4764547089998814
   },
   {
    "case": "trained-moons-d3-w16-s0",
@@ -4424,6 +5238,17 @@
    "tool_seconds": 28.339462179999828
   },
   {
+   "case": "trained-moons-d3-w16-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 922,
+   "oracle_count": 922,
+   "detail": "",
+   "tool_seconds": 29.0736614310008
+  },
+  {
    "case": "trained-moons-d3-w4-s0",
    "kind": "trained",
    "tool": "tropicalnn",
@@ -4479,6 +5304,17 @@
    "tool_seconds": 0.16218037599992385
   },
   {
+   "case": "trained-moons-d3-w4-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 41,
+   "oracle_count": 41,
+   "detail": "",
+   "tool_seconds": 0.35255091699946206
+  },
+  {
    "case": "trained-moons-d3-w8-s0",
    "kind": "trained",
    "tool": "tropicalnn",
@@ -4532,6 +5368,17 @@
    "oracle_count": 200,
    "detail": "",
    "tool_seconds": 4.1023345849998805
+  },
+  {
+   "case": "trained-moons-d3-w8-s0",
+   "kind": "trained",
+   "tool": "parx",
+   "mode": "float64",
+   "outcome": "agree",
+   "tool_count": 208,
+   "oracle_count": 208,
+   "detail": "",
+   "tool_seconds": 3.3250257930012594
   }
  ]
 }

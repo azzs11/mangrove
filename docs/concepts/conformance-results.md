@@ -53,7 +53,8 @@ tell the two folds that make it from parallel ones.
 ## The small print
 
 The networks, the exact answers and the programs' outputs belong to commit `241fc5a`. The marking was done by the code of commit
-`21a84c9`. 65 of the TropicalNN.jl results were computed one commit earlier on a byte-identical set of networks, and copied. An earlier
+`30a2b7e`, on networks regenerated there and byte-identical to `241fc5a`'s. 65 of the TropicalNN.jl results were computed one
+commit before `241fc5a` on a byte-identical set of networks, and copied. An earlier
 version of the marking [accused canonicalpoly unfairly](conformance.md#when-it-was-our-fault); that is fixed here.
 
 The [full report](../research/conformance/report.md) lists every disagreement, and

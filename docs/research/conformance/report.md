@@ -1,6 +1,6 @@
 # Conformance report
 
-Suite and oracle at commit `241fc5a81830a7bda2c1a7eac24904414b83b26b`. Classes: agree; D definition; G genericity;
+Suite and oracle at commit `30a2b7e27faa7a259fbf002cfdb6bbd4d2574684`. Classes: agree; D definition; G genericity;
 N numerical; F failure; E proven error; U unexplained;
 oracle-limit (the oracle hit its time limit).
 
@@ -26,6 +26,9 @@ oracle-limit (the oracle hit its time limit).
 | polypart | exact | hand | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | polypart | exact | random | 18 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | polypart | exact | trained | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| parx | float64 | hand | 2 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
+| parx | float64 | random | 51 | 0 | 0 | 0 | 3 | 0 | 0 | 0 |
+| parx | float64 | trained | 18 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## Disagreements
 
@@ -37,12 +40,15 @@ oracle-limit (the oracle hit its time limit).
 - `hand-duplicated-neurons` splinecam/float64: **G**, tool None, oracle 4. error: ValueError: sorting issue
 - `hand-duplicated-neurons` canonicalpoly/float32: **G**, tool None, oracle 1. error: _LinAlgError: torch.linalg.solve: (Batch element 1): The solver failed because the input matrix is singular.
 - `hand-duplicated-neurons` canonicalpoly/float32-fixed: **G**, tool None, oracle 1. error: _LinAlgError: torch.linalg.solve: (Batch element 1): The solver failed because the input matrix is singular.
+- `hand-duplicated-neurons` parx/float64: **G**, tool 2, oracle 4. missed 2, split 0, unmatched 0, mislabelled 0
 - `hand-stargalla-fig1` splinecam/float64: **G**, tool None, oracle 5. error: ValueError: sorting issue
 - `hand-stargalla-fig1` canonicalpoly/float32: **G**, tool None, oracle 1. error: _LinAlgError: torch.linalg.solve: (Batch element 2): The solver failed because the input matrix is singular.
 - `hand-stargalla-fig1` canonicalpoly/float32-fixed: **G**, tool None, oracle 1. error: _LinAlgError: torch.linalg.solve: (Batch element 2): The solver failed because the input matrix is singular.
+- `hand-stargalla-fig1` parx/float64: **G**, tool 3, oracle 5. missed 2, split 0, unmatched 0, mislabelled 0
 - `hand-two-cones` splinecam/float64: **G**, tool 16, oracle 6. missed 0, split 3, unmatched 7; 10 regions of zero area, areas cover 1.000 of the slice
 - `hand-two-cones` canonicalpoly/float32: **G**, tool None, oracle 1. error: _LinAlgError: torch.linalg.solve: (Batch element 1): The solver failed because the input matrix is singular.
 - `hand-two-cones` canonicalpoly/float32-fixed: **G**, tool None, oracle 1. error: _LinAlgError: torch.linalg.solve: (Batch element 1): The solver failed because the input matrix is singular.
+- `hand-two-cones` parx/float64: **G**, tool 1, oracle 6. missed 5, split 0, unmatched 0, mislabelled 0
 - `random-n2-d2-w16-s0` tropicalnn/oscar: **F**, tool None, oracle 572. timeout: timeout
 - `random-n2-d2-w16-s1` tropicalnn/oscar: **F**, tool None, oracle 579. timeout: timeout
 - `random-n2-d2-w16-s2` tropicalnn/oscar: **F**, tool None, oracle 542. timeout: timeout
@@ -81,14 +87,17 @@ oracle-limit (the oracle hit its time limit).
 - `random-n3-d3-w16-s0` tropicalnn/highs: **F**, tool None, oracle 20295. timeout: timeout
 - `random-n3-d3-w16-s0` canonicalpoly/float32: **F**, tool None, oracle 20790. timeout: timeout
 - `random-n3-d3-w16-s0` canonicalpoly/float32-fixed: **F**, tool None, oracle 20790. timeout: timeout
+- `random-n3-d3-w16-s0` parx/float64: **F**, tool None, oracle 20295. timeout: timeout
 - `random-n3-d3-w16-s1` tropicalnn/oscar: **F**, tool None, oracle 16751. timeout: timeout
 - `random-n3-d3-w16-s1` tropicalnn/highs: **F**, tool None, oracle 16751. timeout: timeout
 - `random-n3-d3-w16-s1` canonicalpoly/float32: **F**, tool None, oracle 15688. timeout: timeout
 - `random-n3-d3-w16-s1` canonicalpoly/float32-fixed: **F**, tool None, oracle 15688. timeout: timeout
+- `random-n3-d3-w16-s1` parx/float64: **F**, tool None, oracle 16751. timeout: timeout
 - `random-n3-d3-w16-s2` tropicalnn/oscar: **F**, tool None, oracle 22708. timeout: timeout
 - `random-n3-d3-w16-s2` tropicalnn/highs: **F**, tool None, oracle 22708. timeout: timeout
 - `random-n3-d3-w16-s2` canonicalpoly/float32: **F**, tool None, oracle 23854. timeout: timeout
 - `random-n3-d3-w16-s2` canonicalpoly/float32-fixed: **F**, tool None, oracle 23854. timeout: timeout
+- `random-n3-d3-w16-s2` parx/float64: **F**, tool None, oracle 22708. timeout: timeout
 - `random-n3-d3-w4-s0` canonicalpoly/float32: **E**, tool 135, oracle 133. missing 42, extra 44, misplaced 0; 44 of the extra vertices certified spurious, 44 of them from an exactly singular system
 - `random-n3-d3-w4-s1` canonicalpoly/float32: **E**, tool 72, oracle 68. missing 20, extra 24, misplaced 0; 24 of the extra vertices certified spurious, 24 of them from an exactly singular system
 - `random-n3-d3-w4-s2` canonicalpoly/float32: **E**, tool 127, oracle 104. missing 37, extra 60, misplaced 0; 60 of the extra vertices certified spurious, 60 of them from an exactly singular system
