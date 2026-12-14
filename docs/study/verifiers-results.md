@@ -25,7 +25,8 @@ said "I don't know".
 By default it computes in float32. All 181 wrong verdicts have a margin of at most half a step between neighbouring float32
 numbers of the output's size, so in its arithmetic the threshold and the maximum are the same number. Nothing here points to a
 fault in its method. What the exam shows is that it answers *holds* or *violated* in a zone where its arithmetic cannot tell,
-and where *unknown* would be the sound answer. Its float64 mode was not part of the protocol and was not tried.
+and where *unknown* would be the sound answer. Its float64 mode (`double_fp`) was not part of the protocol. Seven of the wrong answers were
+asked again in that mode afterwards, and all seven came out right.
 
 Every counterexample it gave for a violated property was a real one.
 
@@ -61,8 +62,10 @@ tolerance of 10⁻⁶ that competitions often allow, most of these would pass.
 - **The model** is the network over the real numbers with the exact float32 weights, which is what both tools say they verify.
 - **We got this wrong first.** The first marking accused α,β-CROWN of 389 bad counterexamples. The fault was
   [in our grader](verifiers.md#deviations), which read printed decimals too literally.
-- **The authors have not been asked yet.** If you are one of them and something looks unfair, please
-  [open an issue](https://github.com/azzs11/mangrove/issues).
+- **The authors know.** Both projects have a report with a script that reproduces two of the answers:
+  [Marabou #900](https://github.com/NeuralNetworkVerification/Marabou/issues/900) and
+  [α,β-CROWN #117](https://github.com/Verified-Intelligence/alpha-beta-CROWN/issues/117). What they say will be added here. If
+  something looks unfair, please [open an issue](https://github.com/azzs11/mangrove/issues).
 
 ## Check it yourself
 
