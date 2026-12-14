@@ -13,6 +13,7 @@ a read-only root, no capabilities and the same CPU and memory caps as the core c
 | `polypart/` | polypart 0.2.0 (MIT), exact | Activation regions of the one-hidden-layer cases on the box `[-h, h]^n`; a second exact counter for the oracle rather than a tool under test |
 | `parx/` | parx 0.1.3 (MIT), float64 HiGHS | Activation regions on `R^n` at any depth, matched one to one through exact patterns at its Chebyshev centres |
 | `abcrown/` | α,β-CROWN `f017550` (BSD-3-Clause), CPU, branch and bound | Not the region harness: sits the verifier exam of `docs/study/verifiers.md`, graded in exact arithmetic |
+| `marabou/` | Marabou 2.0.0 from its PyPI wheel (BSD-3-Clause), CPU | Also sits the verifier exam; x86-64 only, so emulated on Apple silicon |
 
 `oscar/` is not a tool under test: it recomputes Mangrove's dual subdivisions with Polymake, in the
 TropicalNN.jl image (`make tropical`, then `make check-polymake`).

@@ -1,0 +1,6 @@
+maraboupy==2.0.0
+# read_onnx needs these (onnxruntime too) at run time, but maraboupy lists them only as test extras.
+numpy<2
+onnx>=1.15,<1.17
+onnxruntime>=1.12,<1.20
+protobuf<6  # onnx 1.16's generated code predates protobuf 6
