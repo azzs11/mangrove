@@ -21,7 +21,7 @@ COMMIT := $(shell git rev-parse HEAD 2>/dev/null)$(shell git diff --quiet 2>/dev
 # The commit of the code itself: COMMIT can be overridden to point at older results.
 HEAD_COMMIT := $(shell git rev-parse HEAD 2>/dev/null)$(shell git diff --quiet 2>/dev/null || echo -dirty)
 
-.PHONY: recording study study-smoke study-report checkpoints checkpoints-report rounding rounding-report exam exam-abcrown exam-marabou exam-grade help build lock shell data test lint format typecheck check schema bench bench-regions suite suite-exists conform-tropicalnn conform-splinecam conform-polypart conform-parx conform-report docs figures films tropical check-polymake conform-canonicalpoly conform-canonicalpoly-fixed lock-tropicalnn lock-splinecam lock-canonicalpoly clean-env
+.PHONY: recording study study-smoke study-report checkpoints checkpoints-report rounding rounding-report exam exam-abcrown exam-marabou exam-grade help build lock shell data test lint format typecheck check schema bench bench-regions bench-search dist suite suite-exists conform-tropicalnn conform-splinecam conform-polypart conform-parx conform-report docs figures films tropical check-polymake conform-canonicalpoly conform-canonicalpoly-fixed lock-tropicalnn lock-splinecam lock-canonicalpoly clean-env
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -51,6 +51,10 @@ format:  ## Apply formatting and safe lint fixes
 typecheck:  ## Strict type check
 	$(RUN) mypy
 
+dist:  ## Build the wheel and source archive into dist/ (needs network)
+	docker run --rm --cap-drop ALL --security-opt no-new-privileges:true \
+		-v "$(CURDIR)":/workspace -w /workspace mangrove-toolchain:dev uv build
+
 check: lint typecheck test  ## Everything CI runs
 
 schema:  ## Regenerate the JSON Schema files from the pydantic models
@@ -61,6 +65,9 @@ bench:  ## Run benchmarks; results go to runs/benchmarks/ tagged with the curren
 
 bench-regions:  ## Train small networks and time exact region counts (long; see benchmarks/README.md)
 	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python benchmarks/bench_regions.py
+
+bench-search:  ## Time certified maxima against full enumeration, and ACAS Xu (needs `make data`)
+	$(COMPOSE) run --rm -e MANGROVE_COMMIT="$(COMMIT)" dev python benchmarks/bench_search.py
 
 data:  ## Download the study datasets into data/ and check their hashes (needs network)
 	docker run --rm --cap-drop ALL --security-opt no-new-privileges:true \

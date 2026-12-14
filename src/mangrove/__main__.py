@@ -1,6 +1,7 @@
 """The command line: ``mangrove count network.json``, or ``python -m mangrove`` without the script.
 
-Networks are read from Mangrove's exchange format, which the lab page and `mangrove.io.save` write.
+Networks are read from Mangrove's exchange format, which the lab page and `mangrove.io.save` write,
+or from ONNX files.
 PyTorch checkpoints are not read here, because a pickled module can run code when it is loaded.
 """
 
@@ -16,10 +17,11 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from mangrove.certificate import certify_count
-from mangrove.io import load
+from mangrove.io import Provenance, load, save
 from mangrove.kinetics import DegenerateMotionError, region_events
-from mangrove.network import Pattern
+from mangrove.network import ExactMLP, Pattern
 from mangrove.regions import Domain, TractabilityLimit, count_regions
+from mangrove.search import ExceededError, prove_at_most, search_maximum
 
 
 def _positive(text: str) -> Fraction:
@@ -29,6 +31,18 @@ def _positive(text: str) -> Fraction:
     return value
 
 
+def _point(text: str) -> tuple[Fraction, ...]:
+    return tuple(Fraction(v) for v in text.split(","))
+
+
+def _network(path: Path) -> ExactMLP:
+    if path.suffix == ".onnx":
+        from mangrove.onnx_reader import read_onnx  # noqa: PLC0415 (needs the onnx package)
+
+        return read_onnx(path)
+    return load(path)[0]
+
+
 def _spell(patterns: frozenset[Pattern]) -> str:
     return ", ".join(
         sorted("|".join("".join(str(int(b)) for b in layer) for layer in p) for p in patterns)
@@ -36,7 +50,7 @@ def _spell(patterns: frozenset[Pattern]) -> str:
 
 
 def _count(args: argparse.Namespace) -> None:
-    net, _ = load(args.network)
+    net = _network(args.network)
     domain = Domain.box(net.input_dim, -args.box, args.box)
     c = count_regions(net, domain, lower_dimensional=args.all, time_limit=args.time_limit)
     rows = [
@@ -51,12 +65,43 @@ def _count(args: argparse.Namespace) -> None:
         print(f"{n:8d}  {name}")
 
 
+def _how_to_check(script: str, network: Path, certificate: Path) -> None:
+    print(f"{certificate} written. To check it, without this program:")
+    print(f"python checker/{script} {network} {certificate}")
+    print("(the checkers need only Python: https://github.com/azzs11/mangrove/tree/main/checker)")
+
+
 def _certify(args: argparse.Namespace) -> None:
     net, _ = load(args.network)
     document = certify_count(net, args.box)
     args.output.write_text(json.dumps(document), encoding="utf-8")
-    print(f"{args.output} written. To check it, without this program:")
-    print(f"python checker/check_count.py {args.network} {args.output}")
+    _how_to_check("check_count.py", args.network, args.output)
+
+
+def _bound(args: argparse.Namespace) -> None:
+    net = _network(args.network)
+    n = net.input_dim
+    lower = args.lower or (-args.box,) * n
+    upper = args.upper or (args.box,) * n
+    if args.at_most is None:
+        document = search_maximum(net, lower, upper, time_limit=args.time_limit)
+        largest = Fraction(document["maximum"])
+        print(f"the largest output on the box is {document['maximum']} = {float(largest):.10g}")
+        print(f"reached at {', '.join(document['point'])}")
+    else:
+        try:
+            document = prove_at_most(net, lower, upper, args.at_most, time_limit=args.time_limit)
+        except ExceededError as found:
+            at = ", ".join(f"{v.numerator}/{v.denominator}" for v in found.point)
+            print(f"no: the output is {float(found.value):.10g} at {at}")
+            return
+        print(f"yes: the output is at most {args.at_most} everywhere on the box")
+    args.output.write_text(json.dumps(document), encoding="utf-8")
+    network = args.network
+    if network.suffix == ".onnx":  # the checker reads only JSON
+        network = args.output.with_name(f"{network.stem}.network.json")
+        save(network, net, Provenance(source=f"read from {args.network.name}"))
+    _how_to_check("check_search.py", network, args.output)
 
 
 def _film(args: argparse.Namespace) -> None:
@@ -94,6 +139,19 @@ def _parser() -> argparse.ArgumentParser:
     certify.add_argument("-o", "--output", type=Path, default=Path("certificate.json"))
     certify.set_defaults(run=_certify)
 
+    bound = command("bound", "Find the largest output on a box, or prove a bound, with a proof.")
+    bound.add_argument("network", type=Path, help="exchange format, or .onnx; one output")
+    bound.add_argument(
+        "--lower", type=_point, metavar="A,B,...", help="the box's lower corner, as --lower=-1,0"
+    )
+    bound.add_argument("--upper", type=_point, metavar="A,B,...", help="its upper corner")
+    bound.add_argument(
+        "--at-most", type=Fraction, metavar="T", help="prove this bound instead of the maximum"
+    )
+    bound.add_argument("--time-limit", type=float, metavar="SECONDS")
+    bound.add_argument("-o", "--output", type=Path, default=Path("certificate.json"))
+    bound.set_defaults(run=_bound)
+
     film = command("film", "List every change of the regions between two networks (two inputs).")
     film.add_argument("before", type=Path)
     film.add_argument("after", type=Path)
@@ -108,7 +166,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ValidationError as error:
         print(f"mangrove: not a network file: {error.errors()[0]['msg']}", file=sys.stderr)
         return 1
-    except (OSError, ValueError, TractabilityLimit, DegenerateMotionError) as error:
+    except (ImportError, OSError, ValueError, TractabilityLimit, DegenerateMotionError) as error:
         print(f"mangrove: {error}", file=sys.stderr)
         return 1
     return 0

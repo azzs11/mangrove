@@ -1,4 +1,4 @@
-# Certified counts
+# Certificates
 
 “Trust me, I counted them” is not a proof. So Mangrove can write a certificate that a separate program of about 150 lines
 checks, using nothing but Python's own fractions.
@@ -79,6 +79,40 @@ dual of the linear program `max t` subject to `t ≤ h_j(x)`, so they exist when
 parallel. The checker confirms that the cuts start and end at the box's faces and increase, and that the parts are
 exactly the grid's cells; the closed cells then cover the box, so the largest of the parts' maxima is the maximum on
 the box. A region that crosses a cut is examined once in each cell it meets, which costs time but not correctness.
+
+## Certified maxima without visiting every region
+
+A tree has a leaf for every region, and a network with a few layers of 50 neurons has far too many. But most of a box is
+nowhere near the maximum, and to dismiss a part of it a rough upper bound is enough.
+
+```py
+from mangrove.search import prove_at_most, search_maximum
+
+search_maximum(net, lower, upper)  # the exact maximum, the same number as before
+prove_at_most(net, lower, upper, at_most)  # only "f ≤ at_most on the box", usually much cheaper
+```
+
+```sh
+python checker/check_search.py network.json certificate.json
+```
+
+The box is cut in two, again and again. Each part ends in one of two ways: it is small enough for a tree like the one
+above, or its upper bound is already at most `M`. The certificate only says *which*. It contains no bounds: the checker
+works them out itself, so there is nothing to believe.
+
+**The bound.** Follow a neuron's input back to the box, layer by layer. Where a neuron is certainly on or off, its `relu`
+is a linear function already. Where it is undecided, with input `z` between `l < 0` and `u > 0`, replace `relu(z)` by its chord
+`u (z − l) / (u − l)`, which lies above it, or by `0` or `z`, which lie below it, depending on the sign in front. What is left is
+a linear function on the box, and its largest value is at a corner. Verifiers have used this bound for years
+([CROWN](https://arxiv.org/abs/1811.00866), DeepPoly); they compute it in floating point.
+
+**Why it is exact enough to be a proof.** The checker uses whole numbers over `2^64`. Every coefficient it rounds
+multiplies something that is never negative: the output of a `relu`, or a coordinate that runs from 0 to 1 across the part.
+Rounding such a coefficient *up* can only make an upper bound larger. A larger upper bound is still an upper bound, so
+rounding may cost a few more cuts but can never prove something false. The chord is safe for the same reason: any
+steeper line through `(l, 0)` is above `relu` as well.
+
+**Where floating point is used.** To choose where to cut and what to look at first. Choosing badly wastes time.
 
 ## What it does not cover
 

@@ -50,8 +50,8 @@ FROM toolchain AS core
 
 COPY --chown=dev:dev pyproject.toml uv.lock README.md LICENSE ./
 RUN --mount=type=cache,target=/home/dev/.cache/uv,uid=1000,gid=1000 \
-    uv sync --frozen --no-install-project
+    uv sync --frozen --all-extras --no-install-project
 
 COPY --chown=dev:dev src ./src
 RUN --mount=type=cache,target=/home/dev/.cache/uv,uid=1000,gid=1000 \
-    uv sync --frozen
+    uv sync --frozen --all-extras

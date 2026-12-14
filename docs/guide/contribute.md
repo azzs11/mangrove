@@ -15,7 +15,7 @@ Everything runs in a container with no network access, so it cannot install thin
 | To change | Look at |
 |---|---|
 | How regions are found or counted | `src/mangrove/regions.py` |
-| Certificates and their checker | `src/mangrove/certificate.py`, `checker/check_count.py` |
+| Certificates and their checkers | `src/mangrove/certificate.py`, `src/mangrove/search.py`, `checker/` |
 | Tropical objects | `src/mangrove/tropical.py`, `src/mangrove/dual.py` |
 | The lab: geometry and training | `docs/javascripts/lab-core.mjs` |
 | The lab: drawing and controls | `docs/javascripts/lab.mjs`, `docs/javascripts/view.mjs`, `docs/stylesheets/mangrove.css` |

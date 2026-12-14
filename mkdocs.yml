@@ -48,6 +48,8 @@ markdown_extensions:
       permalink: true
   - pymdownx.details
   - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
   - pymdownx.highlight
   - pymdownx.arithmatex:
       generic: true
@@ -90,7 +92,7 @@ nav:
       - Regions: concepts/regions.md
       - Phantom edges: concepts/phantom-edges.md
       - Tropical objects: concepts/tropical-objects.md
-      - Certified counts: concepts/certificates.md
+      - Certificates: concepts/certificates.md
       - Checking other tools: concepts/conformance.md
       - What happened when the tools met: concepts/conformance-results.md
   - Study:
@@ -107,6 +109,7 @@ nav:
       - Regions and polyhedra: api/regions.md
       - Region events: api/kinetics.md
       - Rounding: api/rounding.md
+      - Certified maxima: api/search.md
       - Verifier exam: api/exam.md
       - Tropical form and exchange: api/tropical.md
       - Conformance: api/conformance.md

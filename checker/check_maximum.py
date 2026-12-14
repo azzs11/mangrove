@@ -41,27 +41,30 @@ def forward(network, x):
     return h
 
 
-def check(network, certificate):
-    """The certified maximum; raises Rejected if any step of the proof fails."""
-    require(certificate.get("format") == "mangrove.maximum-certificate", "not a certificate")
+def question(network, certificate):
+    """The certificate's box and objective rows, checked for shape."""
+    n = len(network["layers"][0]["weight"][0])
+    outputs = len(network["layers"][-1]["bias"])
+    objective = [[rational(v) for v in row] for row in certificate["objective"]]
+    require(objective, "the objective is empty")
+    require(all(len(r) == outputs + 1 for r in objective), "an objective row has the wrong length")
+    lower = [rational(v) for v in certificate["lower"]]
+    upper = [rational(v) for v in certificate["upper"]]
+    require(len(lower) == len(upper) == n, "the box has the wrong dimension")
+    require(all(lo < hi for lo, hi in zip(lower, upper, strict=True)), "the box is empty")
+    return lower, upper, objective
+
+
+def bounded(network, box, objective, m, nodes):
+    """Follow a splitting tree that proves min_j h_j(f(x)) <= m on the box."""
     layers = hidden_layers(network)
     last = network["layers"][-1]
     out_w = [[rational(w) for w in row] for row in last["weight"]]
     out_b = [rational(b) for b in last["bias"]]
-    objective = [[rational(v) for v in row] for row in certificate["objective"]]
-    require(objective, "the objective is empty")
-    require(
-        all(len(r) == len(out_b) + 1 for r in objective), "an objective row has the wrong length"
-    )
-    lower = [rational(v) for v in certificate["lower"]]
-    upper = [rational(v) for v in certificate["upper"]]
-    require(len(lower) == len(upper) == len(layers[0][0][0]), "the box has the wrong dimension")
-    require(all(lo < hi for lo, hi in zip(lower, upper, strict=True)), "the box is empty")
-    m = rational(certificate["maximum"])
 
     def bound(node, rows, hidden):
         # On this leaf each h_j is affine. With weights mu_j >= 0 summing to 1, show that
-        # sum mu_j h_j - M <= 0 throughout the leaf; then min_j h_j <= M there.
+        # sum mu_j h_j - m <= 0 throughout the leaf; then min_j h_j <= m there.
         require(len(node) == 4, "a leaf has no bound")  # noqa: PLR2004
         outputs = [combine(w, hidden, b) for w, b in zip(out_w, out_b, strict=True)]
         mu = [rational(v) for v in node[3]]
@@ -70,17 +73,30 @@ def check(network, certificate):
             all(v >= 0 for v in mu) and sum(mu) == 1, "the weights are not a convex combination"
         )
         h = [combine(r[:-1], outputs, r[-1]) for r in objective]
-        mixed = combine(mu, h, -m)
-        nonpositive(opposite=mixed, rows=rows, multipliers=node[2])
+        nonpositive(opposite=combine(mu, h, -m), rows=rows, multipliers=node[2])
 
-    walk(layers, box_rows(lower, upper), certificate["nodes"], bound)
+    walk(layers, box_rows(*box), nodes, bound)
+
+
+def reached(network, certificate, box, objective, m):
+    """Check that the certificate's point lies in the box and that the objective is m there."""
+    lower, upper = box
     point = [rational(v) for v in certificate["point"]]
     require(len(point) == len(lower), "the point has the wrong dimension")
     inside = all(lo <= x <= hi for lo, x, hi in zip(lower, point, upper, strict=True))
     require(inside, "the point is outside the box")
     y = forward(network, point)
-    reached = min(sum((c * v for c, v in zip(r[:-1], y, strict=True)), r[-1]) for r in objective)
-    require(reached == m, "the objective at the point is not the maximum")
+    value = min(sum((c * v for c, v in zip(r[:-1], y, strict=True)), r[-1]) for r in objective)
+    require(value == m, "the objective at the point is not the maximum")
+
+
+def check(network, certificate):
+    """The certified maximum; raises Rejected if any step of the proof fails."""
+    require(certificate.get("format") == "mangrove.maximum-certificate", "not a certificate")
+    lower, upper, objective = question(network, certificate)
+    m = rational(certificate["maximum"])
+    bounded(network, (lower, upper), objective, m, certificate["nodes"])
+    reached(network, certificate, (lower, upper), objective, m)
     return m
 
 

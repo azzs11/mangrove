@@ -13,7 +13,15 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 MNIST = "https://ossci-datasets.s3.amazonaws.com/mnist/"
+VNNCOMP = (
+    "https://raw.githubusercontent.com/VNN-COMP/vnncomp2022_benchmarks/"
+    "ac970c9360423840f9f83a294cff55672fda454c/benchmarks/acasxu/"
+)
 FILES = {
+    "ACASXU_run2a_1_1_batch_2000.onnx.gz": (
+        VNNCOMP + "onnx/ACASXU_run2a_1_1_batch_2000.onnx.gz",
+        "24b83b3aa6fae0c1303dab138684941c6df1802b1a5a8f42e404f1c93b6b01bb",
+    ),
     "train-images-idx3-ubyte.gz": (
         MNIST + "train-images-idx3-ubyte.gz",
         "440fcabf73cc546fa21475e81ea370265605f56be210a4024d2ca8f203523609",

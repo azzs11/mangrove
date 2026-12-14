@@ -36,6 +36,7 @@ def test_documented_examples_run(
     monkeypatch.chdir(tmp_path)
     for page in ("guide/start.md", "lab/index.md", "concepts/certificates.md"):
         text = (ROOT / "docs" / page).read_text(encoding="utf-8")
-        (block,) = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
+        # Later blocks of a page may use what earlier ones defined, as a reader would.
+        block = "\n".join(re.findall(r"```python\n(.*?)```", text, re.DOTALL))
         exec(compile(block, page, "exec"), {})
     assert "activation regions" in capsys.readouterr().out

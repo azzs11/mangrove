@@ -1,26 +1,44 @@
 [project]
 # "mangrove" is taken on PyPI; the import name is still mangrove.
 name = "mangrove-tropical"
-version = "0.0.0"
-description = "Exact ground truth for neural-network region complexity"
+dynamic = ["version"]
+description = "Exact, checkable ground truth for ReLU networks: linear regions, certified maxima, verifier exams"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.12"
+keywords = ["relu", "linear-regions", "neural-network-verification", "exact-arithmetic", "certificates"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+# The exact core. Reading a PyTorch model, an ONNX file or drawing needs the extra of that name.
 dependencies = [
     # cdd.gmp provides exact rational LP and polyhedral conversion; the 3.x API is not
     # compatible with 2.x, so the major version is capped.
     "pycddlib>=3.0.2,<4",
     "numpy>=2.0",
-    # Static figures.
-    "matplotlib>=3.10",
     "pydantic>=2.14",
     # Exact rational matrices in C.
     "python-flint>=0.9,<0.10",
-    "safetensors>=0.8",
-    # CPU-only builds; see [tool.uv.sources] below.
-    "torch>=2.15,<2.16",
 ]
+
+[project.optional-dependencies]
+torch = ["torch>=2.6", "safetensors>=0.8"]
+onnx = ["onnx>=1.19"]
+plot = ["matplotlib>=3.10"]
+
+[project.urls]
+Homepage = "https://azzs11.github.io/mangrove/"
+Source = "https://github.com/azzs11/mangrove"
+Issues = "https://github.com/azzs11/mangrove/issues"
 
 [project.scripts]
 # Same entry point as `python -m mangrove`.
@@ -35,8 +53,7 @@ dev = [
 ]
 # Data and training for benchmarks and the study; the library itself does not need it.
 study = [
-    # The verifier exam writes ONNX networks and checks them in onnxruntime.
-    "onnx>=1.19",
+    # The verifier exam checks its ONNX networks in onnxruntime.
     "onnxruntime>=1.23",
     "scikit-learn>=1.8",
 ]
@@ -49,7 +66,7 @@ docs = [
 [tool.uv]
 default-groups = ["dev", "study", "docs"]
 # Everything runs in the Linux container, so the lock only resolves Linux.
-environments = ["sys_platform == 'linux'"]
+environments = ["sys_platform == 'linux' and python_full_version < '3.15'"]
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu" }]
@@ -62,6 +79,13 @@ explicit = true
 [build-system]
 requires = ["hatchling>=1.33"]
 build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/mangrove/__init__.py"
+
+# Named one by one: files git ignores only locally would otherwise be packed too.
+[tool.hatch.build.targets.sdist]
+only-include = ["src/mangrove", "checker", "schemas", "tests", "README.md", "LICENSE", "pyproject.toml"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mangrove"]
