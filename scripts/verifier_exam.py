@@ -63,6 +63,9 @@ TIMEOUT = 60
 SAMPLES = 10_000
 
 
+KINDS = ("correct", "wrong verdict", "bad point", "no answer")
+
+
 def text(q: Fraction) -> str:
     return f"{q.numerator}/{q.denominator}"
 
@@ -149,7 +152,8 @@ def mark(tool: str) -> int:
     out = study_dir() / "exam"
     truth = json.loads((out / "truth.json").read_text())
     nets: dict[str, ExactMLP] = {}
-    marks, wrong = [], []
+    marks: list[tuple[int, str, str]] = []
+    wrong: list[dict[str, Any]] = []
     for instance, t in truth.items():
         path = out / "results" / tool / f"{instance}.json"
         result: dict[str, Any] = json.loads(path.read_text()) if path.is_file() else {}
@@ -169,11 +173,19 @@ def mark(tool: str) -> int:
         )
         point = [parse_fraction(v) for v in result["point"]] if result.get("point") else None
         verdict = grade(nets[t["network"]], q, answer, point)
-        marks.append((t["k"], t["truth"], verdict))
+        # A wrong answer is either a wrong verdict, or the right verdict ("violated") with a point
+        # that is not a counterexample; the protocol reports the two apart.
+        kind = (
+            verdict
+            if verdict != "wrong"
+            else ("bad point" if answer == t["truth"] else "wrong verdict")
+        )
+        marks.append((t["k"], t["truth"], kind))
         if verdict == "wrong":
             wrong.append(
                 {
                     "instance": instance,
+                    "kind": kind,
                     **t,
                     "answer": result["answer"],
                     "claimed_point": result.get("point"),
@@ -188,7 +200,7 @@ def mark(tool: str) -> int:
             {
                 "k": k,
                 "truth": side,
-                **{v: table[(k, side, v)] for v in ("correct", "wrong", "no answer")},
+                **{v: table[(k, side, v)] for v in KINDS},
             }
             for k in EXPONENTS
             for side in ("holds", "violated")
@@ -197,7 +209,8 @@ def mark(tool: str) -> int:
     }
     write_json(out / f"report-{tool}.json", report)
     print(json.dumps({k: report[k] for k in ("tool", "questions", "by_margin")}, indent=1))
-    print(f"{len(wrong)} wrong answers")
+    verdicts = sum(w["kind"] == "wrong verdict" for w in wrong)
+    print(f"{verdicts} wrong verdicts, {len(wrong) - verdicts} right verdicts with a bad point")
     return 0
 
 
