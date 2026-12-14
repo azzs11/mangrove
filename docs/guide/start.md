@@ -12,7 +12,7 @@ and needs the cddlib and GMP libraries first.
 
     ```sh
     sudo apt install build-essential libcdd-dev libgmp-dev
-    pip install "mangrove-tropical[torch,onnx] @ git+https://github.com/azzs11/mangrove"
+    pip install "mangrove-tropical[torch,onnx]"
     ```
 
 === "macOS"
@@ -20,7 +20,7 @@ and needs the cddlib and GMP libraries first.
     ```sh
     brew install cddlib gmp
     export CFLAGS="-I$(brew --prefix)/include" LDFLAGS="-L$(brew --prefix)/lib"
-    pip install "mangrove-tropical[torch,onnx] @ git+https://github.com/azzs11/mangrove"
+    pip install "mangrove-tropical[torch,onnx]"
     ```
 
 === "Docker, nothing installed"

@@ -43,7 +43,7 @@ comfortable to absurd. [Here is how they did](https://azzs11.github.io/mangrove/
 
 ```sh
 sudo apt install build-essential libcdd-dev libgmp-dev     # macOS: see the guide
-pip install "mangrove-tropical[torch,onnx] @ git+https://github.com/azzs11/mangrove"
+pip install "mangrove-tropical[torch,onnx]"
 ```
 
 ```python
@@ -106,7 +106,7 @@ and they are the reason two honest people can count the same network and disagre
 | Comparison with other tools | [Done](https://azzs11.github.io/mangrove/concepts/conformance-results/): five programs, 77 networks, no disagreement left unexplained |
 | The study of regions during training | [Done](https://azzs11.github.io/mangrove/study/results/), with the [rules fixed in advance](https://azzs11.github.io/mangrove/study/protocol/): 9 of 11 hypotheses held |
 | The exam for verifiers | [Done](https://azzs11.github.io/mangrove/study/verifiers-results/) for α,β-CROWN and Marabou |
-| Release on PyPI | Not yet |
+| Release | [0.1.0 on PyPI](https://pypi.org/project/mangrove-tropical/), an early version: names may still change |
 
 The [plan](https://azzs11.github.io/mangrove/plan/) says what comes next and what would make us stop.
 
