@@ -39,6 +39,7 @@ __all__ = [
     "grade",
     "onnx_model",
     "question",
+    "read_point",
     "vnnlib",
     "wrong_because",
 ]
@@ -156,6 +157,17 @@ def vnnlib(q: Question) -> str:
     return "\n".join(lines) + "\n"
 
 
+def read_point(point: Sequence[Fraction]) -> tuple[Fraction, ...]:
+    """The network input a claimed point stands for: each coordinate's nearest float32.
+
+    The ONNX input is float32, so this is the point the network receives when the claim is
+    replayed. A tool that prints a float32 in decimals usually prints a number that is not itself
+    a float32; read literally, a corner of the box then lies outside it by about 1e-17. That
+    distance is the printing's, not the tool's.
+    """
+    return tuple(float32(v) for v in point)
+
+
 def wrong_because(
     net: ExactMLP, q: Question, answer: Answer, point: Sequence[Fraction] | None = None
 ) -> str | None:
@@ -183,9 +195,9 @@ def grade(
 ) -> Literal["correct", "wrong", "no answer"]:
     """Mark an answer against the exact truth.
 
-    A *violated* answer is correct only with a point inside the box at which ``f > τ`` in exact
+    A *violated* answer is correct only with a point inside the box at which ``f ≥ τ`` in exact
     arithmetic (VNN-COMP's zero tolerance, made exact); otherwise it is wrong, whatever the
-    truth.
+    truth. The point is taken as given; :func:`read_point` gives the other fair reading of it.
     """
     if answer == "unknown":
         return "no answer"

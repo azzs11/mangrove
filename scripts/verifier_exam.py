@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import os
 import random
 import sys
 from collections import Counter
@@ -36,10 +37,11 @@ from mangrove.exam import (
     grade,
     onnx_model,
     question,
+    read_point,
     vnnlib,
     wrong_because,
 )
-from mangrove.io import Provenance, dumps
+from mangrove.io import Provenance, dumps, loads
 from mangrove.network import ExactMLP
 from mangrove.training import build_mlp, train
 
@@ -154,16 +156,16 @@ def mark(tool: str) -> int:
     nets: dict[str, ExactMLP] = {}
     marks: list[tuple[int, str, str]] = []
     wrong: list[dict[str, Any]] = []
+    as_input_only = 0
     for instance, t in truth.items():
         path = out / "results" / tool / f"{instance}.json"
         result: dict[str, Any] = json.loads(path.read_text()) if path.is_file() else {}
         answers: dict[str, Answer] = {"holds": "holds", "violated": "violated"}
         answer = answers.get(result.get("answer", ""), "unknown")
-        if t["network"] not in nets:
-            data, n, width, depth = next(
-                spec for spec in NETWORKS if f"{spec[0]}-d{spec[3]}-w{spec[2]}" == t["network"]
-            )
-            nets[t["network"]] = trained(data, n, width, depth)[0]
+        name = t["network"]
+        if name not in nets:
+            nets[name] = loads((out / "networks" / f"{name}.json").read_text())[0]
+        net = nets[name]
         q = Question(
             tuple(map(parse_fraction, t["lower"])),
             tuple(map(parse_fraction, t["upper"])),
@@ -171,8 +173,13 @@ def mark(tool: str) -> int:
             t["truth"],
             Fraction(1, 2 ** t["k"]),
         )
-        point = [parse_fraction(v) for v in result["point"]] if result.get("point") else None
-        verdict = grade(nets[t["network"]], q, answer, point)
+        printed = [parse_fraction(v) for v in result["point"]] if result.get("point") else None
+        # A claim stands if the point as given is a counterexample, or the network input it names
+        # is. Tools that search in float64 need the first reading, tools that print a float32 in
+        # decimals the second.
+        given = grade(net, q, answer, printed)
+        point = read_point(printed) if printed and given == "wrong" else printed
+        verdict = grade(net, q, answer, point)
         # A wrong answer is either a wrong verdict, or the right verdict ("violated") with a point
         # that is not a counterexample; the protocol reports the two apart.
         kind = (
@@ -181,6 +188,7 @@ def mark(tool: str) -> int:
             else ("bad point" if answer == t["truth"] else "wrong verdict")
         )
         marks.append((t["k"], t["truth"], kind))
+        as_input_only += verdict == "correct" and given == "wrong"
         if verdict == "wrong":
             wrong.append(
                 {
@@ -189,28 +197,29 @@ def mark(tool: str) -> int:
                     **t,
                     "answer": result["answer"],
                     "claimed_point": result.get("point"),
-                    "why": wrong_because(nets[t["network"]], q, answer, point),
+                    "why": wrong_because(net, q, answer, point),
                 }
             )
     table = Counter(marks)
+    by_margin = [
+        {"k": k, "truth": side, **{v: table[(k, side, v)] for v in KINDS}}
+        for k in EXPONENTS
+        for side in ("holds", "violated")
+    ]
     report = {
         "tool": tool,
+        "graded_by": os.environ.get("MANGROVE_CODE", "unknown"),
         "questions": len(marks),
-        "by_margin": [
-            {
-                "k": k,
-                "truth": side,
-                **{v: table[(k, side, v)] for v in KINDS},
-            }
-            for k in EXPONENTS
-            for side in ("holds", "violated")
-        ],
+        "counterexample_only_as_float32": as_input_only,
+        "by_margin": by_margin,
         "wrong": wrong,
     }
     write_json(out / f"report-{tool}.json", report)
-    print(json.dumps({k: report[k] for k in ("tool", "questions", "by_margin")}, indent=1))
+    for row in by_margin:
+        print(row)
     verdicts = sum(w["kind"] == "wrong verdict" for w in wrong)
     print(f"{verdicts} wrong verdicts, {len(wrong) - verdicts} right verdicts with a bad point")
+    print(f"{as_input_only} points are counterexamples only when read as float32 inputs")
     return 0
 
 

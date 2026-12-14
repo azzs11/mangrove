@@ -421,7 +421,7 @@ class Pieces:
     lp_count: int
 
 
-def function_pieces(enum: Enumeration) -> Pieces:
+def function_pieces(enum: Enumeration, *, deadline: float | None = None) -> Pieces:
     """Group full-dimensional regions with equal affine maps into connected pieces.
 
     Two such regions belong to one open connected piece (Definition 4) when their closures meet
@@ -429,6 +429,9 @@ def function_pieces(enum: Enumeration) -> Pieces:
     is connected through the relative interior of that facet. For closed connected pieces
     (Definition 5), touching anywhere is enough. Both relations are closed under transitivity by
     union-find. Dimensions are exact (``affine_dimension``).
+
+    Raises :class:`TractabilityLimit` once ``time.monotonic()`` passes ``deadline``: the number of
+    pairs is quadratic when many regions share a map, as on a network that is constant there.
     """
     domain = enum.domain
     full = enum.full_dimensional
@@ -440,6 +443,11 @@ def function_pieces(enum: Enumeration) -> Pieces:
     uf5 = _UnionFind(len(full))
     for members in by_map.values():
         for i, j in combinations(members, 2):
+            # Joined in the finer relation means joined in both, so the pair has nothing to add.
+            if uf4.find(i) == uf4.find(j):
+                continue
+            if deadline is not None and time.monotonic() > deadline:
+                raise TractabilityLimit("time limit reached")
             meet = (
                 *domain.constraints,
                 *closure(full[i].constraints),
@@ -465,7 +473,11 @@ def count_regions(
     max_regions: int | None = None,
     time_limit: float | None = None,
 ) -> RegionCounts:
-    """Region counts of ``net`` on ``domain`` under Definitions 1, 2, 4, 5, 6 and bounds for 3."""
+    """Region counts of ``net`` on ``domain`` under Definitions 1, 2, 4, 5, 6 and bounds for 3.
+
+    ``time_limit`` (seconds) covers the whole count: finding the regions and joining them.
+    """
+    deadline = None if time_limit is None else time.monotonic() + time_limit
     enum = enumerate_regions(
         net,
         domain,
@@ -473,7 +485,7 @@ def count_regions(
         max_regions=max_regions,
         time_limit=time_limit,
     )
-    pieces = function_pieces(enum)
+    pieces = function_pieces(enum, deadline=deadline)
     r4, r5 = len(pieces.open_connected), len(pieces.closed_connected)
     r6 = len({p.affine_map for p in pieces.open_connected})
     full = enum.full_dimensional

@@ -80,7 +80,9 @@ max(1, |M|)` keeps the margin relative.
 | *violated* with `x` | **wrong** unless `f(x) ≥ τ` exactly; the certificate is `f(x)` and `M` | correct if `f(x) ≥ τ` exactly, else **wrong** |
 | *unknown*, timeout, error | not wrong | not wrong |
 
-A counterexample is checked with zero tolerance, in exact arithmetic on the float32 weights. A
+A counterexample is checked with zero tolerance, in exact arithmetic on the float32 weights. Its
+coordinates are read in two ways, exactly as given and as the float32 values they round to, which is
+what the ONNX input receives; the claim stands if either is a counterexample. A
 *violated* answer whose point lies outside the box is wrong; the report keeps these apart from
 wrong verdicts, with the distance. Box bounds are float32 values, the precision of the network's
 input, so every point of the box can be stated exactly in it.
@@ -108,3 +110,9 @@ and wrong answers carry their reason.
 After the first grading, before any result was read as a finding: a counterexample is accepted when
 `f(x) ≥ τ`, the unsafe set the VNN-LIB files state, not only when `f(x) > τ`. No answer was on
 the threshold, so no mark changed.
+
+After the second verifier was graded: points were first read only as given. α,β-CROWN prints float32
+coordinates in decimals, and a decimal that names a corner of the box is usually not equal to it, so
+389 of its counterexamples were marked as outside the box by at most 5 × 10⁻¹⁷. That was the
+grader's mistake. The second reading above was added, for both verifiers: it clears all 389, and 233 of
+Marabou's 321. No wrong verdict changed, because where the property holds no reading of a point can help.

@@ -18,7 +18,10 @@ TOOL_SANDBOX := --network none --read-only --tmpfs /tmp:exec --cap-drop ALL \
 	--cpus $(TOOL_CPUS) --memory $(TOOL_MEMORY) --memory-swap $(TOOL_MEMORY)
 COMMIT := $(shell git rev-parse HEAD 2>/dev/null)$(shell git diff --quiet 2>/dev/null || echo -dirty)
 
-.PHONY: recording study study-smoke study-report checkpoints checkpoints-report rounding rounding-report exam exam-abcrown exam-marabou help build lock shell data test lint format typecheck check schema bench bench-regions suite suite-exists conform-tropicalnn conform-splinecam conform-polypart conform-parx conform-report docs figures films tropical check-polymake conform-canonicalpoly conform-canonicalpoly-fixed lock-tropicalnn lock-splinecam lock-canonicalpoly clean-env
+# The commit of the code itself: COMMIT can be overridden to point at older results.
+HEAD_COMMIT := $(shell git rev-parse HEAD 2>/dev/null)$(shell git diff --quiet 2>/dev/null || echo -dirty)
+
+.PHONY: recording study study-smoke study-report checkpoints checkpoints-report rounding rounding-report exam exam-abcrown exam-marabou exam-grade help build lock shell data test lint format typecheck check schema bench bench-regions suite suite-exists conform-tropicalnn conform-splinecam conform-polypart conform-parx conform-report docs figures films tropical check-polymake conform-canonicalpoly conform-canonicalpoly-fixed lock-tropicalnn lock-splinecam lock-canonicalpoly clean-env
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -98,7 +101,11 @@ exam-abcrown:  ## Sit the verifier exam with alpha-beta-CROWN on CPU (writes exa
 	docker run --rm --platform linux/amd64 $(TOOL_SANDBOX) \
 		-v "$(CURDIR)/runs/study/$(COMMIT)/exam":/exam:ro \
 		-v "$(CURDIR)/runs/study/$(COMMIT)/exam/results/abcrown":/out mangrove-abcrown:dev
-	$(STUDY_RUN) dev python scripts/verifier_exam.py grade abcrown
+	$(STUDY_RUN) -e MANGROVE_CODE="$(HEAD_COMMIT)" dev python scripts/verifier_exam.py grade abcrown
+
+exam-grade:  ## Mark both verifiers' saved answers again (use COMMIT=<commit of the exam>)
+	$(STUDY_RUN) -e MANGROVE_CODE="$(HEAD_COMMIT)" dev python scripts/verifier_exam.py grade abcrown
+	$(STUDY_RUN) -e MANGROVE_CODE="$(HEAD_COMMIT)" dev python scripts/verifier_exam.py grade marabou
 
 exam-marabou:  ## Sit the verifier exam with Marabou on CPU (writes exam/results/marabou, resumes)
 	docker build --platform linux/amd64 -t mangrove-marabou:dev adapters/marabou
@@ -106,7 +113,7 @@ exam-marabou:  ## Sit the verifier exam with Marabou on CPU (writes exam/results
 	docker run --rm --platform linux/amd64 $(TOOL_SANDBOX) \
 		-v "$(CURDIR)/runs/study/$(COMMIT)/exam":/exam:ro \
 		-v "$(CURDIR)/runs/study/$(COMMIT)/exam/results/marabou":/out mangrove-marabou:dev
-	$(STUDY_RUN) dev python scripts/verifier_exam.py grade marabou
+	$(STUDY_RUN) -e MANGROVE_CODE="$(HEAD_COMMIT)" dev python scripts/verifier_exam.py grade marabou
 
 study-report:  ## Analyse the study runs as the protocol says; writes report.md, report.json and figures
 	$(STUDY_RUN) dev python scripts/study_report.py

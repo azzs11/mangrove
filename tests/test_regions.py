@@ -26,6 +26,7 @@ from mangrove.regions import (
     complex_vertices,
     count_regions,
     enumerate_regions,
+    function_pieces,
     realise_sign_sequence,
     zero_set_rank,
 )
@@ -353,3 +354,15 @@ def test_zero_set_rank_detects_parallel_zero_sets() -> None:
 def test_complex_vertices_have_full_rank(seed: int) -> None:
     net = ExactMLP.from_torch(seeded_torch_mlp((3, 4, 4, 1), seed))
     assert all(zero_set_rank(net, v.signs) == net.input_dim for v in complex_vertices(net))
+
+
+def test_the_time_limit_covers_joining_pieces() -> None:
+    # A constant network: every region has the same map, so joining looks at pairs of regions and,
+    # unlike finding them, is the slow part. The limit used to stop only the finding.
+    net = ExactMLP.from_torch(seeded_torch_mlp((2, 14, 1), 0))
+    last = net.layers[-1]
+    flat = ExactMLP((*net.layers[:-1], Layer(QMatrix.zeros(1, 14), last.bias)))
+    enum = enumerate_regions(flat, Domain.box(2), lower_dimensional=False)
+    assert len(function_pieces(enum).open_connected) == 1
+    with pytest.raises(TractabilityLimit):
+        function_pieces(enum, deadline=0.0)

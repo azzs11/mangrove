@@ -9,7 +9,15 @@ import numpy as np
 import pytest
 
 from mangrove.exact import QMatrix
-from mangrove.exam import box_maximum, grade, onnx_model, question, vnnlib, wrong_because
+from mangrove.exam import (
+    box_maximum,
+    grade,
+    onnx_model,
+    question,
+    read_point,
+    vnnlib,
+    wrong_because,
+)
 from mangrove.network import ExactMLP, Layer
 
 
@@ -121,3 +129,15 @@ def test_a_point_on_the_threshold_is_a_counterexample() -> None:
     on_it = dataclasses.replace(question(m, Q(1, 16), holds=False), threshold=m.value)
     assert grade(net, on_it, "violated", m.point) == "correct"
     assert wrong_because(net, on_it, "violated", m.point) is None
+
+
+def test_a_printed_float32_is_read_as_that_float32() -> None:
+    # 0.1f is 13421773 / 2^27. The usual 16-digit decimal of it is a different number, which at a
+    # corner of the box would lie outside by 1e-17 or so.
+    corner = Q(13421773, 2**27)
+    printed = Q("0.1000000014901161")
+    assert printed != corner
+    assert read_point([printed, corner]) == (corner, corner)
+    # A point off by a whole float32 step is still off.
+    step = Q(1, 2**27)
+    assert read_point([corner + step]) == (corner + step,)
